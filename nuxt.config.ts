@@ -1,8 +1,10 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
   devtools: { enabled: true },
+  css: [
+    '~/assets/styles/_reset.scss'
+  ],
   runtimeConfig: {
     public: {
       backEndUrl: 'http://143.150.82.218:8081',
@@ -12,35 +14,33 @@ export default defineNuxtConfig({
       relevanceLegalSearchUrl: 'http://47.113.151.240:8080'
     }
   },
-  build: {
-    transpile: ['vuetify'],
-  },
-  modules: [
-    (_options, nuxt) => {
-      nuxt.hooks.hook('vite:extendConfig', (config) => {
-        // @ts-expect-error
-        config.plugins.push(vuetify({ autoImport: true }))
-      })
-    },
-  ],
+
   vite: {
-    vue: {
-      template: {
-        transformAssetUrls,
-      },
-    },
     css: {
       preprocessorOptions: {
         scss: {
-          additionalData: '@use "~/assets/styles/" as *;'    
+          additionalData: `
+            @use "~/assets/styles/_animations.scss" as *;
+            @use "~/assets/styles/_mixins.scss" as *;
+            @use "~/assets/styles/_variables.scss" as *;
+            @use "~/assets/styles/_fonts.scss" as *;
+          `    
         }
       }
     }
   },
+
+  modules: [
+    'vuetify-nuxt-module',
+  ],
+  vuetify: {
+    vuetifyOptions: './vuetify.config.ts' // vuetify theme settings
+  },
+
   app: {
     pageTransition: {
       name: 'page',
-      mode: 'out-in'
+      mode: 'default'
     }
-  }
+  },
 })

@@ -1,4 +1,115 @@
 <template>
-  <div>这里是/login</div>
+  <div class="login-container">
+    <v-card rounded="lg" variant="flat" class="card-outer">
+      <div class="img-container">
+        <img src="~/assets/images/login.png" alt="" />
+      </div>
+      <div class="input-container">
+        <div class="input-in-container">
+          <div class="title-container">
+            <img
+              class="title-img"
+              src="~/assets/images/icons/title.png"
+              alt=""
+            />
+            <span class="title-word">规律未来</span>
+          </div>
+          <div class="welcome-title">欢迎使用智能裁决辅助系统</div>
+          <div>
+            <v-text-field
+              v-model="user.name"
+              density="compact"
+              label="用户名"
+              variant="outlined"
+            ></v-text-field>
+          </div>
+          <div>
+            <v-text-field
+              v-model="user.password"
+              density="compact"
+              label="密码"
+              variant="outlined"
+            ></v-text-field>
+          </div>
+          <div>
+            <v-btn color="secondary" block>登录</v-btn>
+          </div>
+        </div>
+      </div>
+    </v-card>
+  </div>
 </template>
-<script setup lang="ts"></script>
+
+<script setup lang="ts">
+const user = ref<{ name: string; password: string }>({
+  name: "",
+  password: "",
+});
+
+const loginFunc = async () => {
+  let formData = new FormData();
+  if (user.value.name && user.value.password) {
+    formData.append("username", user.value.name);
+    formData.append("password", user.value.password);
+    try {
+      const response = await loginByAccount(formData);
+      sessionStorage.setItem("token", response.data.token);
+    } catch (e) {
+      console.error("login.vue: loginByAccount", e);
+    }
+  }
+};
+</script>
+
+<style lang="scss" scoped>
+.login-container {
+  width: 100%;
+  height: 100%;
+  @include flex-center-center;
+
+  .card-outer {
+    width: 55%;
+    height: 55%;
+    display: flex;
+    .img-container {
+      width: 55%;
+      height: 100%;
+      @include flex-center-center;
+      background: linear-gradient(180deg, #cfe7fd 0%, #d9efff 100%);
+    }
+    .input-container {
+      width: 45%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .input-in-container {
+        height: 80%;
+        width: 85%;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .title-container {
+        display: flex;
+        align-items: center;
+        .title-img {
+          width: 7%;
+          margin-right: 0.5rem;
+        }
+        .title-word {
+          font-family: "NotoSanSC";
+          font-size: 1rem;
+          font-weight: 600;
+          color: $primary-color;
+        }
+      }
+      .welcome-title {
+        font-family: "NotoSanSC";
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+    }
+  }
+}
+</style>
