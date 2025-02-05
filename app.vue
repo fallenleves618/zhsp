@@ -1,6 +1,6 @@
 <template>
-  <ComonSnackbar />
   <div class="app-container">
+    <SnackbarProvider ref="snackbarRef" />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
@@ -8,7 +8,10 @@
 </template>
 
 <script lang="ts" setup>
-import ComonSnackbar from "~/components/comonSnackbar.vue";
+import SnackbarProvider from "~/components/snackbarProvider.vue";
+import { provideSnackbar } from "~/composables/useSnackbar";
+
+const snackbarRef = provideSnackbar();
 </script>
 <style lang="scss" scoped>
 .app-container {

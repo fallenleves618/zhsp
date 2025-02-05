@@ -17,6 +17,7 @@
           <div class="welcome-title">欢迎使用智能裁决辅助系统</div>
           <div>
             <v-text-field
+              color="secondary"
               v-model="user.name"
               density="compact"
               label="用户名"
@@ -25,8 +26,10 @@
           </div>
           <div>
             <v-text-field
+              color="secondary"
               v-model="user.password"
               density="compact"
+              type="password"
               label="密码"
               variant="outlined"
             ></v-text-field>
