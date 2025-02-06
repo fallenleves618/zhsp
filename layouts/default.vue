@@ -18,7 +18,9 @@
         <div class="main-container">
           <div class="top-container">
             <div class="route-style">
-              <v-icon class="icon-style">mdi-chevron-left</v-icon>
+              <v-icon class="icon-style" @click="goBackFunc"
+                >mdi-chevron-left</v-icon
+              >
               <p>
                 当前位置 :
                 <strong>
@@ -41,7 +43,7 @@
                   >
                 </template>
                 <v-list density="compact" nav
-                  ><v-list-item prepend-icon="mdi-logout">
+                  ><v-list-item @click="logoutFunc" prepend-icon="mdi-logout">
                     退出登录
                   </v-list-item>
                 </v-list>
@@ -61,6 +63,7 @@ import mainSidebar from "~/components/mainSidebar.vue";
 import { provideSnackbar } from "~/composables/useSnackbar";
 
 const route = useRoute();
+const router = useRouter();
 const snackbarRef = provideSnackbar();
 
 const isLogin = ref<boolean>(false);
@@ -68,6 +71,20 @@ const currentPath = ref<string | undefined>("");
 
 const checkLogin = () => {
   isLogin.value = !!sessionStorage.getItem("token");
+};
+
+const goBackFunc = () => {
+  if (route.query?.from === "/login") {
+    return;
+  } else if (window.history.length > 1) {
+    router.back();
+  }
+};
+const logoutFunc = () => {
+  if (sessionStorage.getItem("token")) {
+    sessionStorage.clear();
+  }
+  navigateTo("/login");
 };
 const checkCurrentPath = () => {
   switch (route?.path) {
@@ -108,7 +125,7 @@ onMounted(() => {
       .top-container {
         @include flex-center-between;
         font-family: "NotoSansSC";
-        font-weight: 400;
+        font-weight: 300;
         .route-style {
           display: flex;
           gap: 1rem;
