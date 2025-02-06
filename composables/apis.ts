@@ -15,15 +15,16 @@ export const getDashboardList = (data: object): Promise<AxiosResponse> => {
 }
 
 // 通用上传文件及OCR启动
-export const uploadFile = (data: object): Promise<AxiosResponse> => {
+export const uploadFile = (data: object, signal: AbortSignal): Promise<AxiosResponse> => {
   return backEndUrl.post(
     '/case/ocr-start',
     data,
     {
       headers: {
       'Content-Type': 'multipart/form-data'
-      }
-    }
+      },
+      signal
+    },
   )
 }
 
