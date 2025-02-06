@@ -10,8 +10,6 @@ export default defineVuetifyConfiguration({
         colors: {
           primary: '#8BD5EC',
           secondary: '#4298EE',
-          background: '#4298EE',
-          // surface: '#4298EE',
         },
       }
     },

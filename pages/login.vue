@@ -19,6 +19,8 @@
             <v-text-field
               color="secondary"
               v-model="user.name"
+              :loading="loginLoading"
+              :disabled="loginLoading"
               density="compact"
               label="用户名"
               variant="outlined"
@@ -28,14 +30,30 @@
             <v-text-field
               color="secondary"
               v-model="user.password"
+              :loading="loginLoading"
+              :disabled="loginLoading"
               density="compact"
-              type="password"
+              :type="showPassword ? 'text' : 'password'"
               label="密码"
               variant="outlined"
-            ></v-text-field>
+            >
+              <template #append-inner>
+                <v-icon
+                  size="18"
+                  :icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
+                  @click="showPassword = !showPassword"
+                />
+              </template>
+            </v-text-field>
           </div>
           <div>
-            <v-btn color="secondary" block>登录</v-btn>
+            <v-btn
+              :loading="loginLoading"
+              color="secondary"
+              block
+              @click="loginFunc"
+              >登录</v-btn
+            >
           </div>
         </div>
       </div>
@@ -44,22 +62,37 @@
 </template>
 
 <script setup lang="ts">
+import { useSnackbar } from "~/composables/useSnackbar";
+
 const user = ref<{ name: string; password: string }>({
   name: "",
   password: "",
 });
+
+const { showSnackbar } = useSnackbar();
+const showPassword = ref<boolean>(false);
+const loginLoading = ref<boolean>(false);
 
 const loginFunc = async () => {
   let formData = new FormData();
   if (user.value.name && user.value.password) {
     formData.append("username", user.value.name);
     formData.append("password", user.value.password);
+    loginLoading.value = true;
     try {
       const response = await loginByAccount(formData);
       sessionStorage.setItem("token", response.data.token);
     } catch (e) {
       console.error("login.vue: loginByAccount", e);
+      showSnackbar({
+        message: "登陆失败，请重试",
+        type: "error",
+        duration: 2000,
+      });
     }
+    user.value.name = "";
+    user.value.password = "";
+    loginLoading.value = false;
   }
 };
 </script>

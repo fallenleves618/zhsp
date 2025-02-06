@@ -3,3 +3,34 @@
   align-items: center;
   justify-content: center;
 }
+
+@mixin flex-center-between{
+  display: flex;
+  align-items: center;
+  justify-content:space-between;
+}
+@mixin flex-center-around {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+@mixin flex-column-center-start{
+  display: flex;
+  align-items: center;
+  justify-content:start;
+  flex-direction: column;
+}
+@mixin flex-column-center-center{
+  display: flex;
+  align-items: center;
+  justify-content:center;
+  flex-direction: column;
+}
+
+@mixin flex-column-start-start {
+  display: flex;
+  align-items: start;
+  justify-content:start;
+  flex-direction: column;
+}

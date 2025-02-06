@@ -25,7 +25,7 @@ const handleError = () => clearError({ redirect: "/login" });
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  background: url("~/assets/images/lbook/dashboard/bg1.png") 100% 100% no-repeat;
+  background: url("~/assets/images/background.png") 100% 100% no-repeat;
   .error-code {
     font-family: "NotoSansSC";
     font-weight: 900;
