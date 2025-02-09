@@ -7,7 +7,7 @@ export default defineNuxtConfig({
   ],
   runtimeConfig: {
     public: {
-      backEndUrl: 'http://143.150.82.218:8081',
+      backEndUrl: 'http://106.55.149.245/procuration/api',
       commonAlgorithmEndUrl: 'http://143.150.82.218:8006',
       uploadByNumUrl: 'http://143.150.82.218:8082',
       similarCaseSearchUrl: 'http://47.120.59.59:8488',
