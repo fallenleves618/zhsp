@@ -2,21 +2,12 @@
   <div class="default-container">
     <v-app class="app-container">
       <SnackbarProvider ref="snackbarRef" />
-      <!-- <div v-if="isLogin" class="logined-container">
-        <div class="sidebar-container">
-          <mainSidebar />
-        </div>
-        <div class="main-container">
-          <NuxtPage />
-        </div>
-      </div>
-      <NuxtPage v-else /> -->
       <div class="logined-container">
-        <div class="sidebar-container">
+        <div v-if="isLogin" class="sidebar-container">
           <mainSidebar />
         </div>
         <div class="main-container">
-          <div class="top-container">
+          <div v-if="isLogin" class="top-container">
             <div class="route-style">
               <v-icon class="icon-style" @click="goBackFunc"
                 >mdi-chevron-left</v-icon
@@ -70,11 +61,15 @@ const isLogin = ref<boolean>(false);
 const currentPath = ref<string | undefined>("");
 
 const checkLogin = () => {
-  isLogin.value = !!sessionStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
+  isLogin.value = !!token;
+  if (!token) {
+    navigateTo("login");
+  }
 };
 
 const goBackFunc = () => {
-  if (route.query?.from === "/login") {
+  if (route?.path === "/mainDashboard") {
     return;
   } else if (window.history.length > 1) {
     router.back();
@@ -82,7 +77,7 @@ const goBackFunc = () => {
 };
 const logoutFunc = () => {
   if (sessionStorage.getItem("token")) {
-    sessionStorage.clear();
+    sessionStorage.removeItem("token");
   }
   navigateTo("/login");
 };
@@ -94,11 +89,17 @@ const checkCurrentPath = () => {
       return "案卷详情";
   }
 };
-
 onMounted(() => {
   checkLogin();
   currentPath.value = checkCurrentPath();
 });
+watch(
+  () => route.path,
+  () => {
+    currentPath.value = checkCurrentPath();
+    checkLogin();
+  }
+);
 </script>
 <style lang="scss" scoped>
 .default-container {
@@ -119,13 +120,14 @@ onMounted(() => {
       height: 100vh;
     }
     .main-container {
-      width: 85%;
+      width: 100%;
       height: 100vh;
 
       .top-container {
         @include flex-center-between;
+        height: 6%;
         font-family: "NotoSansSC";
-        font-weight: 300;
+        font-weight: 400;
         .route-style {
           display: flex;
           gap: 1rem;
