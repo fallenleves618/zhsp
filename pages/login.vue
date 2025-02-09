@@ -64,6 +64,8 @@
 <script setup lang="ts">
 import { useSnackbar } from "~/composables/useSnackbar";
 
+const { loginByAccount } = useApis();
+
 const user = ref<{ name: string; password: string }>({
   name: "",
   password: "",
@@ -81,6 +83,7 @@ const loginFunc = async () => {
     loginLoading.value = true;
     try {
       const response = await loginByAccount(formData);
+      navigateTo("/mainDashboard");
       sessionStorage.setItem("token", response.data.token);
     } catch (e) {
       console.error("login.vue: loginByAccount", e);
