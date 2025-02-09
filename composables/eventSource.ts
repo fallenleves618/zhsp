@@ -1,6 +1,6 @@
 // chat对话
+import { useRuntimeConfig } from "#app";
 import { fetchEventSource, type EventSourceMessage } from "@microsoft/fetch-event-source";
-import { baseUrls } from "./axiosInstance";
 interface EventSourceOptions {
   body: FormData,
   signal?: AbortSignal,
@@ -10,9 +10,10 @@ interface EventSourceOptions {
   onError?:(error: any) => void
 }
 
-
-export const ChatStart = (chatType: 'chat' | 'query', options:EventSourceOptions) => {
-  const url = baseUrls.backEndUrl + '/case/chat/' + chatType
+export const useEventSource = () => {
+  const runtime = useRuntimeConfig()
+const ChatStart = (chatType: 'chat' | 'query', options:EventSourceOptions) => {
+  const url = runtime.public.backEndUrl+ '/case/chat/' + chatType
   const {
     body,
     signal,
@@ -44,4 +45,6 @@ export const ChatStart = (chatType: 'chat' | 'query', options:EventSourceOptions
       onClose?.()
     }
   })
+}
+
 }
