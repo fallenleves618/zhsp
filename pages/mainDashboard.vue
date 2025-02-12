@@ -68,6 +68,7 @@
         <v-data-table
           class="table-style"
           :loading="queryLoading"
+          v-model:items-per-page="queryData.size"
           v-model:items-per-page-options="itemPerPage"
           hide-default-footer
           fixed-header
@@ -89,12 +90,113 @@
             </v-progress-linear>
           </template>
           <template #loading>
-            <v-skeleton-loader type="table-row@10"></v-skeleton-loader>
+            <v-skeleton-loader type="table-row@12"></v-skeleton-loader>
           </template>
           <template #item.actions="{ item }">
-            <v-btn color="secondary" variant="text" size="small">详情</v-btn>
-            <v-btn color="secondary" variant="text" size="small">编辑</v-btn>
-            <v-btn color="red" variant="text" size="small">删除</v-btn>
+            <v-btn
+              color="secondary"
+              variant="text"
+              size="small"
+              @click="caseDetailFunc"
+              >详情</v-btn
+            >
+            <v-btn color="secondary" variant="text" size="small"
+              >编辑
+              <v-dialog
+                persistent
+                activator="parent"
+                max-width="30%"
+                @after-enter="editCaseEnter(item)"
+              >
+                <template #default="{ isActive }">
+                  <v-card title="编辑" prepend-icon="mdi-pencil">
+                    <div class="d-flex flex-column align-sm-center">
+                      <v-text-field
+                        :loading="editLoading"
+                        :disabled="editLoading"
+                        v-model="copyInfo.case_number"
+                        width="80%"
+                        density="compact"
+                        variant="outlined"
+                        label="案卷编号"
+                        prepend-icon="mdi-file-edit"
+                      ></v-text-field>
+                      <v-text-field
+                        :loading="editLoading"
+                        :disabled="editLoading"
+                        v-model="copyInfo.case_reason"
+                        width="80%"
+                        density="compact"
+                        variant="outlined"
+                        label="案卷名称"
+                        prepend-icon="mdi-folder-edit"
+                      ></v-text-field>
+                      <v-text-field
+                        :loading="editLoading"
+                        :disabled="editLoading"
+                        v-model="copyInfo.case_suspect"
+                        width="80%"
+                        density="compact"
+                        variant="outlined"
+                        label="嫌疑人"
+                        prepend-icon="mdi-human-edit"
+                      ></v-text-field>
+                    </div>
+                    <v-card-actions>
+                      <v-btn
+                        :loading="editLoading"
+                        min-width="20%"
+                        variant="outlined"
+                        @click="caseEditFunc(item)"
+                        >确认</v-btn
+                      >
+                      <v-btn
+                        min-width="20%"
+                        :loading="editLoading"
+                        variant="outlined"
+                        @click="isActive.value = false"
+                        >取消</v-btn
+                      >
+                    </v-card-actions>
+                  </v-card>
+                </template>
+              </v-dialog>
+            </v-btn>
+            <v-btn color="red" variant="text" size="small"
+              >删除
+              <v-dialog persistent activator="parent" max-width="30%">
+                <template #default="{ isActive }">
+                  <v-card>
+                    <template #prepend>
+                      <v-icon color="red"> mdi-alert </v-icon>
+                    </template>
+                    <template #title>
+                      确认删除案卷
+                      <span style="color: red">
+                        {{ item.case_number }}
+                      </span>
+                      ?
+                    </template>
+                    <v-card-actions>
+                      <v-btn
+                        :loading="deleteLoading"
+                        min-width="20%"
+                        variant="outlined"
+                        @click="caseDeleteFunc(item)"
+                        >删除</v-btn
+                      >
+                      <v-btn
+                        :loading="deleteLoading"
+                        min-width="20%"
+                        variant="outlined"
+                        @click="isActive.value = false"
+                        >取消</v-btn
+                      >
+                    </v-card-actions>
+                  </v-card>
+                </template>
+              </v-dialog>
+            </v-btn>
           </template>
         </v-data-table>
         <v-divider></v-divider>
@@ -103,7 +205,8 @@
           v-model="queryData.page"
           :length="totalPages"
           :total-visible="10"
-        ></v-pagination>
+        >
+        </v-pagination>
       </client-only>
     </v-card>
   </div>
@@ -112,14 +215,14 @@
 <script setup lang="ts">
 import { format, getTime } from "date-fns";
 
-const { getDashboardList, getOcrDataByStep } = useApis();
+const { getDashboardList, getOcrDataByStep, editCaseInfo, deleteCase } =
+  useApis();
+const { showSnackbar } = useSnackbar();
 
 const queryLoading = ref<boolean>(false);
 const menuShow = ref<boolean>(false);
 const dateRange = ref<[Date, Date, ...Date[]] | []>([]);
 const formattedDate = ref<string>("");
-// const reasonData = ref<string>("");
-// const suspectData = ref<string>("");
 
 const itemPerPage = ref([10, 15, 20, 25, 30, 40]);
 const totalItems = ref<number>(1);
@@ -147,7 +250,7 @@ const queryData = ref<{
   date_end?: number;
 }>({
   page: 1,
-  size: 10,
+  size: 12,
   suspect: "",
   reason: "",
 });
@@ -162,7 +265,7 @@ type TableHeader = {
 
 const tableHeaders: TableHeader[] = [
   {
-    title: "案件编号",
+    title: "案卷编号",
     key: "case_number",
     align: "center",
   },
@@ -209,7 +312,7 @@ const tableDatas = ref<TableDataItem[]>([
     created_at: "2024-10-27T15:40:02.152",
     deleted: false,
     progress: 0,
-    successed: true,
+    successed: true, // 调整进度条的颜色，true为blue: false为red
   },
 ]);
 
@@ -223,7 +326,6 @@ const formattedEndDate = () =>
         "yyyy-MM-dd"
       )
     : "";
-
 const handleDateSelect = () => {
   if (dateRange.value.length > 1) {
     setTimeout(() => {
@@ -233,6 +335,7 @@ const handleDateSelect = () => {
   }
 };
 
+// 日期区间的清除函数
 const clearDate = () => {
   dateRange.value = [];
 };
@@ -246,12 +349,6 @@ const checkQuery = () => {
 
 // 获取tableData数据
 const queryForCasesFunc = async (newPage?: number) => {
-  // if (suspectData.value) {
-  //   queryData.value.suspect = suspectData.value;
-  // }
-  // if (reasonData.value) {
-  //   queryData.value.reason = reasonData.value;
-  // }
   if (dateRange.value.length > 1) {
     queryData.value.date_begin = getTime(formattedStartDate());
     queryData.value.date_end = getTime(formattedEndDate());
@@ -276,14 +373,10 @@ const queryForCasesFunc = async (newPage?: number) => {
       pollingItems.value = [];
       await pollingFinished();
     }
-    // console.log(response.data.records);
   } catch (e) {
     console.error("mainDashboard.vue: ", e);
   }
-  // suspectData.value = "";
-  // reasonData.value = "";
   queryLoading.value = false;
-  // console.log(queryData.value);
   queryData.value.suspect = "";
   queryData.value.reason = "";
   if (queryData.value?.date_begin) {
@@ -352,6 +445,83 @@ const pollingFinished = async () => {
   } catch (e) {
     console.error("mainDashboard.vue: getOcrResult 1.2", e);
   }
+};
+
+// 案卷详情按钮
+const caseDetailFunc = () => {};
+
+const deleteLoading = ref<boolean>(false);
+// 案卷删除按钮
+const caseDeleteFunc = async (item: TableDataItem) => {
+  try {
+    deleteLoading.value = true;
+    await deleteCase(item.id);
+    showSnackbar({
+      message: `案卷${item.case_number}删除成功`,
+      type: "success",
+    });
+    queryForCasesFunc();
+  } catch (e) {
+    console.error("mainDashboard.vue: deleteCase", e);
+    showSnackbar({
+      message: `案卷 ${item.case_number} 删除失败`,
+      type: "error",
+    });
+  }
+  deleteLoading.value = false;
+};
+
+const editLoading = ref<boolean>(false);
+const copyInfo = ref<{
+  case_id: number;
+  case_number: string | null;
+  case_reason: string | null;
+  case_suspect: string | null;
+}>({
+  case_id: 0,
+  case_number: null,
+  case_reason: null,
+  case_suspect: null,
+});
+// 保留item的副本
+const editCaseEnter = (item: TableDataItem) => {
+  copyInfo.value.case_id = item.id;
+  copyInfo.value.case_number = item.case_number;
+  copyInfo.value.case_reason = item.case_reason;
+  copyInfo.value.case_suspect = item.case_suspect;
+};
+
+// 案卷编辑按钮
+const caseEditFunc = async (item: TableDataItem) => {
+  if (
+    copyInfo.value.case_number === item.case_number &&
+    copyInfo.value.case_reason === item.case_reason &&
+    copyInfo.value.case_suspect === item.case_suspect
+  ) {
+    return;
+  }
+  const editData = {
+    case_number: copyInfo.value.case_number,
+    case_reson: copyInfo.value.case_reason,
+    case_suspect: copyInfo.value.case_suspect,
+  };
+  try {
+    editLoading.value = true;
+    await editCaseInfo(copyInfo.value.case_id, editData);
+    showSnackbar({
+      message: `案卷${copyInfo.value.case_number}修改成功`,
+      type: "success",
+    });
+
+    queryForCasesFunc();
+  } catch (e) {
+    console.error("mainDashboard.vue: editCaseInfo", e);
+    showSnackbar({
+      message: "案卷修改出错，请重试",
+      type: "error",
+    });
+  }
+  editLoading.value = false;
 };
 
 onMounted(() => {

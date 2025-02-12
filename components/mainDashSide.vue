@@ -158,6 +158,7 @@ import { useSnackbar } from "~/composables/useSnackbar";
 const showUpload = ref<boolean>(false);
 const isUpload = ref<boolean>(false);
 const { showSnackbar } = useSnackbar();
+const { uploadFile } = useApis();
 
 const controller = ref<AbortController | null>(null);
 
