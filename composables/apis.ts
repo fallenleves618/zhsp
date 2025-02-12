@@ -58,14 +58,14 @@ export const useApis = () => {
 
   // 编辑案卷名称及案号等信息
   const editCaseInfo = (
-    caseId: string,
+    caseId: number,
     data: object
   ): Promise<AxiosResponse> => {
     return backEndUrl.put(`/case/${caseId}/`, data);
   };
 
   // 删除案卷
-  const deleteCase = (caseId: string): Promise<AxiosResponse> => {
+  const deleteCase = (caseId: number): Promise<AxiosResponse> => {
     return backEndUrl.delete(`/case/delete/${caseId}`);
   };
 
