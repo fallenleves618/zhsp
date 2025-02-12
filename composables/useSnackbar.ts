@@ -12,7 +12,7 @@ export const provideSnackbar = () => {
 };
 
 export const useSnackbar = () => {
-  const showSnackbar = inject('showSnackbar') as (message: { message: string; type?: string; duration?: number }) => void;
+  const showSnackbar = inject('showSnackbar') as (message: { message: string; type?: 'success'| 'error'| 'info'| 'warning'; duration?: number }) => void;
   if (!showSnackbar) {
     throw new Error('SnackbarProvider is missing');
   }
