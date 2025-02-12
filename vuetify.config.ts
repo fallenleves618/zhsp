@@ -27,5 +27,10 @@ export default defineVuetifyConfiguration({
       }
     },
 
+  },
+  defaults: {
+    VBtn: {
+      // class: 'blue-btn'
+    }
   }
 })
