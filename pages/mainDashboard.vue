@@ -62,7 +62,12 @@
       >
       <v-btn variant="outlined">按部门导入</v-btn>
     </v-card>
-    <v-card height="86%" class="table-container" title="案卷信息列表">
+    <v-card
+      :disabled="queryLoading"
+      height="86%"
+      class="table-container"
+      title="案卷信息列表"
+    >
       <v-divider></v-divider>
       <client-only>
         <v-data-table
@@ -97,7 +102,7 @@
               color="secondary"
               variant="text"
               size="small"
-              @click="caseDetailFunc"
+              @click="caseDetailFunc(item)"
               >详情</v-btn
             >
             <v-btn color="secondary" variant="text" size="small"
@@ -132,6 +137,7 @@
                         prepend-icon="mdi-folder-edit"
                       ></v-text-field>
                       <v-text-field
+                        color="primary"
                         :loading="editLoading"
                         :disabled="editLoading"
                         v-model="copyInfo.case_suspect"
@@ -447,8 +453,17 @@ const pollingFinished = async () => {
   }
 };
 
+const { addRecentList } = useRecentLists();
 // 案卷详情按钮
-const caseDetailFunc = () => {};
+const caseDetailFunc = (item: TableDataItem) => {
+  const recentItem = {
+    id: item.id,
+    case_number: item.case_number,
+    case_suspect: item.case_suspect,
+    case_reason: item.case_reason,
+  };
+  addRecentList(recentItem);
+};
 
 const deleteLoading = ref<boolean>(false);
 // 案卷删除按钮
