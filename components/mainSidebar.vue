@@ -37,6 +37,7 @@ onMounted(() => {
 <style lang="scss" scoped>
 .mainSidebar-container {
   height: 100%;
+  overflow: hidden;
   @include flex-column-center-start;
   background-image: url("~/assets/images/sidebar.png");
   background-size: cover;

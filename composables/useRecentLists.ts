@@ -5,7 +5,7 @@ type RecentListItem = {
   case_suspect: string | null;
 };
 export const useRecentLists = () => {
-  const maxLength = 5;
+  const maxLength = 4;
   const recenttLists = useState<RecentListItem[]>("recentLists", () => []);
   if (!import.meta.server) {
     const userName = sessionStorage.getItem("userName");

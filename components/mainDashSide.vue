@@ -289,6 +289,7 @@ const cancelUploadFiles = () => {
 }
 .mainDashSide-container {
   width: 100%;
+  height: 100%;
   .btn-container {
     width: 80%;
     display: flex;

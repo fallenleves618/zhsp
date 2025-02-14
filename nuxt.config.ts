@@ -1,15 +1,26 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+// import fs from "fs";
+// import path from "path";
+import urls from "./public/config.json";
 export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
+  ssr: false,
   css: ["~/assets/styles/_reset.scss"],
+  // hooks: {
+  //   "build:before": () => {
+  //     const configPath = path.resolve(__dirname, "config.json");
+  //     const outputPath = path.resolve(__dirname, ".output/public/config.json");
+  //     fs.copyFileSync(configPath, outputPath);
+  //   },
+  // },
   runtimeConfig: {
     public: {
-      backEndUrl: "http://106.55.149.245/procuration/api",
-      commonAlgorithmEndUrl: "http://143.150.82.218:8006",
-      uploadByNumUrl: "http://143.150.82.218:8082",
-      similarCaseSearchUrl: "http://47.120.59.59:8488",
-      relevanceLegalSearchUrl: "http://47.113.151.240:8080",
+      backEndUrl: urls.BACKEND_URL,
+      commonAlgorithmEndUrl: urls.COMMONA_LGORITHMEND_URL,
+      uploadByNumUrl: urls.UPLOAD_BY_NUM_URL,
+      similarCaseSearchUrl: urls.SIMILAR_CASE_SEARCH_URL,
+      relevanceLegalSearchUrl: urls.RELEVANCE_LEGAL_SEARCH_URL,
 
       pdfWorkerSrc: "/_nuxt/node_modules/pdfjs-dist/build/pdf.worker.min.js",
     },
