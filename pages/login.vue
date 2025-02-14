@@ -1,5 +1,8 @@
 <template>
   <div class="login-container">
+    <ClientOnly >
+       <AIchat />
+    </ClientOnly>
     <v-card rounded="lg" variant="flat" class="card-outer">
       <div class="img-container">
         <img src="~/assets/images/login.png" alt="" />
@@ -62,6 +65,7 @@
 </template>
 
 <script setup lang="ts">
+import AIchat from "~/components/AIchat.vue";
 import { useSnackbar } from "~/composables/useSnackbar";
 
 const { loginByAccount } = useApis();
