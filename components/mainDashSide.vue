@@ -24,6 +24,25 @@
         案卷看板
       </v-btn>
     </div>
+    <div class="recent-visits-container">
+      <span class="recent-title">近期处理</span>
+      <v-card
+        hover
+        width="90%"
+        v-for="(item, index) in recenttLists"
+        :key="index"
+      >
+        <template #title>
+          {{ item.case_number }}
+        </template>
+        <template #subtitle>
+          {{ item.case_reason }}
+        </template>
+        <template #text>
+          {{ item.case_suspect }}
+        </template>
+      </v-card>
+    </div>
     <v-dialog width="35%" height="70%" v-model="showUpload">
       <v-card :loading="isUpload">
         <template #title> 添加新案卷 </template>
@@ -158,6 +177,8 @@ import { useSnackbar } from "~/composables/useSnackbar";
 const showUpload = ref<boolean>(false);
 const isUpload = ref<boolean>(false);
 const { showSnackbar } = useSnackbar();
+const { uploadFile } = useApis();
+const { recenttLists } = useRecentLists(); // 最近访问
 
 const controller = ref<AbortController | null>(null);
 
@@ -274,6 +295,15 @@ const cancelUploadFiles = () => {
     flex-direction: column;
     gap: 1rem;
     margin: 1rem auto;
+  }
+  .recent-visits-container {
+    @include flex-column-center-start;
+    gap: 1rem;
+    .recent-title {
+      font-family: NotoSansSC;
+      width: 80%;
+      margin-top: 1rem;
+    }
   }
 }
 </style>

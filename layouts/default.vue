@@ -61,8 +61,13 @@ const isLogin = ref<boolean>(false);
 const currentPath = ref<string | undefined>("");
 
 const checkLogin = () => {
+  if (route?.path !== "/login") {
+    isLogin.value = true;
+  } else if (route?.path === "/login") {
+    isLogin.value = false;
+  }
   const token = sessionStorage.getItem("token");
-  isLogin.value = !!token;
+  // isLogin.value = !!token;
   if (!token) {
     navigateTo("login");
   }
@@ -78,6 +83,9 @@ const goBackFunc = () => {
 const logoutFunc = () => {
   if (sessionStorage.getItem("token")) {
     sessionStorage.removeItem("token");
+  }
+  if (sessionStorage.getItem("userName")) {
+    sessionStorage.removeItem("userName");
   }
   navigateTo("/login");
 };

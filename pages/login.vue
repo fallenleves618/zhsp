@@ -74,7 +74,6 @@ const user = ref<{ name: string; password: string }>({
   name: "",
   password: "",
 });
-
 const { showSnackbar } = useSnackbar();
 const showPassword = ref<boolean>(false);
 const loginLoading = ref<boolean>(false);
@@ -88,6 +87,7 @@ const loginFunc = async () => {
     try {
       const response = await loginByAccount(formData);
       navigateTo("/mainDashboard");
+      sessionStorage.setItem("userName", user.value.name);
       sessionStorage.setItem("token", response.data.token);
     } catch (e) {
       console.error("login.vue: loginByAccount", e);

@@ -1,11 +1,20 @@
-<script setup>
+<script setup lang="ts">
+type MessageType = {
+  message: string;
+  type: "success" | "info" | "error" | "warning";
+  duration: number;
+};
 // 消息队列
-const messages = ref([]);
-const visible = ref(false);
-const currentMessage = ref(null);
+const messages = ref<MessageType[]>([]);
+const visible = ref<boolean>(false);
+const currentMessage = ref<MessageType>({
+  message: "",
+  type: "info",
+  duration: 3000,
+});
 
 // 显示消息
-const showMessage = (message) => {
+const showMessage = (message: MessageType) => {
   messages.value.push(message);
   if (!visible.value) {
     displayNext();
@@ -15,7 +24,11 @@ const showMessage = (message) => {
 // 依次显示队列中的消息
 const displayNext = () => {
   if (messages.value.length > 0) {
-    currentMessage.value = messages.value.shift();
+    const nextMessage = messages.value.shift();
+    if (!nextMessage) {
+      return;
+    }
+    currentMessage.value = nextMessage;
     visible.value = true;
     setTimeout(() => {
       visible.value = false;
@@ -41,7 +54,7 @@ defineExpose({ showMessage });
     :color="typeColors[currentMessage?.type] || 'info'"
     class="snackbar-style"
     v-model="visible"
-    :timeout="currentMessage?.duration || 300"
+    :timeout="currentMessage?.duration || 1000"
     location="top"
   >
     <v-alert
