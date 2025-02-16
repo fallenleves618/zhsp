@@ -89,6 +89,7 @@
               height="12%"
               rounded
               :model-value="item.progress"
+              :buffer-value="item.subProgress"
               :color="item.successed ? 'blue' : 'red'"
               striped
             >
@@ -221,8 +222,7 @@
 <script setup lang="ts">
 import { format, getTime } from "date-fns";
 
-const { getDashboardList, getOcrDataByStep, editCaseInfo, deleteCase } =
-  useApis();
+const { getDashboardList, getProgress, editCaseInfo, deleteCase } = useApis();
 const { showSnackbar } = useSnackbar();
 
 const queryLoading = ref<boolean>(false);
@@ -236,11 +236,16 @@ const totalPages = ref<number>(10);
 
 const pollingItems = ref<
   {
-    status_code: number;
-    message: string;
-    progress: number;
-    successed: boolean;
-    finished: boolean;
+    status_code: number; // 返回状态码，200 表示查询成功，202表示数据未全部准备好, 500代表内部出错了
+    progress_numerator: number; // 进度当前值
+    progress_denominator: number; // 总进度值
+    jump_is_ok: boolean; // 是否可以跳转
+    currentsteps: string; // 当前步骤名称
+    error_message?: string; // 状态码 500 时显示此错误信息，点击详情页时也展示, 200/202时不显示
+    // message: string;
+    // progress: number;
+    // successed: boolean;
+    // finished: boolean;
   }[]
 >([]);
 
@@ -305,21 +310,28 @@ type TableDataItem = {
   case_user: number;
   created_at: string;
   deleted: boolean;
+
+  currentSteps: string | null;
   progress?: number;
+  subProgress?: number;
   successed?: boolean;
+  jump_is_ok: boolean;
 };
 const tableDatas = ref<TableDataItem[]>([
-  {
-    id: 1,
-    case_number: "案号No.1",
-    case_reason: "案由Reason",
-    case_suspect: "嫌疑人Suspect",
-    case_user: 1,
-    created_at: "2024-10-27T15:40:02.152",
-    deleted: false,
-    progress: 0,
-    successed: true, // 调整进度条的颜色，true为blue: false为red
-  },
+  // {
+  //   id: 1,
+  //   case_number: "案号No.1",
+  //   case_reason: "案由Reason",
+  //   case_suspect: "嫌疑人Suspect",
+  //   case_user: 1,
+  //   created_at: "2024-10-27T15:40:02.152",
+  //   deleted: false,
+  //   currentSteps: "", // 当前步骤名称
+  //   progress: 0, // 主进度
+  //   subProgress: 0, // 副进度
+  //   successed: true, // 调整进度条的颜色，true为blue: false为red
+  //   jump_is_ok: false,
+  // },
 ]);
 
 // 格式化日期
@@ -367,13 +379,18 @@ const queryForCasesFunc = async (newPage?: number) => {
     const response = await getDashboardList(queryData.value);
     if (response.data.records) {
       tableDatas.value = response.data.records.map((item: TableDataItem) => {
+        const itemDate = new Date(item.created_at)
+        item.created_at = format(itemDate, "yyyy-MM-dd HH:mm")
         return {
           ...item,
-          progress: 0,
-          successed: true,
+          currentSteps: "", // 当前步骤名称
+          progress: 0, // 主进度
+          subProgress: 0, // 副进度
+          successed: true, // 调整进度条的颜色，true为blue: false为red
+          jump_is_ok: false,
         };
       });
-      console.log("tableDatas", tableDatas.value);
+      // console.log("tableDatas", tableDatas.value);
       totalPages.value = response.data.pages;
       totalItems.value = response.data.total;
       pollingItems.value = [];
@@ -397,59 +414,65 @@ const queryForCasesFunc = async (newPage?: number) => {
 // 轮询实际内容
 const polling = async () => {
   const allFinished = pollingItems.value.every((item) => {
-    return item.successed;
+    return item.jump_is_ok;
   });
   if (allFinished) {
     return;
   }
 
   const promise = tableDatas.value.map(async (item, index) => {
-    if (!pollingItems.value[index].finished) {
-      const response = await getOcrDataByStep(item.id, "1.1");
+    const pollingItem  = pollingItems.value[index]
+    if (!pollingItem.jump_is_ok) {
+      const response = await getProgress(item.id.toString());
+      if (response.data) {
+        const result = response.data;
+        const progress_denominator = result.progress_denominator;
+        const progress_numerator = result.progress_numerator;
+
+        // 更新pollingItem
+        pollingItem.status_code = result.status_code
+        pollingItem.currentsteps = result.currentSteps;
+        pollingItem.jump_is_ok = result.jump_is_ok;
+        pollingItem.progress_denominator = result.progress_denominator
+        pollingItem.progress_numerator = result.progress_numerator
+
+        // 更新tableData
+        item.currentSteps = result.currentSteps;
+        item.jump_is_ok = result.jump_is_ok;
+        item.progress = (progress_numerator / progress_denominator) * 100;
+        const subProgressGet = progress_denominator === progress_numerator ? progress_denominator : progress_numerator + 1
+        item.subProgress = (subProgressGet / progress_denominator) * 100
+            if (result.status_code === 500) {
+              item.successed = false
+              item.progress = item.subProgress
+            }
+      }
       // console.log(response.data);
-      if (response.data?.status_code === 500) {
-        pollingItems.value[index].finished = true;
-        pollingItems.value[index].successed = false;
-        item.successed = false;
-        item.progress = 100;
-      }
-      if (response.data?.data?.progress) {
-        pollingItems.value[index].progress = response.data.data.progress;
-        item.progress = response.data.data.progress;
-        if (response.data.data.progress === 100) {
-          pollingItems.value[index].successed = true;
-          pollingItems.value[index].finished = true;
-        }
-      }
-      if (response.data?.message) {
-        pollingItems.value[index].message = response.data.message;
-      }
-      if (response.data?.status_code) {
-        pollingItems.value[index].status_code = response.data.status_code;
-      }
     }
   });
 
   await Promise.all(promise);
   // console.log("Promise", pollingItems.value);
-  setTimeout(polling, 5000);
+  setTimeout(polling, 10000);
 };
 // 轮询进度状态管理
 const pollingFinished = async () => {
   // 初始化状态数组
   pollingItems.value = tableDatas.value.map(() => {
     return {
-      message: "",
       status_code: 0,
-      successed: false,
-      finished: false,
-      progress: 0,
+      progress_numerator: 0,
+      progress_denominator: 0,
+      currentsteps: "",
+      jump_is_ok: false,
+      error_message: "",
     };
   });
   try {
-    await polling();
+    // todo
+    // await polling();
   } catch (e) {
-    console.error("mainDashboard.vue: getOcrResult 1.2", e);
+    console.error("mainDashboard.vue: getProgress", e);
   }
 };
 
