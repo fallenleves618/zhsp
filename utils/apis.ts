@@ -6,6 +6,7 @@ export const useApis = () => {
   ) => AxiosInstance;
   const backEndUrl = createAxiosInstance("backEndUrl");
   const uploadByNumUrl = createAxiosInstance("uploadByNumUrl");
+  const commonAlgorithmEndUrl = createAxiosInstance("commonAlgorithmEndUrl");
   // 获取案卷列表
   const getDashboardList = (data: object): Promise<AxiosResponse> => {
     return backEndUrl.get("/case/", {
@@ -56,6 +57,15 @@ export const useApis = () => {
     return backEndUrl.post(`/case/ocr-result/${caseId}?step=${step}`, data);
   };
 
+  // 获取进度条
+  const getProgress = (id: string) => {
+    return commonAlgorithmEndUrl.get("run-all/get-progress", {
+      params: {
+        id,
+      },
+    });
+  };
+
   // 编辑案卷名称及案号等信息
   const editCaseInfo = (
     caseId: number,
@@ -86,10 +96,11 @@ export const useApis = () => {
     uploadFile,
     loginByAccount,
     getOcrDataByStep,
+    getProgress,
     editOcrResult,
     editCaseInfo,
     deleteCase,
     uploadFileByNum,
-    getChatHistory
+    getChatHistory,
   };
 };
