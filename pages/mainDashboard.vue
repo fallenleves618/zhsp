@@ -86,13 +86,14 @@
             {{ item.case_number }}
             <!-- 进度条 -->
             <v-progress-linear
-              height="12%"
+              height="20%"
               rounded
               :model-value="item.progress"
               :buffer-value="item.subProgress"
               :color="item.successed ? 'blue' : 'red'"
               striped
             >
+              {{ item.currentSteps }}
             </v-progress-linear>
           </template>
           <template #loading>
@@ -103,6 +104,7 @@
               color="secondary"
               variant="text"
               size="small"
+              :loading="caseDetailLoading"
               @click="caseDetailFunc(item)"
               >详情</v-btn
             >
@@ -379,8 +381,8 @@ const queryForCasesFunc = async (newPage?: number) => {
     const response = await getDashboardList(queryData.value);
     if (response.data.records) {
       tableDatas.value = response.data.records.map((item: TableDataItem) => {
-        const itemDate = new Date(item.created_at)
-        item.created_at = format(itemDate, "yyyy-MM-dd HH:mm")
+        const itemDate = new Date(item.created_at);
+        item.created_at = format(itemDate, "yyyy-MM-dd HH:mm");
         return {
           ...item,
           currentSteps: "", // 当前步骤名称
@@ -414,46 +416,53 @@ const queryForCasesFunc = async (newPage?: number) => {
 // 轮询实际内容
 const polling = async () => {
   const allFinished = pollingItems.value.every((item) => {
-    return item.jump_is_ok;
+    return item.status_code === 200 || item.status_code === 500;
   });
   if (allFinished) {
     return;
   }
 
   const promise = tableDatas.value.map(async (item, index) => {
-    const pollingItem  = pollingItems.value[index]
-    if (!pollingItem.jump_is_ok) {
-      const response = await getProgress(item.id.toString());
+    const pollingItem = pollingItems.value[index];
+    if (
+      pollingItem.status_code === 202 ||
+      pollingItem.status_code === 505 ||
+      pollingItem.status_code === 0
+    ) {
+      const response = await getProgress(item.id);
       if (response.data) {
         const result = response.data;
         const progress_denominator = result.progress_denominator;
         const progress_numerator = result.progress_numerator;
 
         // 更新pollingItem
-        pollingItem.status_code = result.status_code
-        pollingItem.currentsteps = result.currentSteps;
+        pollingItem.status_code = result.status_code;
+        pollingItem.currentsteps = result.currentsteps;
         pollingItem.jump_is_ok = result.jump_is_ok;
-        pollingItem.progress_denominator = result.progress_denominator
-        pollingItem.progress_numerator = result.progress_numerator
+        pollingItem.progress_denominator = result.progress_denominator;
+        pollingItem.progress_numerator = result.progress_numerator;
 
         // 更新tableData
-        item.currentSteps = result.currentSteps;
+        item.currentSteps = result.currentsteps;
         item.jump_is_ok = result.jump_is_ok;
         item.progress = (progress_numerator / progress_denominator) * 100;
-        const subProgressGet = progress_denominator === progress_numerator ? progress_denominator : progress_numerator + 1
-        item.subProgress = (subProgressGet / progress_denominator) * 100
-            if (result.status_code === 500) {
-              item.successed = false
-              item.progress = item.subProgress
-            }
+        const subProgressGet =
+          progress_denominator === progress_numerator
+            ? progress_denominator
+            : progress_numerator + 1;
+        item.subProgress = (subProgressGet / progress_denominator) * 100;
+        if (result.status_code === 500) {
+          item.successed = false;
+          item.progress = item.subProgress;
+        }
       }
       // console.log(response.data);
     }
   });
 
   await Promise.all(promise);
-  // console.log("Promise", pollingItems.value);
-  setTimeout(polling, 10000);
+  console.log("Promise", pollingItems.value);
+  setTimeout(polling, 60000);
 };
 // 轮询进度状态管理
 const pollingFinished = async () => {
@@ -469,8 +478,7 @@ const pollingFinished = async () => {
     };
   });
   try {
-    // todo
-    // await polling();
+    await polling();
   } catch (e) {
     console.error("mainDashboard.vue: getProgress", e);
   }
@@ -478,7 +486,31 @@ const pollingFinished = async () => {
 
 const { addRecentList } = useRecentLists();
 // 案卷详情按钮
-const caseDetailFunc = (item: TableDataItem) => {
+const caseDetailLoading = ref<boolean>(false);
+const caseDetailFunc = async (item: TableDataItem) => {
+  try {
+    const response = await getProgress(item.id);
+    if (response.data) {
+      const result = response.data;
+      if (result.status_code === 500) {
+        showSnackbar({
+          message: result?.error_message,
+          type: "error",
+        });
+      } else if (result.status_code === 505) {
+        showSnackbar({
+          message: result.error_message,
+          type: "info",
+        });
+      }
+      if (result.jump_is_ok) {
+        navigateTo("/fileModules");
+      }
+    }
+  } catch (e) {
+    console.log("mainDashboard.vue: getProgerss", e);
+  }
+  // 添加近期处理
   const recentItem = {
     id: item.id,
     case_number: item.case_number,
@@ -587,7 +619,7 @@ onMounted(() => {
     width: 98%;
     margin: 1rem auto;
     .table-style {
-      height: 83%;
+      height: 85%;
     }
   }
 }

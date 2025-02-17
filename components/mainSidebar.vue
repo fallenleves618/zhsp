@@ -31,6 +31,12 @@ const checkCurrentPath = () => {
 
 onMounted(() => {
   checkCurrentPath();
+  watch(
+    () => route.path,
+    () => {
+      checkCurrentPath();
+    }
+  );
 });
 </script>
 
@@ -52,6 +58,8 @@ onMounted(() => {
     .title-container {
       display: flex;
       align-items: center;
+      margin-top: 0.5rem;
+      margin-bottom: 1rem;
       .title-img {
         width: 15%;
         margin-right: 0.5rem;
@@ -66,8 +74,8 @@ onMounted(() => {
     .sys-word {
       font-family: "NotoSanSC";
       color: black;
-      font-size: 1.25rem;
-      font-weight: 500;
+      font-size: 1.5rem;
+      font-weight: 600;
       margin-left: 1rem;
     }
   }
