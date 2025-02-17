@@ -58,10 +58,10 @@ export const useApis = () => {
   };
 
   // 获取进度条
-  const getProgress = (id: string) => {
-    return commonAlgorithmEndUrl.get("run-all/get-progress", {
+  const getProgress = (case_id: number) => {
+    return backEndUrl.get("case/get-progress", {
       params: {
-        id,
+        case_id,
       },
     });
   };
