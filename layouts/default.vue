@@ -133,7 +133,7 @@ watch(
 
       .top-container {
         @include flex-center-between;
-        height: 6%;
+        height: 5%;
         font-family: "NotoSansSC";
         font-weight: 400;
         .route-style {

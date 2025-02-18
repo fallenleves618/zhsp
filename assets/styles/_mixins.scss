@@ -34,3 +34,13 @@
   justify-content:start;
   flex-direction: column;
 }
+
+@mixin module-container {
+  height: 100%;
+  flex: 0 0 49%;
+}
+
+@mixin module-title {
+    font-family: NotoSansSC;
+    font-weight: 500;
+}

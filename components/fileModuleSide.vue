@@ -1,22 +1,24 @@
 <template>
   <div class="fileMouduleSide-container">
-    <!-- <div class="btn-container">
-      <div class="btn-style-out" v-for="item in modulesList">
+    <div class="btn-container">
+      <v-btn-group
+        class="btn-style-out"
+        variant="text"
+        v-for="(item, index) in modulesList"
+      >
         <v-btn
-          :class="{ 'btn-active': item.active }"
           block
           size="x-large"
-          variant="text"
           :prepend-icon="item.icon"
-          :active="item.active"
+          :class="activeBtn === index ? 'btn-active' : ''"
+          @click="selectModule(index)"
         >
           <template #default>
             <span class="btn-title">{{ item.name }}</span></template
           >
         </v-btn>
-      </div>
-    </div> -->
-    <v-list :items="modulesList" item-title="name" item-value=""> </v-list>
+      </v-btn-group>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -24,52 +26,54 @@ type moduleItem = {
   id: number;
   name: string;
   icon: string;
-  active: boolean;
 };
+const activeBtn = ref<number>(0);
 const modulesList = ref<moduleItem[]>([
   {
     id: 1,
     name: "阅读",
     icon: "mdi-book-open-page-variant-outline",
-    active: true,
   },
   {
     id: 2,
     name: "分析",
     icon: "mdi-table-search",
-    active: false,
   },
   {
     id: 3,
     name: "可视化",
     icon: "mdi-finance",
-    active: false,
   },
   {
     id: 4,
     name: "类案",
     icon: "mdi-file-document-outline",
-    active: false,
   },
   {
     id: 5,
     name: "文书",
     icon: "mdi-file-document-multiple-outline",
-    active: false,
   },
   {
     id: 6,
     name: "法律检索",
     icon: "mdi-clipboard-search-outline",
-    active: false,
   },
   {
     id: 7,
     name: "类案检索",
     icon: "mdi-credit-card-search-outline",
-    active: false,
   },
 ]);
+
+const { getShowModuleIndex } = useModuleShow();
+const selectModule = (index: number) => {
+  // 使动画丝滑
+  setTimeout(() => {
+    activeBtn.value = index;
+    getShowModuleIndex(index);
+  }, 100);
+};
 </script>
 <style lang="scss" scoped>
 .fileMouduleSide-container {
@@ -77,23 +81,20 @@ const modulesList = ref<moduleItem[]>([
   height: 100%;
   @include flex-column-center-start;
   margin-top: 2rem;
-  // .btn-container {
-  //   @include flex-column-center-start;
-  //   gap: 1rem;
-  //   width: 80%;
-  //   .btn-style-out {
-  //     width: 100%;
-  //     .btn-style {
-  //       .btn-title {
-  //         font-family: NotoSansSC;
-  //         font-weight: 400;
-  //       }
-  //     }
-  //     .btn-active {
-  //       background: linear-gradient(to left top, #8bd5ec, #4298ee);
-  //       color: white;
-  //     }
-  //   }
-  // }
+  .btn-container {
+    @include flex-column-center-start;
+    gap: 1rem;
+    width: 80%;
+    .btn-style-out {
+      width: 100%;
+      .btn-title {
+        @include module-title;
+      }
+      .btn-active {
+        background: linear-gradient(to left top, #8bd5ec, #4298ee);
+        color: white;
+      }
+    }
+  }
 }
 </style>

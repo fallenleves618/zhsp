@@ -64,7 +64,7 @@
     </v-card>
     <v-card
       :disabled="queryLoading"
-      height="86%"
+      height="89%"
       class="table-container"
       title="案卷信息列表"
     >
@@ -181,7 +181,7 @@
                     </template>
                     <template #title>
                       确认删除案卷
-                      <span style="color: red">
+                      <span>
                         {{ item.case_number }}
                       </span>
                       ?
@@ -404,6 +404,7 @@ const queryForCasesFunc = async (newPage?: number) => {
   queryLoading.value = false;
   queryData.value.suspect = "";
   queryData.value.reason = "";
+  formattedDate.value = "";
   if (queryData.value?.date_begin) {
     queryData.value.date_begin = 0;
     formattedDate.value = "";
@@ -603,10 +604,10 @@ onMounted(() => {
   height: 94%;
   .query-input-container {
     @include flex-center-around;
-    width: 98%;
-    height: 10%;
+    width: 98.5%;
+    height: 9%;
     margin: auto;
-    padding: 1.5rem;
+    padding: 1.5%;
     .input-container {
       width: 25%;
     }
@@ -616,10 +617,10 @@ onMounted(() => {
     }
   }
   .table-container {
-    width: 98%;
-    margin: 1rem auto;
+    width: 98.5%;
+    margin: 1% auto;
     .table-style {
-      height: 85%;
+      height: 84%;
     }
   }
 }
