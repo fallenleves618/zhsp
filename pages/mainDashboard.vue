@@ -105,6 +105,7 @@
               variant="text"
               size="small"
               :loading="caseDetailLoading"
+              :disabled="caseDetailLoading"
               @click="caseDetailFunc(item)"
               >详情</v-btn
             >
@@ -370,8 +371,10 @@ const checkQuery = () => {
 // 获取tableData数据
 const queryForCasesFunc = async (newPage?: number) => {
   if (dateRange.value.length > 1) {
-    queryData.value.date_begin = getTime(formattedStartDate());
-    queryData.value.date_end = getTime(formattedEndDate());
+    queryData.value.date_begin = Math.floor(
+      getTime(formattedStartDate()) / 1000
+    );
+    queryData.value.date_end = Math.floor(getTime(formattedEndDate()) / 1000);
   }
   try {
     queryLoading.value = true;
@@ -488,6 +491,7 @@ const pollingFinished = async () => {
 const { addRecentList } = useRecentLists();
 // 案卷详情按钮
 const caseDetailLoading = ref<boolean>(false);
+const router = useRouter();
 const caseDetailFunc = async (item: TableDataItem) => {
   try {
     const response = await getProgress(item.id);
@@ -505,7 +509,12 @@ const caseDetailFunc = async (item: TableDataItem) => {
         });
       }
       if (result.jump_is_ok) {
-        navigateTo("/fileModules");
+        router.push({
+          path: "/fileModules",
+          query: {
+            id: item.id,
+          },
+        });
       }
     }
   } catch (e) {
