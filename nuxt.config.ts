@@ -5,7 +5,11 @@ import urls from "./public/config.json";
 export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
+<<<<<<< HEAD
   ssr: true,
+=======
+  ssr:false,
+>>>>>>> dev-gyb
   css: ["~/assets/styles/_reset.scss"],
   // hooks: {
   //   "build:before": () => {

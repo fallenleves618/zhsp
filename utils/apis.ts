@@ -87,8 +87,11 @@ export const useApis = () => {
   };
 
   // 获取chat的历史对话记录
-  const getChatHistory = (caseId: string): Promise<AxiosResponse> => {
-    return backEndUrl.get(`/case/chat-history/${caseId}`);
+  const getChatHistory = (
+    caseId: string,
+    type: number
+  ): Promise<AxiosResponse> => {
+    return backEndUrl.get(`/case/chat-history/${caseId}?type=${type}`);
   };
 
   return {
