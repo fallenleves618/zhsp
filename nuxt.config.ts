@@ -51,5 +51,6 @@ export default defineNuxtConfig({
       name: "page",
       mode: "default",
     },
+    baseURL: "/nuxt",
   },
 });

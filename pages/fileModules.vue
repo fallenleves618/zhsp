@@ -11,7 +11,21 @@
   </div>
 </template>
 <script setup lang="ts">
+import type { OcrDataItem } from "~/types/ocrData";
+
 const { showModuleIndex } = useModuleShow();
+
+const route = useRoute();
+const caseId = route.query.id;
+
+const OcrDataGet = ref<OcrDataItem>();
+
+const getOcrDataFunc = async () => {
+  try {
+  } catch (e) {
+    console.log("fielMoudules.vue", e);
+  }
+};
 </script>
 
 <style lang="scss" scoped>

@@ -34,6 +34,7 @@
               link
               :value="contentItem.page"
               :title="contentItem.dir_name"
+              @click="menuActiveItem(contentItem)"
             ></v-list-item>
           </v-list-group>
         </v-list>
@@ -43,7 +44,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OcrDataItem } from "~/types/ocrData";
+import type { OcrDataItem, ContentType } from "~/types/ocrData";
 const menuShow = ref<boolean>(false);
 
 const ocrDataGeted = ref<OcrDataItem[]>([
@@ -2756,6 +2757,9 @@ const ocrDataGeted = ref<OcrDataItem[]>([
   },
 ]);
 
+const menuActiveItem = (item: ContentType) => {
+  console.log(item);
+};
 const pdfShowContainer = ref<HTMLDivElement | null>();
 const navigationWidth = ref<number>(0);
 // 调整抽屉目录的宽度
