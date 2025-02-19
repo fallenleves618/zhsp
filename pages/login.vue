@@ -65,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import AIchat from "~/components/AIchat.vue";
+import AIchat from "~/components/AIchat/AIchat.vue";
 import { useSnackbar } from "~/composables/useSnackbar";
 
 const { loginByAccount } = useApis();
