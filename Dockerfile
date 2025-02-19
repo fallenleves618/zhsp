@@ -1,11 +1,3 @@
-# ------ 构建阶段 ------
-# FROM node:22 AS builder
-
-# WORKDIR /app
-
-# 复制.output/
-# COPY .output/ .output/
-
 
 # ------ 运行阶段 ------
 
@@ -17,15 +9,6 @@ RUN npm config set registry https://registry.npmmirror.com/ && \
 
 # 复制.output/
 COPY .output/ .output/
-
-# COPY --from=builder /app/.output .output/
-
-# 安装nginx
-# RUN apt-get update && apt-get install -y nginx && \
-#   rm -rf /var/lib/apt/lists/* 
-
-# 复制nginx配置
-# COPY nginx.conf /etc/nginx/nginx.conf
 
 # 暴露接口
 EXPOSE 3033
