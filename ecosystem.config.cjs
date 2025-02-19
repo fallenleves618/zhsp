@@ -7,8 +7,10 @@ module.exports = {
       exec_mode: "cluster",
       autorestart: false,
       watch: true,
+      ignore_watch: ["logs"], // 忽略日志目录
       // max_memory_restart: '1G',
       env: {
+        HOST: "0.0.0.0",
         NODE_ENV: "production",
         PORT: 3033,
       },
