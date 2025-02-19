@@ -21,6 +21,12 @@
     "vuetify-nuxt-module": "^0.18.3"
   },
   "devDependencies": {
+    "cz-git": "^1.11.0",
     "sass": "^1.83.4"
+  },
+  "config": {
+    "commitizen":{
+      "path":"node_modules/cz-git"
+    }
   }
 }
