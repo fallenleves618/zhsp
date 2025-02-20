@@ -18,8 +18,9 @@
 import type { OcrDataItem } from "~/types/ocrData";
 import { useApis } from "#imports";
 const { showModuleIndex } = useModuleShow();
+import { indexedDBUtil } from "#imports";
 
-const { getOcrDataByStep, getFileName } = useApis();
+const { getOcrDataByStep, getFile } = useApis();
 const route = useRoute();
 const caseId = route.query.id;
 // console.log("caseId", typeof caseId);
@@ -51,14 +52,25 @@ const updateMenuItem = (value: string) => {
     }
   });
 };
+
+const dbName = "pdfDataBase";
+const storeName = "pdfStore";
+const dbUtil = new indexedDBUtil(dbName, storeName);
 const getOcrPdf = async () => {
   try {
     if (caseId) {
-      // const response = await getFileName(caseId.toString(), "final");
-      // console.log("fileName", response.data);
+      const response = await getFile(
+        caseId.toString(),
+        "1.1",
+        "file_names",
+        `${caseId}-all.pdf`
+      );
+      const pdfBolb = response.data;
+      await dbUtil.storeFile(caseId.toString(), pdfBolb);
+      console.log("存储pdf成功");
     }
   } catch (e) {
-    // console.error("fileModules.vue: getFileName", e);
+    console.error("fileModules.vue: getFile", e);
   }
 };
 onMounted(() => {
