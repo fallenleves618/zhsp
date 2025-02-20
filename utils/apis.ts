@@ -103,6 +103,23 @@ export const useApis = () => {
       },
     });
   };
+
+  // 获取文件
+  const getFile = (
+    id: string,
+    step: string,
+    file_key: string,
+    file_name: string
+  ) => {
+    return commonAlgorithmEndUrl.get("/run-all/get-file", {
+      params: {
+        id,
+        step,
+        file_key,
+        file_name,
+      },
+    });
+  };
   return {
     getDashboardList,
     uploadFile,
@@ -115,5 +132,6 @@ export const useApis = () => {
     uploadFileByNum,
     getChatHistory,
     getFileName,
+    getFile,
   };
 };

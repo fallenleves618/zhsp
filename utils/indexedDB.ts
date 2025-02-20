@@ -53,7 +53,7 @@ export class indexedDBUtil {
     });
   }
 
-  // 删除wenj
+  // 删除文件
   public async deleteFile(key: string): Promise<void> {
     const db = await this.openDB();
     return new Promise((resolve, reject) => {
