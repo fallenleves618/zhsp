@@ -94,6 +94,15 @@ export const useApis = () => {
     return backEndUrl.get(`/case/chat-history/${caseId}?type=${type}`);
   };
 
+  // 获取文件名
+  const getFileName = (id: string, step: string): Promise<AxiosResponse> => {
+    return commonAlgorithmEndUrl.get("/run-all/get-file-name", {
+      params: {
+        id,
+        step,
+      },
+    });
+  };
   return {
     getDashboardList,
     uploadFile,
@@ -105,5 +114,6 @@ export const useApis = () => {
     deleteCase,
     uploadFileByNum,
     getChatHistory,
+    getFileName,
   };
 };

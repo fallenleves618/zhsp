@@ -4,24 +4,45 @@
     <button @click="openWinBox">打开 WinBox</button>
 
     <!-- WinBox 组件 -->
-    <VueWinBox ref="winboxRef" class="winbox" :options="winBoxOptions" @close="handleClose">
+    <VueWinBox
+      ref="winboxRef"
+      class="winbox"
+      :options="winBoxOptions"
+      @close="handleClose"
+    >
       <!-- WinBox 的内容 -->
-      <v-virtual-scroll ref="scrollbar" class="scroll"
-        :items="chatContext.messages">
+      <v-virtual-scroll
+        ref="scrollbar"
+        class="scroll"
+        :items="chatContext.messages"
+      >
         <template v-slot:default="{ item }">
-           {{ item }}
+          {{ item }}
         </template>
       </v-virtual-scroll>
       <div class="footer">
         <div class="bottom">
           <div class="type">
-            <v-btn :class="{ ask: true, 'active': isQuery === false ? true : false }"
-              @click="isQuery = false">咨询模式</v-btn>
-            <v-btn :class="{ query: true, 'active': isQuery === true ? true : false }"
-              @click="isQuery = true;">阅卷模式</v-btn>
+            <v-btn
+              :class="{ ask: true, active: isQuery === false ? true : false }"
+              @click="isQuery = false"
+              >咨询模式</v-btn
+            >
+            <v-btn
+              :class="{ query: true, active: isQuery === true ? true : false }"
+              @click="isQuery = true"
+              >阅卷模式</v-btn
+            >
           </div>
-          <v-textarea class="ask-input" label="您有什么想知道的，快来问问我" rows="4" v-model="chatContext.prompt" no-resize
-            hide-details="never" @keydown.enter.native.prevent="submitSSE"></v-textarea>
+          <v-textarea
+            class="ask-input"
+            label="您有什么想知道的，快来问问我"
+            rows="4"
+            v-model="chatContext.prompt"
+            no-resize
+            :hide-details="false"
+            @keydown.enter.native.prevent="submitSSE"
+          ></v-textarea>
         </div>
       </div>
     </VueWinBox>
@@ -29,11 +50,11 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
-import { VueWinBox } from 'vue-winbox';
-import { useApis } from '@/composables/apis'
-import type { ChatContext } from './AIchatInterface';
-import type { EventSourceMessage } from '@microsoft/fetch-event-source';
+import { ref } from "vue";
+import { VueWinBox } from "vue-winbox";
+import { useApis } from "~/utils/apis";
+import type { ChatContext } from "./AIchatInterface";
+import type { EventSourceMessage } from "@microsoft/fetch-event-source";
 
 const { showSnackbar } = useSnackbar();
 const router = useRouter();
@@ -41,28 +62,28 @@ const route = useRoute();
 
 const winboxRef = ref();
 const winBoxOptions = {
-  title: 'AI智能助手', // 窗口标题
-  width: '350px',   // 窗口宽度
-  minwidth: '300px',
-  height: '700px',  // 窗口高度
-  minheight: '400px',
-  x: '77%',     // 窗口水平位置
-  overflow: true,  // 允许触碰墙
-  class: 'winbox',
+  title: "AI智能助手", // 窗口标题
+  width: "350px", // 窗口宽度
+  minwidth: "300px",
+  height: "700px", // 窗口高度
+  minheight: "400px",
+  x: "77%", // 窗口水平位置
+  overflow: true, // 允许触碰墙
+  class: "winbox",
   max: false,
   min: false,
   fullscreen: false,
 };
 
 const chatContext = reactive<ChatContext>({
-  prompt: '',
+  prompt: "",
   messages: [],
-  eventSoure: null,    //SSE对象
-  historyRecord: [],   //历史记录
-})
-const waitChat = ref<Boolean>(false)
-const isQuery = ref<Boolean>(true)
-const isLoading = ref<Boolean>(false)
+  eventSoure: null, //SSE对象
+  historyRecord: [], //历史记录
+});
+const waitChat = ref<Boolean>(false);
+const isQuery = ref<Boolean>(true);
+const isLoading = ref<Boolean>(false);
 const doc_title = reactive([]);
 
 // ----- 网络请求
@@ -80,49 +101,49 @@ const handleClose = () => {
 
 const changeToQuery = () => {
   isQuery.value = true;
-}
+};
 
 const changeToAsk = () => {
   isQuery.value = false;
-}
+};
 // ------------- 对接SSE接口 ---------------
 //------------初始化SSE,若能用到,就把挂载前的函数起用--------------
 const initSSE = () => {
   if (!window.EventSource) {
     showSnackbar({
       type: "error",
-      message: "该浏览器不支持SSE"
-    })
+      message: "该浏览器不支持SSE",
+    });
     return;
   }
   //机器人的第一条信息
   const _firstMessage = {
-    text: '你好，我是AI智能助手，有什么可以帮助您？',
-    type: 2
-  }
+    text: "你好，我是AI智能助手，有什么可以帮助您？",
+    type: 2,
+  };
   chatContext.messages.push(_firstMessage);
-}
+};
 //-------------初始化结束---------------
 //发送SSE
 const submitSSE = () => {
   if (!window.EventSource) {
     showSnackbar({
       type: "error",
-      message: "该浏览器不支持AI对话，请使用最新版本的浏览器"
+      message: "该浏览器不支持AI对话，请使用最新版本的浏览器",
     });
     return;
   }
-  if (chatContext.prompt === '') {
+  if (chatContext.prompt === "") {
     showSnackbar({
       type: "info",
-      message: "信息不能为空"
+      message: "信息不能为空",
     });
     return;
   }
   waitChat.value = true;
   chatContext.messages.push({
-    "text": chatContext.prompt,
-    "type": 1,
+    text: chatContext.prompt,
+    type: 1,
   });
   //   // Todo
   //   chatContext.historyRecord.push({ "user": chatContext.prompt });
@@ -133,57 +154,56 @@ const submitSSE = () => {
   const _controller = new AbortController();
 
   //创建空白的assistant,接受chat的返回消息
-  let _ans = { "text": '', "type": 2 };
+  let _ans = { text: "", type: 2 };
   chatContext.messages.push(_ans);
 
-  let _url = isQuery.value ? 'ask' : 'query';
+  let _url = isQuery.value ? "ask" : "query";
 
   const { ChatStart } = useEventSource();
   const _options = {
     body: _formData,
     signal: _controller.signal,
     onOpen: (response: Response) => {
-      console.log("已经成功开启SSE")
+      console.log("已经成功开启SSE");
     },
     onMessage: (event: EventSourceMessage) => {
       //这里处理信息
       isLoading.value = true;
-      const _data = JSON.parse(event.data)
+      const _data = JSON.parse(event.data);
 
       //说明不是第一次对话
       if (chatContext.messages.length > 2) {
         for (let reference of _data.references) {
-          let _stepPage = reference.doc_title.split('-')[0];
+          let _stepPage = reference.doc_title.split("-")[0];
           let newItem = { start_page: _stepPage };
 
-          let _exists = doc_title.some(item => item.start_page === _stepPage)
-          if(!_exists) doc_title.push(newItem);
+          let _exists = doc_title.some((item) => item.start_page === _stepPage);
+          if (!_exists) doc_title.push(newItem);
         }
         // Todo 这里写调用仓库的代码
         // store.commit("SET_POSITIONS",doc_title)
       }
     },
     onClose: () => {
-      console.log("连接已关闭")
+      console.log("连接已关闭");
       waitChat.value = false;
-      if(chatContext.eventSoure){
+      if (chatContext.eventSoure) {
         _controller.abort();
         chatContext.eventSoure = null;
       }
       isLoading.value = false;
-      chatContext.prompt = '';
+      chatContext.prompt = "";
       console.log(doc_title);
     },
     onError: (error: any) => {
       showSnackbar({
         type: "error",
-        message: "与服务器连接失败，请稍后重试"
-      })
-    }
-  }
-  ChatStart(_url as "ask" | "query", _options)
-
-}
+        message: "与服务器连接失败，请稍后重试",
+      });
+    },
+  };
+  ChatStart(_url as "ask" | "query", _options);
+};
 const scrollToBottom = () => {
   // 获取 scroll 容器并设置滚动位置
   const _scrollbar = ref();
@@ -191,22 +211,22 @@ const scrollToBottom = () => {
     // 等待下一次 DOM 更新完成后再滚动
     _scrollbar.value.wrap.scrollTop = _scrollbar.value.wrap.scrollHeight;
   }
-}
+};
 //获取历史请求的数据
 const getHistory = async (type: number) => {
   try {
     const _res = await getChatHistory("114514" as string, type);
 
     const _data = _res.data;
-    chatContext.messages = _data
+    chatContext.messages = _data;
     scrollToBottom();
   } catch (e) {
     showSnackbar({
       type: "error",
-      message: "获取历史会话记录失败,请刷新页面重试"
-    })
+      message: "获取历史会话记录失败,请刷新页面重试",
+    });
   }
-}
+};
 const changeType = async (type: number) => {
   if (type === 1) {
     if (isQuery.value === false) return;
@@ -218,20 +238,20 @@ const changeType = async (type: number) => {
     isQuery.value = true;
     await getHistory(2);
   }
-}
+};
 onMounted(() => {
   initSSE();
   //此处无需要用到历史记录
   getHistory(2);
-})
+});
 </script>
 <style lang="scss">
 .winbox {
   border-radius: 5px;
 
   // 滚动条
-  .scroll{
-    ::-webkit-scrollbar{
+  .scroll {
+    ::-webkit-scrollbar {
       width: 50px;
     }
   }
@@ -241,7 +261,7 @@ onMounted(() => {
     border-radius: 5px 5px 0 0;
 
     .wb-drag {
-      background-image: url('/assets/images/chat/chat-header.png');
+      background-image: url("/assets/images/chat/chat-header.png");
       background-size: cover;
       background-position: center;
       color: rgb(50, 50, 50);
@@ -308,7 +328,6 @@ onMounted(() => {
       /* 根据需要调整样式 */
     }
   }
-
 
   .v-virtual-scroll {
     flex-grow: 1;
