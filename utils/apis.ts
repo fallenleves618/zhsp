@@ -1,4 +1,4 @@
-import type { AxiosInstance, AxiosResponse } from "axios";
+import type { Axios, AxiosInstance, AxiosResponse } from "axios";
 export const useApis = () => {
   const { $createAxiosInstance } = useNuxtApp();
   const createAxiosInstance = $createAxiosInstance as (
