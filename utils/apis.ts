@@ -118,6 +118,7 @@ export const useApis = () => {
         file_key,
         file_name,
       },
+      responseType:'blob'
     });
   };
   return {
