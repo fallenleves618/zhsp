@@ -44,7 +44,7 @@
         </v-list>
       </v-navigation-drawer>
       <v-card-item class="card-item-in">
-        <div>特使团</div>
+        <div v-for="(canvas, index) in canvasRefs" :key="index"></div>
       </v-card-item>
     </v-card>
   </div>
@@ -52,6 +52,7 @@
 
 <script lang="ts" setup>
 import type { OcrDataItem, ContentType } from "~/types/ocrData";
+import { getDocument } from "pdfjs-dist";
 const menuShow = ref<boolean>(false);
 interface Props {
   ocrData: OcrDataItem[] | undefined;
@@ -70,6 +71,34 @@ const defaultActived = ref<string[]>([]);
 // };
 const pdfShowContainer = ref<HTMLDivElement | null>();
 const navigationWidth = ref<number>(0);
+const canvasRefs = ref<HTMLCanvasElement[]>([]);
+
+const renderPDF = async (arrayBuffer: ArrayBuffer) => {
+  const pdf = await getDocument({
+    data: arrayBuffer,
+  }).promise;
+  let renderTasks = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const renderTask = (async () => {
+      const page = await pdf.getPage(i);
+      const scale = 1.5;
+      const viewport = page.getViewport({ scale });
+
+      const canvas = document.createElement("canvas");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const context = canvas.getContext("2d");
+
+      if (context) {
+        await page.render({ canvasContext: context, viewport }).promise;
+        canvasRefs.value.push(canvas);
+      }
+    })();
+
+    renderTasks.push(renderTask);
+  }
+  await Promise.all(renderTasks);
+};
 watch(
   () => defaultActived.value,
   (newVal) => {

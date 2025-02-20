@@ -37,7 +37,6 @@ watch(
     ocrContentGet.value = newVal;
   }
 );
-onMounted(() => {});
 </script>
 <style scoped lang="scss">
 .readerModule-container {
