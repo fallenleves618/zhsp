@@ -94,17 +94,6 @@ export const useApis = () => {
     return backEndUrl.get(`/case/chat-history/${caseId}?type=${type}`);
   };
 
-  // 4类案推送
-  const getSimilarLaw = (
-    caseId:string, 
-  ) :Promise<AxiosResponse> => {
-    return backEndUrl.get(`/case/ocr-result/${caseId}?step=6.2`)
-  }
-  const getSimilarCase = (
-    caseId:string,
-  ):Promise<AxiosResponse> => {
-    return backEndUrl.get(`/case/ocr-result/${caseId}?step=6.3`)
-  }
   return {
     getDashboardList,
     uploadFile,
@@ -116,7 +105,5 @@ export const useApis = () => {
     deleteCase,
     uploadFileByNum,
     getChatHistory,
-    getSimilarLaw,
-    getSimilarCase
   };
 };

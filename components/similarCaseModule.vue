@@ -12,7 +12,6 @@
             </template>
           </v-virtual-scroll>
         </div>
-
       </template>
     </v-card>
     <v-card width="100%" height="49.5%" v-if="!isDetail">
@@ -87,16 +86,16 @@ const cases = ref<cases[]>([]);
 
 const details = ref<laws | cases>();
 const isDetail = ref<Boolean>(false)
-const { getSimilarLaw, getSimilarCase } = useApis();
+const { getOcrDataByStep } = useApis();
 
 const showDetails = (item: laws | cases) => {
   isDetail.value = true;
   details.value = item;
 }
 
-const getLaws = async (id: string) => {
+const getLaws = async (id: number) => {
   try {
-    const _response = await getSimilarLaw(id);
+    const _response = await getOcrDataByStep(id,'6.2');
     if (_response.data) {
       const _result = _response.data;
       if (_result.status_code !== 200) {
@@ -115,9 +114,9 @@ const getLaws = async (id: string) => {
   }
 }
 
-const getCases = async (id: string) => {
+const getCases = async (id: number) => {
   try {
-    const _response = await getSimilarCase(id);
+    const _response = await getOcrDataByStep(id,'6.3');
     if (_response.data) {
       const _result = _response.data;
       if (_result.status_code !== 200) {
@@ -137,8 +136,8 @@ const getCases = async (id: string) => {
 }
 
 onMounted(() => {
-  getLaws(route.query.id as string);
-  getCases(route.query.id as string);
+  getLaws(Number(route.query.id));
+  getCases(Number(route.query.id));
 })
 </script>
 <style scoped lang="scss">
@@ -206,6 +205,8 @@ $border-radius: 10px; // 所有的border-radius，除非非常特殊
       padding: 25px;
       display: flex;
       flex-direction: column;
+      height: 100%;
+      overflow: auto;
 
       .title {
         align-self: center;
