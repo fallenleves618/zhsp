@@ -4,16 +4,21 @@
       <v-card-title class="card-title">
         <span class="module-title"> 内容识别 </span>
       </v-card-title>
-      <v-card-item class="card-item-text">
+      <v-card-text class="card-item-text">
         {{ ocrContent }}
-      </v-card-item>
+      </v-card-text>
     </v-card>
     <v-card width="100%" height="49.5%">
       <template #title>
         <span class="module-title">内容小结 </span>
       </template>
       <v-card-item class="card-item-text">
-        {{ summaryContent }}
+        <v-textarea
+          style="margin-top: 2%"
+          rows="12"
+          variant="outlined"
+          v-model="ocrContentGet"
+        ></v-textarea>
       </v-card-item>
     </v-card>
   </div>
@@ -21,10 +26,18 @@
 
 <script lang="ts" setup>
 interface props {
-  ocrContent: string | undefined;
-  summaryContent: string | null;
+  ocrContent: string;
+  summaryContent: string;
 }
-defineProps<props>();
+const props = defineProps<props>();
+const ocrContentGet = ref<string>("");
+watch(
+  () => props.summaryContent,
+  (newVal: string) => {
+    ocrContentGet.value = newVal;
+  }
+);
+onMounted(() => {});
 </script>
 <style scoped lang="scss">
 .readerModule-container {
@@ -39,8 +52,9 @@ defineProps<props>();
     }
   }
   .card-item-text {
-    height: 80%;
+    height: 85%;
     white-space: pre-line; /* 处理 \n 为换行 */
+    font-size: 1rem;
     overflow: auto;
   }
 }

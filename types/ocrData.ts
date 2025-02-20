@@ -17,5 +17,5 @@ export type ContentType = {
   page: string;
   dir_name: string;
   type: string;
-  summary: string | null;
+  summary: string;
 };

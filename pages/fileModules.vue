@@ -25,8 +25,8 @@ const caseId = route.query.id;
 // console.log("caseId", typeof caseId);
 const ocrDataGet = ref<OcrDataItem[]>();
 
-const ocrContent = ref<string>();
-const summaryContent = ref<string | null>(null);
+const ocrContent = ref<string>("");
+const summaryContent = ref<string>("");
 const getOcrDataFunc = async () => {
   try {
     const response = await getOcrDataByStep(Number(caseId), "1.1");
