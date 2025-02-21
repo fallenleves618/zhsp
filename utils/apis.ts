@@ -12,6 +12,10 @@ export const useApis = () => {
   const backEndUrl = createAxiosInstance("backEndUrl");
   const uploadByNumUrl = createAxiosInstance("uploadByNumUrl");
   const commonAlgorithmEndUrl = createAxiosInstance("commonAlgorithmEndUrl");
+  const relevanceLegalSearchUrl = createAxiosInstance(
+    "relevanceLegalSearchUrl"
+  );
+  const similarCaseSearchUrl = createAxiosInstance("similarCaseSearchUrl")
   // 获取案卷列表
   const getDashboardList = (data: object): Promise<AxiosResponse> => {
     return backEndUrl.get("/case/", {
@@ -125,8 +129,23 @@ export const useApis = () => {
         file_key,
         file_name,
       },
+      responseType: "blob",
     });
   };
+  // 法律检索
+  const searchLaws = (text: string, top_k: number): Promise<AxiosInstance> => {
+    return relevanceLegalSearchUrl.post("/text_search", {
+      text: text,
+      top_k: top_k,
+    });
+  };
+  // 类案检索
+  const searchSimilarCases = (text: string): Promise<AxiosInstance> => {
+    return similarCaseSearchUrl.post("/case_embedding_search/", {
+      text: text,
+    });
+  };
+
   return {
     getDashboardList,
     uploadFile,
@@ -140,5 +159,7 @@ export const useApis = () => {
     getChatHistory,
     getFileName,
     getFile,
+    searchLaws,
+    searchSimilarCases
   };
 };
