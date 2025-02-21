@@ -190,7 +190,6 @@ const download = async (index: number) => {
       
       console.log(_result)
       const _url = URL.createObjectURL(_result);
-      console.log("okokokokokokok")
       const _a = document.createElement('a');
       _a.href = _url;
       _a.download = _name;
