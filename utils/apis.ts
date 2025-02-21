@@ -1,4 +1,9 @@
-import type { Axios, AxiosInstance, AxiosResponse } from "axios";
+import type {
+  Axios,
+  AxiosInstance,
+  AxiosRequestConfig,
+  AxiosResponse,
+} from "axios";
 export const useApis = () => {
   const { $createAxiosInstance } = useNuxtApp();
   const createAxiosInstance = $createAxiosInstance as (
@@ -109,9 +114,11 @@ export const useApis = () => {
     id: string,
     step: string,
     file_key: string,
-    file_name: string
+    file_name: string,
+    responseType: AxiosRequestConfig["responseType"]
   ) => {
     return commonAlgorithmEndUrl.get("/run-all/get-file", {
+      responseType,
       params: {
         id,
         step,
