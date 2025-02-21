@@ -15,7 +15,7 @@ export const useApis = () => {
   const relevanceLegalSearchUrl = createAxiosInstance(
     "relevanceLegalSearchUrl"
   );
-  const similarCaseSearchUrl = createAxiosInstance("similarCaseSearchUrl")
+  const similarCaseSearchUrl = createAxiosInstance("similarCaseSearchUrl");
   // 获取案卷列表
   const getDashboardList = (data: object): Promise<AxiosResponse> => {
     return backEndUrl.get("/case/", {
@@ -129,7 +129,6 @@ export const useApis = () => {
         file_key,
         file_name,
       },
-      responseType: "blob",
     });
   };
   // 法律检索
@@ -160,6 +159,6 @@ export const useApis = () => {
     getFileName,
     getFile,
     searchLaws,
-    searchSimilarCases
+    searchSimilarCases,
   };
 };
