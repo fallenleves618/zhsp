@@ -22,19 +22,30 @@ export const useEventSource = () => {
     const url = runtime.public.backEndUrl + "/case/chat/" + chatType;
     const { body, signal, onOpen, onMessage, onClose, onError } = options;
 
+    if(!(body instanceof FormData)){
+      throw new Error("请求体必须是 FormData 类型")
+    }
     fetchEventSource(url, {
       method: "POST",
       headers: {
         Authorization: sessionStorage.getItem("token") ?? "",
-        accept: "*/*",
+        accept: "text/event-stream",
       },
       openWhenHidden: true,
       signal,
-      body: body ? JSON.stringify(body) : undefined,
+      body: body,
       onopen: async (response) => {
+        if(response.status >= 400){
+          throw new Error(`Server error:${response.status}`);
+        }
+        const contentType = response.headers.get('content-type');
+        if(!contentType?.includes(`text/event-stream`)){
+          throw new Error("Invalid content-type,expected text/event-stream");
+        }
         onOpen?.(response);
       },
       onmessage: (event) => {
+        console.log("这个是消息",JSON.parse(event.data));
         onMessage?.(event);
       },
       onerror: (error) => {

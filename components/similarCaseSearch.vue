@@ -13,15 +13,32 @@
           <div class="title">
             • {{ result.title }}
           </div>
-          <div class="court">
-            {{ result.court }}
-          </div>
-          <div class="time">
-            {{ result.time }}
-          </div>
-          <div class="case_id">
-            {{ result.case_id }}
-          </div>
+          <v-row dense>
+            <v-col>
+              <div class="court">
+                法院：{{ result.court }}
+              </div>
+            </v-col>
+            <v-col>
+              <div class="time">
+                时间：{{ result.time }}
+              </div>
+            </v-col>
+          </v-row>
+          <v-row dense>
+            <v-col>
+              <div class="case_id">
+                案号：{{ result.case_id }}
+              </div>
+            </v-col>
+          </v-row>
+          <v-row dense>
+            <v-col>
+              <div class="content">
+                {{ result.content }}
+              </div>
+            </v-col>
+          </v-row>
         </div>
       </v-card>
     </v-card>
@@ -30,14 +47,14 @@
 
 <script lang="ts" setup>
 const results = ref<{
-  abstract:string,
-  case_id:string,
-  content:string,
-  court:string,
-  similar:number,
-  time:string,
-  title:string,
-  type:string[] 
+  abstract: string,
+  case_id: string,
+  content: string,
+  court: string,
+  similar: number,
+  time: string,
+  title: string,
+  type: string[]
 }[]>([]);
 const inputData = ref<string>('');
 
@@ -58,9 +75,8 @@ const search = async () => {
         message: "查询失败，请重试"
       })
     }
-    console.log(_response.data)
-    results.value.push(..._response.data.result);
-    console.log(results.value)
+    results.value.push(..._response.data.Rough_relevance_cases);
+    console.log(results.value);
   } catch (error) {
 
   }
@@ -101,6 +117,11 @@ $border-radius: 10px; // 所有的border-radius，除非非常特殊
 
     .title {
       font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .content{
+      font-size: 1rem;
       font-weight: 600;
     }
   }

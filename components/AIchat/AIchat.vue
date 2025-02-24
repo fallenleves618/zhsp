@@ -1,10 +1,10 @@
 <template>
   <div>
     <!-- 按钮用于打开 WinBox -->
-    <button @click="openWinBox">打开 WinBox</button>
+    <button class="winbox-btn" @click="openWinBox" style="position: fixed;">打开 WinBox</button>
 
     <!-- WinBox 组件 -->
-    <VueWinBox ref="winboxRef" class="winbox" :options="winBoxOptions" @close="handleClose">
+    <VueWinBox ref="winboxRef" :options="winBoxOptions" @close="handleClose">
       <!-- WinBox 的内容 -->
       <v-virtual-scroll ref="scrollbar" class="scroll" :items="chatContext.messages">
         <template v-slot:default="{ item }">
@@ -90,14 +90,6 @@ const openWinBox = () => {
 const handleClose = () => {
   console.log("这个是关闭了");
 };
-
-const changeToQuery = () => {
-  isQuery.value = true;
-};
-
-const changeToAsk = () => {
-  isQuery.value = false;
-};
 // ------------- 对接SSE接口 ---------------
 //------------初始化SSE,若能用到,就把挂载前的函数起用--------------
 const initSSE = () => {
@@ -150,16 +142,15 @@ const submitSSE = () => {
   chatContext.messages.push(_ans);
 
   let _url = isQuery.value ? "ask" : "query";
-  console.log("这个是_url",_formData.get("case_id"));
 
   const { ChatStart } = useEventSource();
   const _options = {
     body: _formData,
     signal: _controller.signal,
     onOpen: (response: Response) => {
-      console.log("已经成功开启SSE");
     },
     onMessage: (event: EventSourceMessage) => {
+      console.log("这个是开始对话的信息", JSON.parse(event.data));
       //这里处理信息
       isLoading.value = true;
       const _data = JSON.parse(event.data);
@@ -178,7 +169,6 @@ const submitSSE = () => {
       }
     },
     onClose: () => {
-      console.log("连接已关闭");
       waitChat.value = false;
       if (chatContext.eventSoure) {
         _controller.abort();
@@ -186,7 +176,6 @@ const submitSSE = () => {
       }
       isLoading.value = false;
       chatContext.prompt = "";
-      console.log(doc_title);
     },
     onError: (error: any) => {
       showSnackbar({
@@ -292,12 +281,6 @@ onMounted(() => {
     flex-direction: column;
     height: calc(100% - 60px);
     /* 减去标题栏高度 */
-  }
-
-  .wb-min,
-  .wb-max,
-  .wb-full {
-    display: none;
   }
 
   .wb-e {

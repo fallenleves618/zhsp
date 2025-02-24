@@ -177,7 +177,7 @@ const download = async (index: number) => {
   }
   try {
     const _name = data.value.data[index].file_name.split('.')[0]
-    const _response = await getFile(String(route.query.id), 'final', _name, fileName.value[_name][0]);
+    const _response = await getFile(String(route.query.id), 'final', _name, fileName.value[_name][0],'blob');
     if (_response.data) {
       const _result = _response.data;
       if (_response.status !== 200) {
