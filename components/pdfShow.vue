@@ -10,7 +10,7 @@
       </v-app-bar>
       <v-navigation-drawer
         :width="navigationWidth"
-        style="top: 5%"
+        style="top: 5%; height: 95%"
         temporary
         v-model="menuShow"
         absolute
@@ -36,73 +36,222 @@
               v-for="(contentItem, index) in ocrDataItem.content"
               :key="index"
               link
-              :value="contentItem.page"
+              :value="contentItem['起始页']"
               :title="contentItem.dir_name"
+              @click="scrollTo(contentItem['起始页'] + 1)"
             ></v-list-item>
-            <!-- @click="menuActiveItem(contentItem)" -->
           </v-list-group>
         </v-list>
       </v-navigation-drawer>
-      <v-card-item class="card-item-in">
-        <div v-for="(canvas, index) in canvasRefs" :key="index"></div>
-      </v-card-item>
+      <div
+        ref="pdfOutContainerRef"
+        class="pdf-out-container"
+        @scroll="getCurrentPage"
+      >
+        <div v-for="canvasId in canvasIds" :key="canvasId">
+          <canvas :id="canvasId"></canvas>
+        </div>
+      </div>
     </v-card>
   </div>
 </template>
 
 <script lang="ts" setup>
 import type { OcrDataItem, ContentType } from "~/types/ocrData";
-import { getDocument } from "pdfjs-dist";
+import { useApis } from "#imports";
+import { indexedDBUtil } from "#imports";
+import { getDocument, type PDFPageProxy } from "pdfjs-dist";
+import { useSnackbar } from "#imports";
+const { getFile } = useApis();
+const { showSnackbar } = useSnackbar();
 const menuShow = ref<boolean>(false);
+const route = useRoute();
+const caseId = route.query.id;
 interface Props {
   ocrData: OcrDataItem[] | undefined;
 }
-defineProps<Props>();
+const props = defineProps<Props>();
 const emit = defineEmits(["updateMenuItem"]);
-// const ocrDataGeted = ref<OcrDataItem[]>([]);
 
 // 当前激活的item
-const defaultActived = ref<string[]>([]);
-// const menuActiveItem = (item: ContentType) => {
-//   console.log(item);
-//   setTimeout(() => {
-//     console.log("default", defaultActived.value);
-//   }, 1000);
-// };
+const defaultActived = ref<number[]>([]);
 const pdfShowContainer = ref<HTMLDivElement | null>();
 const navigationWidth = ref<number>(0);
-const canvasRefs = ref<HTMLCanvasElement[]>([]);
+const canvasIds = ref<string[]>([]);
 
-const renderPDF = async (arrayBuffer: ArrayBuffer) => {
-  const pdf = await getDocument({
-    data: arrayBuffer,
-  }).promise;
-  let renderTasks = [];
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const renderTask = (async () => {
-      const page = await pdf.getPage(i);
-      const scale = 1.5;
-      const viewport = page.getViewport({ scale });
-
-      const canvas = document.createElement("canvas");
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      const context = canvas.getContext("2d");
-
-      if (context) {
-        await page.render({ canvasContext: context, viewport }).promise;
-        canvasRefs.value.push(canvas);
-      }
-    })();
-
-    renderTasks.push(renderTask);
+const dbName = "pdfDataBase";
+const storeName = "pdfStore";
+const dbUtil = new indexedDBUtil(dbName, storeName);
+const getOcrPdf = async () => {
+  try {
+    if (caseId) {
+      const response = await getFile(
+        caseId.toString(),
+        "1.1",
+        "file_names",
+        `${caseId}-all.pdf`,
+        "arraybuffer"
+      );
+      let pdfBuffer = response.data;
+      await dbUtil.storeFile(caseId.toString(), pdfBuffer);
+      console.log("存储pdf成功");
+      pdfBuffer = null;
+      await startRenderPDF();
+    }
+  } catch (e) {
+    console.error("fileModules.vue: getFile", e);
   }
-  await Promise.all(renderTasks);
 };
+const startRenderPDF = async () => {
+  try {
+    if (caseId) {
+      let PDFBuffer: ArrayBuffer | null = await dbUtil.getFile(
+        caseId.toString()
+      );
+      if (PDFBuffer) {
+        await renderPDF(PDFBuffer);
+      }
+      PDFBuffer = null;
+    }
+  } catch (e) {
+    console.error("startRenderPDF", e);
+  }
+};
+const renderPDF = async (arrayBuffer: ArrayBuffer) => {
+  try {
+    const pdf = await getDocument({
+      data: arrayBuffer,
+      cMapUrl: "/pdfjs/cmaps/",
+      useSystemFonts: false,
+    }).promise;
+    const totalPages = pdf.numPages;
+    const batchSize = 10; // 每次加载15页
+    const delayTime = 5000;
+    defaultActived.value = [0];
+    for (
+      let batchStart = 1;
+      batchStart <= totalPages;
+      batchStart += batchSize
+    ) {
+      const batchEnd = Math.min(batchStart + batchSize - 1, totalPages);
+      let renderTasks = [];
+      for (let i = batchStart; i <= batchEnd; i++) {
+        canvasIds.value.push(i.toString());
+        const renderTask = (async () => {
+          let page: PDFPageProxy | null = await pdf.getPage(i);
+          const containerWidth = pdfOutContainerRef.value?.clientWidth;
+          const viewportPDF = page.getViewport({ scale: 1 });
+          // console.log(containerWidth);
+          if (containerWidth) {
+            const scale = (containerWidth - 10) / viewportPDF.width;
+            const viewport = page.getViewport({ scale });
+            const canvas = document.getElementById(
+              i.toString()
+            ) as HTMLCanvasElement;
+            if (canvas) {
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
+              let context = canvas.getContext("2d");
+              if (context) {
+                await page.render({ canvasContext: context, viewport }).promise;
+              }
+              context = null;
+              page.cleanup();
+            }
+          }
+        })();
+
+        renderTasks.push(renderTask);
+      }
+      await Promise.all(renderTasks);
+      renderTasks = [];
+      if (batchEnd < totalPages) {
+        await new Promise((resolve) => setTimeout(resolve, delayTime));
+      }
+    }
+
+    pdf.destroy();
+  } catch (e) {
+    console.error("renderPDF", e);
+  }
+};
+
+// 根据pageId滚动
+const scrollTo = (pageId: number) => {
+  const canvas = document.getElementById(pageId.toString());
+  if (pdfOutContainerRef.value && canvas) {
+    const y =
+      canvas.getBoundingClientRect().top -
+      pdfOutContainerRef.value.getBoundingClientRect().top +
+      pdfOutContainerRef.value.scrollTop +
+      10;
+    pdfOutContainerRef.value.scrollTo({
+      top: y,
+      behavior: "smooth",
+    });
+  } else if (!canvas) {
+    showSnackbar({
+      message: "pdf正在加载中",
+      type: "info",
+    });
+    return;
+  }
+};
+
+const pdfOutContainerRef = ref<HTMLDivElement>();
+
+// 根据滚动获取当前显示的页
+const getCurrentPage = () => {
+  let left = 0;
+  let right = canvasIds.value.length - 1;
+  let currentPage = null;
+  const containerTop = pdfOutContainerRef.value?.getBoundingClientRect().top;
+  while (left <= right) {
+    const mid = Math.floor((left + right) / 2);
+    const midTop =
+      pdfOutContainerRef.value?.children[mid].getBoundingClientRect().top;
+    const midBottom =
+      pdfOutContainerRef.value?.children[mid].getBoundingClientRect().bottom;
+
+    // console.log("midTop", midTop);
+    // console.log("midBottom", midBottom);
+    // console.log("containerTop", containerTop);
+    if (midTop && containerTop && midBottom) {
+      if (midTop - 200 <= containerTop && midBottom - 200 >= containerTop) {
+        currentPage = canvasIds.value[mid];
+        right = mid - 1;
+      } else if (midTop - 200 >= containerTop) {
+        right = mid - 1;
+      } else {
+        left = mid + 1;
+      }
+    }
+  }
+  if (currentPage) {
+    setActiveMenu(Number(currentPage) - 1);
+    // defaultActived.value = [Number(currentPage) - 1];
+    // console.log("defautActived", defaultActived.value);
+  }
+};
+
+// 设置激活目录
+const setActiveMenu = (pageId: number) => {
+  props.ocrData?.forEach((ocrDataItem) => {
+    const find = ocrDataItem.content.find((item) => {
+      return item["起始页"] <= pageId && item["结束页"] >= pageId;
+    });
+    if (find) {
+      defaultActived.value = [find["起始页"]];
+      return;
+    }
+  });
+};
+
 watch(
   () => defaultActived.value,
   (newVal) => {
     emit("updateMenuItem", newVal[0]);
+    // console.log("active", newVal[0]);
   }
 );
 // 调整抽屉目录的宽度
@@ -114,6 +263,9 @@ watch(
     }
   }
 );
+onMounted(() => {
+  getOcrPdf();
+});
 </script>
 <style scoped lang="scss">
 .pdfShow-container {
@@ -121,10 +273,18 @@ watch(
   .pdf-card-out {
     position: relative;
     .card-item-in {
+      width: 100%;
       height: 94%;
       margin-top: 6%;
       display: flex;
       flex-direction: column;
+      overflow: auto;
+    }
+    .pdf-out-container {
+      margin: 6% auto 1%;
+      width: 96%;
+      height: 93%;
+      overflow: auto;
     }
   }
   .btn-active {

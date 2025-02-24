@@ -1,4 +1,9 @@
-import type { Axios, AxiosInstance, AxiosResponse } from "axios";
+import type {
+  Axios,
+  AxiosInstance,
+  AxiosRequestConfig,
+  AxiosResponse,
+} from "axios";
 export const useApis = () => {
   const { $createAxiosInstance } = useNuxtApp();
   const createAxiosInstance = $createAxiosInstance as (
@@ -10,7 +15,7 @@ export const useApis = () => {
   const relevanceLegalSearchUrl = createAxiosInstance(
     "relevanceLegalSearchUrl"
   );
-  const similarCaseSearchUrl = createAxiosInstance("similarCaseSearchUrl")
+  const similarCaseSearchUrl = createAxiosInstance("similarCaseSearchUrl");
   // 获取案卷列表
   const getDashboardList = (data: object): Promise<AxiosResponse> => {
     return backEndUrl.get("/case/", {
@@ -113,16 +118,17 @@ export const useApis = () => {
     id: string,
     step: string,
     file_key: string,
-    file_name: string
+    file_name: string,
+    responseType: AxiosRequestConfig["responseType"]
   ) => {
     return commonAlgorithmEndUrl.get("/run-all/get-file", {
+      responseType,
       params: {
         id,
         step,
         file_key,
         file_name,
       },
-      responseType: "blob",
     });
   };
   // 法律检索
@@ -153,6 +159,6 @@ export const useApis = () => {
     getFileName,
     getFile,
     searchLaws,
-    searchSimilarCases
+    searchSimilarCases,
   };
 };

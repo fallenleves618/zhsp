@@ -21,12 +21,10 @@
 import type { OcrDataItem } from "~/types/ocrData";
 import { useApis } from "#imports";
 const { showModuleIndex } = useModuleShow();
-import { indexedDBUtil } from "#imports";
 
-const { getOcrDataByStep, getFile } = useApis();
+const { getOcrDataByStep } = useApis();
 const route = useRoute();
 const caseId = route.query.id;
-// console.log("caseId", typeof caseId);
 const ocrDataGet = ref<OcrDataItem[]>();
 
 const ocrContent = ref<string>("");
@@ -35,49 +33,26 @@ const getOcrDataFunc = async () => {
   try {
     const response = await getOcrDataByStep(Number(caseId), "1.1");
     ocrDataGet.value = response.data.data.ocr_data;
-    console.log(response.data);
     console.log("ocrData", ocrDataGet.value);
   } catch (e) {
     console.log("fielMoudules.vue", e);
   }
 };
 
-const updateMenuItem = (value: string) => {
+const updateMenuItem = (value: number) => {
   ocrDataGet.value?.forEach((ocrDataItem) => {
     const find = ocrDataItem.content.find((item) => {
-      return item.page === value;
+      return item["起始页"] <= value && item["结束页"] >= value;
     });
     if (find) {
       ocrContent.value = find.ocr_content_plaintext;
-      console.log("ocrContent", ocrContent.value);
       summaryContent.value = find.summary;
       return;
     }
   });
 };
 
-const dbName = "pdfDataBase";
-const storeName = "pdfStore";
-const dbUtil = new indexedDBUtil(dbName, storeName);
-const getOcrPdf = async () => {
-  try {
-    if (caseId) {
-      const response = await getFile(
-        caseId.toString(),
-        "1.1",
-        "file_names",
-        `${caseId}-all.pdf`
-      );
-      const pdfBolb = response.data;
-      await dbUtil.storeFile(caseId.toString(), pdfBolb);
-      console.log("存储pdf成功");
-    }
-  } catch (e) {
-    console.error("fileModules.vue: getFile", e);
-  }
-};
 onMounted(() => {
-  getOcrPdf();
   getOcrDataFunc();
 });
 </script>
