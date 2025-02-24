@@ -1,10 +1,10 @@
 <template>
   <div class="instrumentModule-container" v-if="data && data.data[0].body">
-    <v-card width="100%" height="100%">
+    <v-card class="card-container" width="100%" height="100%">
       <template #title>
         <span class="module-title"> 文书 </span>
       </template>
-      <v-tabs bg-color="white" color="rgb(73,158,238)" slider-color="rgb(73,158,238)" v-model="tab">
+      <v-tabs bg-color="white" color="rgb(73,158,238)" slider-color="rgb(73,158,238)" v-model="tab" style="overflow:visible;">
         <v-tab value="case-report">类案审查报告</v-tab>
         <v-tab value="prosecution">起诉书</v-tab>
         <v-tab value="sentencing">量刑意见书</v-tab>
@@ -27,7 +27,7 @@
       </v-tabs>
       <v-divider></v-divider>
       <v-card-text class="card-text-container">
-        <v-tabs-window v-model="tab">
+        <v-tabs-window v-model="tab" style="padding-top: 10px;">
           <v-tabs-window-item value="case-report" class="case-report-container">
             <v-row dense>
               <v-col cols="1" md="6">
@@ -187,7 +187,7 @@ const download = async (index: number) => {
         })
         return;
       }
-      
+
       console.log(_result)
       const _url = URL.createObjectURL(_result);
       const _a = document.createElement('a');
@@ -211,21 +211,25 @@ const download = async (index: number) => {
 }
 onMounted(() => {
   getInstrument(Number(route.query.id), '5.1');
-  getName();
 })
 </script>
 <style scoped lang="scss">
 .instrumentModule-container {
   @include module-container;
 
-  .module-title {
-    @include module-title;
+  .card-container {
+    display: flex;
+    flex-direction: column;
+
+    .module-title {
+      @include module-title;
+    }
   }
 }
 
 
 .card-text-container {
-  height: 85%;
+  flex-grow: 1;
   overflow-y: auto;
 
   .case-report-container {

@@ -1,32 +1,33 @@
 <template>
   <div class="similarCaseModule-container">
-    <v-card width="100%" height="49.5%" ref="similarContainer" v-if="!isDetail">
+    <v-card class="card-container" width="100%" height="49.5%" ref="similarContainer" v-if="!isDetail">
       <template #title>
         <span class="module-title" ref="similarTitle"> 相关法律 </span>
-        <div class="virtual">
-          <v-virtual-scroll height="40vh" :items="laws" :item-height="300">
-            <template v-slot:default="{ item }">
-              <div class="items" @click="showDetails(item)">
-                • {{ item.code_article }}
-              </div>
-            </template>
-          </v-virtual-scroll>
-        </div>
       </template>
+      <div class="virtual">
+        <v-virtual-scroll class="virtual-scroll" :items="laws">
+          <template v-slot:default="{ item }">
+            <div class="items" @click="showDetails(item)">
+              • {{ item.code_article }}
+            </div>
+          </template>
+        </v-virtual-scroll>
+      </div>
     </v-card>
-    <v-card width="100%" height="49.5%" v-if="!isDetail">
+    <v-card class="card-container" width="100%" height="49.5%" v-if="!isDetail">
       <template #title>
         <span class="module-title"> 类案推送 </span>
-        <div class="virtual">
-          <v-virtual-scroll height="40vh" :items="cases" :item-height="300">
-            <template v-slot:default="{ item }">
-              <div class="items" @click="showDetails(item)">
-                • {{ item.abstract }}
-              </div>
-            </template>
-          </v-virtual-scroll>
-        </div>
+
       </template>
+      <div class="virtual">
+        <v-virtual-scroll class="virtual-scroll" :items="cases" :item-height="300">
+          <template v-slot:default="{ item }">
+            <div class="items" @click="showDetails(item)">
+              • {{ item.abstract }}
+            </div>
+          </template>
+        </v-virtual-scroll>
+      </div>
     </v-card>
     <v-card class="details-card" width="100%" height="100%" v-else>
       <div class="details-law" v-if="'code_article' in details! && 'full_content' in details">
@@ -95,7 +96,7 @@ const showDetails = (item: laws | cases) => {
 
 const getLaws = async (id: number) => {
   try {
-    const _response = await getOcrDataByStep(id,'6.2');
+    const _response = await getOcrDataByStep(id, '6.2');
     if (_response.data) {
       const _result = _response.data;
       if (_result.status_code !== 200) {
@@ -116,7 +117,7 @@ const getLaws = async (id: number) => {
 
 const getCases = async (id: number) => {
   try {
-    const _response = await getOcrDataByStep(id,'6.3');
+    const _response = await getOcrDataByStep(id, '6.3');
     if (_response.data) {
       const _result = _response.data;
       if (_result.status_code !== 200) {
@@ -150,14 +151,26 @@ $border-radius: 10px; // 所有的border-radius，除非非常特殊
   flex-direction: column;
   justify-content: space-between;
 
-  .module-title {
-    @include module-title;
+  .card-container {
+    display: flex;
+    flex-direction: column;
 
+    .module-title {
+      @include module-title;
+
+    }
   }
 
   .virtual {
     display: flex;
     font-size: 1rem;
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 10px;
+
+    .virtual-scroll {
+      flex-grow: 1;
+    }
 
     :deep(.v-virtual-scroll__container) {
       display: flex;
@@ -233,15 +246,16 @@ $border-radius: 10px; // 所有的border-radius，除非非常特殊
         }
       }
 
-      .bottom{
+      .bottom {
         display: flex;
         font-weight: 500;
-        .time{
+
+        .time {
           width: 50%;
         }
       }
 
-      .divider{
+      .divider {
         margin: 30px 0;
       }
     }

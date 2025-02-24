@@ -37,7 +37,9 @@
 
 @mixin module-container {
   height: 100%;
-  flex: 0 0 49%;
+  width: 49%;
+  display: flex;
+  flex-direction: column;
 }
 
 @mixin module-title {

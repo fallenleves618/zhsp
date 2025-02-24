@@ -12,6 +12,9 @@
     <InstrumentModule v-show="showModuleIndex === 4"></InstrumentModule>
     <LegalSearchOut v-show="showModuleIndex === 5"></LegalSearchOut>
     <SimilarCaseSearch v-show="showModuleIndex === 6"></SimilarCaseSearch>
+    <ClientOnly>
+      <AIchat></AIchat>
+    </ClientOnly>
   </div>
 </template>
 <script setup lang="ts">

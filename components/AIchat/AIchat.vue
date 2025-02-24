@@ -4,45 +4,36 @@
     <button @click="openWinBox">打开 WinBox</button>
 
     <!-- WinBox 组件 -->
-    <VueWinBox
-      ref="winboxRef"
-      class="winbox"
-      :options="winBoxOptions"
-      @close="handleClose"
-    >
+    <VueWinBox ref="winboxRef" class="winbox" :options="winBoxOptions" @close="handleClose">
       <!-- WinBox 的内容 -->
-      <v-virtual-scroll
-        ref="scrollbar"
-        class="scroll"
-        :items="chatContext.messages"
-      >
+      <v-virtual-scroll ref="scrollbar" class="scroll" :items="chatContext.messages">
         <template v-slot:default="{ item }">
-          {{ item }}
+          <div class="person" v-if="item.type === 3">
+            <v-avatar image="@/assets/images/chat/user.png" size="x-large"></v-avatar>
+            <v-chip class="ma-2 chip" label color="rgb(67, 153, 238)" height="comfortable" size="large" elevation="2"
+              style="height: auto;">
+              {{ item.text }}
+            </v-chip>
+          </div>
+          <div class="bot" v-else>
+            <v-avatar image="@/assets/images/chat/chat.png" size="x-large"></v-avatar>
+            <v-chip class="ma-2 chip" label color="black" height="comfortable" size="large" elevation="2"
+              style="height: auto;">
+              <div class="markdown-content" v-html="parseMarkdown(item.text)"></div>
+            </v-chip>
+          </div>
         </template>
       </v-virtual-scroll>
       <div class="footer">
         <div class="bottom">
           <div class="type">
-            <v-btn
-              :class="{ ask: true, active: isQuery === false ? true : false }"
-              @click="isQuery = false"
-              >咨询模式</v-btn
-            >
-            <v-btn
-              :class="{ query: true, active: isQuery === true ? true : false }"
-              @click="isQuery = true"
-              >阅卷模式</v-btn
-            >
+            <v-btn :class="{ ask: true, active: isQuery === false ? true : false }"
+              @click="isQuery = false">咨询模式</v-btn>
+            <v-btn :class="{ query: true, active: isQuery === true ? true : false }"
+              @click="isQuery = true">阅卷模式</v-btn>
           </div>
-          <v-textarea
-            class="ask-input"
-            label="您有什么想知道的，快来问问我"
-            rows="4"
-            v-model="chatContext.prompt"
-            no-resize
-            :hide-details="false"
-            @keydown.enter.native.prevent="submitSSE"
-          ></v-textarea>
+          <v-textarea class="ask-input" label="您有什么想知道的，快来问问我" rows="4" v-model="chatContext.prompt" no-resize
+            :hide-details="true" @keydown.enter.native.prevent="submitSSE"></v-textarea>
         </div>
       </div>
     </VueWinBox>
@@ -55,6 +46,7 @@ import { VueWinBox } from "vue-winbox";
 import { useApis } from "~/utils/apis";
 import type { ChatContext } from "./AIchatInterface";
 import type { EventSourceMessage } from "@microsoft/fetch-event-source";
+import { marked } from "marked";
 
 const { showSnackbar } = useSnackbar();
 const router = useRouter();
@@ -143,21 +135,22 @@ const submitSSE = () => {
   waitChat.value = true;
   chatContext.messages.push({
     text: chatContext.prompt,
-    type: 1,
+    type: 3,
   });
   //   // Todo
   //   chatContext.historyRecord.push({ "user": chatContext.prompt });
   const _formData = new FormData();
   _formData.append("prompt", chatContext.prompt);
-  _formData.append("case_id", route.query.case_id as string);
+  _formData.append("case_id", route.query.id as string);
 
   const _controller = new AbortController();
 
   //创建空白的assistant,接受chat的返回消息
-  let _ans = { text: "", type: 2 };
+  let _ans = { text: "", type: 4 };
   chatContext.messages.push(_ans);
 
   let _url = isQuery.value ? "ask" : "query";
+  console.log("这个是_url",_formData.get("case_id"));
 
   const { ChatStart } = useEventSource();
   const _options = {
@@ -239,6 +232,13 @@ const changeType = async (type: number) => {
     await getHistory(2);
   }
 };
+const parseMarkdown = (text: string) => {
+  marked.setOptions({
+    breaks: true,
+  })
+
+  return marked.parse(text || '');
+}
 onMounted(() => {
   initSSE();
   //此处无需要用到历史记录
@@ -251,8 +251,19 @@ onMounted(() => {
 
   // 滚动条
   .scroll {
-    ::-webkit-scrollbar {
-      width: 50px;
+    .person {
+      display: flex;
+      flex-direction: row-reverse;
+    }
+
+    .bot {
+      display: flex;
+
+    }
+
+    .chip {
+      flex-wrap: wrap;
+      text-wrap: inherit;
     }
   }
 
@@ -287,6 +298,10 @@ onMounted(() => {
   .wb-max,
   .wb-full {
     display: none;
+  }
+
+  .wb-e {
+    right: -10px;
   }
 
   // 页脚部分
@@ -327,13 +342,6 @@ onMounted(() => {
     .ask-input {
       /* 根据需要调整样式 */
     }
-  }
-
-  .v-virtual-scroll {
-    flex-grow: 1;
-    /* 内容区域占据剩余空间 */
-    overflow-y: auto;
-    /* 允许内容区域滚动 */
   }
 }
 </style>
