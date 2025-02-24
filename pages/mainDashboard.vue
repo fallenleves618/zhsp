@@ -86,15 +86,15 @@
             {{ item.case_number }}
             <!-- 进度条 -->
             <v-progress-linear
-              height="20%"
+              height="10%"
               rounded
               :model-value="item.progress"
               :buffer-value="item.subProgress"
               :color="item.successed ? 'blue' : 'red'"
               striped
             >
-              {{ item.currentSteps }}
             </v-progress-linear>
+            {{ item.currentSteps }}
           </template>
           <template #loading>
             <v-skeleton-loader type="table-row@12"></v-skeleton-loader>
@@ -275,6 +275,7 @@ type TableHeader = {
   key: string;
   align?: "start" | "center" | "end"; // 确保 align 只能是这三个值
   sortable?: boolean;
+  width?: string;
 };
 
 const tableHeaders: TableHeader[] = [
@@ -282,6 +283,7 @@ const tableHeaders: TableHeader[] = [
     title: "案卷编号",
     key: "case_number",
     align: "center",
+    width: "20%",
   },
   {
     title: "案卷名称",
