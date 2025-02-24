@@ -86,15 +86,15 @@
             {{ item.case_number }}
             <!-- 进度条 -->
             <v-progress-linear
-              height="20%"
+              height="10%"
               rounded
               :model-value="item.progress"
               :buffer-value="item.subProgress"
               :color="item.successed ? 'blue' : 'red'"
               striped
             >
-              {{ item.currentSteps }}
             </v-progress-linear>
+            {{ item.currentSteps }}
           </template>
           <template #loading>
             <v-skeleton-loader type="table-row@12"></v-skeleton-loader>
@@ -275,6 +275,7 @@ type TableHeader = {
   key: string;
   align?: "start" | "center" | "end"; // 确保 align 只能是这三个值
   sortable?: boolean;
+  width?: string;
 };
 
 const tableHeaders: TableHeader[] = [
@@ -282,6 +283,7 @@ const tableHeaders: TableHeader[] = [
     title: "案卷编号",
     key: "case_number",
     align: "center",
+    width: "20%",
   },
   {
     title: "案卷名称",
@@ -403,6 +405,10 @@ const queryForCasesFunc = async (newPage?: number) => {
     }
   } catch (e) {
     console.error("mainDashboard.vue: ", e);
+    showSnackbar({
+      message: "获取案卷列表失败",
+      type: "error",
+    });
   }
   queryLoading.value = false;
   queryData.value.suspect = "";
@@ -493,6 +499,7 @@ const { addRecentList } = useRecentLists();
 const caseDetailLoading = ref<boolean>(false);
 const router = useRouter();
 const caseDetailFunc = async (item: TableDataItem) => {
+  caseDetailLoading.value = true;
   try {
     const response = await getProgress(item.id);
     if (response.data) {
@@ -518,6 +525,10 @@ const caseDetailFunc = async (item: TableDataItem) => {
       }
     }
   } catch (e) {
+    showSnackbar({
+      message: `获取案卷${item.case_number}详情失败`,
+      type: "error",
+    });
     console.log("mainDashboard.vue: getProgerss", e);
   }
   // 添加近期处理
@@ -528,6 +539,7 @@ const caseDetailFunc = async (item: TableDataItem) => {
     case_reason: item.case_reason,
   };
   addRecentList(recentItem);
+  caseDetailLoading.value = false;
 };
 
 const deleteLoading = ref<boolean>(false);

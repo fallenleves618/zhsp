@@ -1,25 +1,54 @@
 <template>
   <div>
     <!-- 按钮用于打开 WinBox -->
-    <button class="winbox-btn" @click="openWinBox" style="position: fixed;">打开 WinBox</button>
+    <button class="winbox-btn" @click="openWinBox" style="position: fixed">
+      打开 WinBox
+    </button>
 
     <!-- WinBox 组件 -->
     <VueWinBox ref="winboxRef" :options="winBoxOptions" @close="handleClose">
       <!-- WinBox 的内容 -->
-      <v-virtual-scroll ref="scrollbar" class="scroll" :items="chatContext.messages">
+      <v-virtual-scroll
+        ref="scrollbar"
+        class="scroll"
+        :items="chatContext.messages"
+      >
         <template v-slot:default="{ item }">
           <div class="person" v-if="item.type === 3">
-            <v-avatar image="@/assets/images/chat/user.png" size="x-large"></v-avatar>
-            <v-chip class="ma-2 chip" label color="rgb(67, 153, 238)" height="comfortable" size="large" elevation="2"
-              style="height: auto;">
+            <v-avatar
+              image="@/assets/images/chat/user.png"
+              size="x-large"
+            ></v-avatar>
+            <v-chip
+              class="ma-2 chip"
+              label
+              color="rgb(67, 153, 238)"
+              height="comfortable"
+              size="large"
+              elevation="2"
+              style="height: auto"
+            >
               {{ item.text }}
             </v-chip>
           </div>
           <div class="bot" v-else>
-            <v-avatar image="@/assets/images/chat/chat.png" size="x-large"></v-avatar>
-            <v-chip class="ma-2 chip" label color="black" height="comfortable" size="large" elevation="2"
-              style="height: auto;">
-              <div class="markdown-content" v-html="parseMarkdown(item.text)"></div>
+            <v-avatar
+              image="@/assets/images/chat/chat.png"
+              size="x-large"
+            ></v-avatar>
+            <v-chip
+              class="ma-2 chip"
+              label
+              color="black"
+              height="comfortable"
+              size="large"
+              elevation="2"
+              style="height: auto"
+            >
+              <div
+                class="markdown-content"
+                v-html="parseMarkdown(item.text)"
+              ></div>
             </v-chip>
           </div>
         </template>
@@ -27,13 +56,26 @@
       <div class="footer">
         <div class="bottom">
           <div class="type">
-            <v-btn :class="{ ask: true, active: isQuery === false ? true : false }"
-              @click="isQuery = false">咨询模式</v-btn>
-            <v-btn :class="{ query: true, active: isQuery === true ? true : false }"
-              @click="isQuery = true">阅卷模式</v-btn>
+            <v-btn
+              :class="{ ask: true, active: isQuery === false ? true : false }"
+              @click="isQuery = false"
+              >咨询模式</v-btn
+            >
+            <v-btn
+              :class="{ query: true, active: isQuery === true ? true : false }"
+              @click="isQuery = true"
+              >阅卷模式</v-btn
+            >
           </div>
-          <v-textarea class="ask-input" label="您有什么想知道的，快来问问我" rows="4" v-model="chatContext.prompt" no-resize
-            :hide-details="true" @keydown.enter.native.prevent="submitSSE"></v-textarea>
+          <v-textarea
+            class="ask-input"
+            label="您有什么想知道的，快来问问我"
+            rows="4"
+            v-model="chatContext.prompt"
+            no-resize
+            :hide-details="true"
+            @keydown.enter.native.prevent="submitSSE"
+          ></v-textarea>
         </div>
       </div>
     </VueWinBox>
@@ -147,8 +189,7 @@ const submitSSE = () => {
   const _options = {
     body: _formData,
     signal: _controller.signal,
-    onOpen: (response: Response) => {
-    },
+    onOpen: (response: Response) => {},
     onMessage: (event: EventSourceMessage) => {
       console.log("这个是开始对话的信息", JSON.parse(event.data));
       //这里处理信息
@@ -224,10 +265,10 @@ const changeType = async (type: number) => {
 const parseMarkdown = (text: string) => {
   marked.setOptions({
     breaks: true,
-  })
+  });
 
-  return marked.parse(text || '');
-}
+  return marked.parse(text || "");
+};
 onMounted(() => {
   initSSE();
   //此处无需要用到历史记录
@@ -247,7 +288,6 @@ onMounted(() => {
 
     .bot {
       display: flex;
-
     }
 
     .chip {
