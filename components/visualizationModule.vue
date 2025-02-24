@@ -1,10 +1,34 @@
 <template>
   <div class="visualizationModule-container">
     <v-card width="100%" height="100%">
-      <template #title>
+      <v-card-title>
         <span class="module-title"> 可视化 </span>
-      </template>
-      <RelationGraph :options="graphOptions" ref="grahRef"></RelationGraph>
+      </v-card-title>
+      <v-tabs v-model="tabTitle">
+        <v-tab
+          class="tab-style"
+          base-color="secondary"
+          v-for="title in showGraphData"
+          :key="title.name"
+          :value="title.name"
+          @click="showGraph(title)"
+          >{{ title.name }}</v-tab
+        >
+      </v-tabs>
+      <div class="graphContainer">
+        <client-only>
+          <RelationGraph :options="graphOptions" ref="graphRef">
+            <template #node="{ node }: { node: RGNode }">
+              <div class="node-style">
+                <v-tooltip width="10%" activator="parent" location="start">{{
+                  node.text?.split("|")[1]
+                }}</v-tooltip>
+                {{ node.text?.split("|")[0] }}
+              </div>
+            </template>
+          </RelationGraph>
+        </client-only>
+      </div>
     </v-card>
   </div>
 </template>
@@ -32,23 +56,26 @@ const { getOcrDataByStep } = useApis();
 const route = useRoute();
 const caseId = route.query.id;
 const showGraphData = ref<ShowGraphItem[]>([]);
+const tabTitle = ref<string>("");
 const getGraphData = async () => {
   try {
     if (caseId) {
       const response = await getOcrDataByStep(Number(caseId), "4.1");
       const graphData: GraphData[] = response.data.data;
+      console.log("graphData", graphData);
       if (graphData) {
         graphData.forEach((graph: GraphData) => {
           const { nodes, lines } = TransformShowData(graph.relationships);
-          let showGraph: ShowGraphItem | null = {
+          let showGraphitem: ShowGraphItem | null = {
             name: graph.name,
             nodes,
             lines,
           };
-          showGraphData.value.push(showGraph);
-          showGraph = null;
+          showGraphData.value.push(showGraphitem);
+          showGraphitem = null;
         });
         showGraph(showGraphData.value[0]);
+        tabTitle.value = showGraphData.value[0].name;
       }
     }
   } catch (e) {
@@ -119,10 +146,9 @@ const showGraph = (json: ShowGraphItem) => {
 const graphOptions: RGOptions = {
   debug: false,
   defaultJunctionPoint: "border",
-  defaultNodeColor: "#519633",
-  defaultLineColor: "#c8d300",
-  defaultFocusRootNode: false,
-  defaultLineTextOffset_y: -3,
+  defaultNodeColor: "#4298EE",
+  defaultLineColor: "#8BD5EC",
+  defaultNodeShape: 1,
   layout: {
     layoutName: "center",
   },
@@ -136,6 +162,19 @@ onMounted(() => {
   @include module-container;
   .module-title {
     @include module-title;
+  }
+  .graphContainer {
+    height: 88%;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding: 0.5rem;
+    .node-style {
+      padding: 0.25rem;
+    }
+  }
+  .tab-style {
+    margin-left: 0.5rem;
   }
 }
 </style>
