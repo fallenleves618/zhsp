@@ -28,9 +28,11 @@
       <span class="recent-title">近期处理</span>
       <v-card
         hover
+        :disabled="RecentCardLoading"
         width="90%"
         v-for="(item, index) in recenttLists"
         :key="index"
+        @click="getCurrentCase(item)"
       >
         <template #title>
           {{ item.case_number }}
@@ -174,8 +176,10 @@
 </template>
 <script setup lang="ts">
 import { useSnackbar } from "~/composables/useSnackbar";
+import { useApis } from "#imports";
 const showUpload = ref<boolean>(false);
 const isUpload = ref<boolean>(false);
+const { getProgress } = useApis();
 const { showSnackbar } = useSnackbar();
 const { uploadFile } = useApis();
 const { recenttLists } = useRecentLists(); // 最近访问
@@ -280,6 +284,44 @@ const cancelUploadFiles = () => {
     return;
   }
   controller.value.abort();
+};
+
+const router = useRouter();
+const RecentCardLoading = ref<boolean>(false);
+const getCurrentCase = async (item: RecentListItem) => {
+  RecentCardLoading.value = true;
+  try {
+    const response = await getProgress(item.id);
+    if (response.data) {
+      const result = response.data;
+      if (result.status_code === 500) {
+        showSnackbar({
+          message: result?.error_message,
+          type: "error",
+        });
+      } else if (result.status_code === 505) {
+        showSnackbar({
+          message: result.error_message,
+          type: "info",
+        });
+      }
+      if (result.jump_is_ok) {
+        router.push({
+          path: "/fileModules",
+          query: {
+            id: item.id,
+          },
+        });
+      }
+    }
+  } catch (e) {
+    showSnackbar({
+      message: `获取案卷${item.case_number}详情失败`,
+      type: "error",
+    });
+    console.log("mainDashboard.vue: getProgerss", e);
+  }
+  RecentCardLoading.value = false;
 };
 </script>
 <style lang="scss" scoped>

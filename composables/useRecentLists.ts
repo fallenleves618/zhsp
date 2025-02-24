@@ -1,4 +1,4 @@
-type RecentListItem = {
+export type RecentListItem = {
   id: number;
   case_number: string | null;
   case_reason: string | null;

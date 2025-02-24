@@ -405,6 +405,10 @@ const queryForCasesFunc = async (newPage?: number) => {
     }
   } catch (e) {
     console.error("mainDashboard.vue: ", e);
+    showSnackbar({
+      message: "获取案卷列表失败",
+      type: "error",
+    });
   }
   queryLoading.value = false;
   queryData.value.suspect = "";
@@ -495,6 +499,7 @@ const { addRecentList } = useRecentLists();
 const caseDetailLoading = ref<boolean>(false);
 const router = useRouter();
 const caseDetailFunc = async (item: TableDataItem) => {
+  caseDetailLoading.value = true;
   try {
     const response = await getProgress(item.id);
     if (response.data) {
@@ -520,6 +525,10 @@ const caseDetailFunc = async (item: TableDataItem) => {
       }
     }
   } catch (e) {
+    showSnackbar({
+      message: `获取案卷${item.case_number}详情失败`,
+      type: "error",
+    });
     console.log("mainDashboard.vue: getProgerss", e);
   }
   // 添加近期处理
@@ -530,6 +539,7 @@ const caseDetailFunc = async (item: TableDataItem) => {
     case_reason: item.case_reason,
   };
   addRecentList(recentItem);
+  caseDetailLoading.value = false;
 };
 
 const deleteLoading = ref<boolean>(false);
