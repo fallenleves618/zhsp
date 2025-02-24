@@ -132,14 +132,14 @@ export const useApis = () => {
     });
   };
   // 法律检索
-  const searchLaws = (text: string, top_k: number): Promise<AxiosInstance> => {
+  const searchLaws = (text: string, top_k: number): Promise<AxiosResponse> => {
     return relevanceLegalSearchUrl.post("/text_search", {
       text: text,
       top_k: top_k,
     });
   };
   // 类案检索
-  const searchSimilarCases = (text: string): Promise<AxiosInstance> => {
+  const searchSimilarCases = (text: string): Promise<AxiosResponse> => {
     return similarCaseSearchUrl.post("/case_embedding_search/", {
       text: text,
     });
