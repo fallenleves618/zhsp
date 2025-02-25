@@ -5,6 +5,7 @@
       :ocrContent="ocrContent"
       :summaryContent="summaryContent"
       v-show="showModuleIndex === 0"
+      @update-menu="updateMenu"
     ></ReaderModule>
     <AnalyzeModule v-show="showModuleIndex === 1"></AnalyzeModule>
     <VisualizationModule v-show="showModuleIndex === 2"></VisualizationModule>
@@ -33,7 +34,13 @@ const getOcrDataFunc = async () => {
   try {
     const response = await getOcrDataByStep(Number(caseId), "1.1");
     ocrDataGet.value = response.data.data.ocr_data;
-    console.log("ocrData", ocrDataGet.value);
+    ocrDataGet.value?.forEach((ocrDataItem) => {
+      ocrDataItem.content.forEach((contentItem) => {
+        if (contentItem.isChanged) {
+          contentItem.dir_name = `* ${contentItem.dir_name}`;
+        }
+      });
+    });
   } catch (e) {
     console.log("fielMoudules.vue", e);
   }
@@ -52,6 +59,20 @@ const updateMenuItem = (value: number) => {
   });
 };
 
+const updateMenu = (
+  ocrContent: string,
+  indexOcr: number,
+  indexContent: number
+) => {
+  if (ocrDataGet.value) {
+    ocrDataGet.value[indexOcr].content[indexContent].summary = ocrContent;
+    const ocrDirName =
+      ocrDataGet.value[indexOcr].content[indexContent].dir_name;
+    ocrDataGet.value[indexOcr].content[
+      indexContent
+    ].dir_name = `* ${ocrDirName}`;
+  }
+};
 onMounted(() => {
   getOcrDataFunc();
 });

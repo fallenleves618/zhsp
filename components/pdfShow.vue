@@ -72,7 +72,6 @@ interface Props {
 }
 const props = defineProps<Props>();
 const emit = defineEmits(["updateMenuItem"]);
-
 // 当前激活的item
 const defaultActived = ref<number[]>([]);
 const pdfShowContainer = ref<HTMLDivElement | null>();

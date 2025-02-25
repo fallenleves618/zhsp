@@ -18,4 +18,5 @@ export type ContentType = {
   dir_name: string;
   type: string;
   summary: string;
+  isChanged?: boolean;
 };
