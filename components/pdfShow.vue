@@ -3,51 +3,28 @@
     <v-card width="100%" height="100%" class="pdf-card-out">
       <v-app-bar height="5%" absolute elevation="1">
         <template #prepend>
-          <v-app-bar-nav-icon
-            @click="menuShow = !menuShow"
-          ></v-app-bar-nav-icon>
+          <v-app-bar-nav-icon @click="menuShow = !menuShow"></v-app-bar-nav-icon>
+        </template>
+        <template #append>
+          <v-btn icon="mdi-arrow-left-bold" @click="scrollToLeft">
+          </v-btn>
+          <v-btn icon="mdi-arrow-right-bold" @click="scrollToRight">
+          </v-btn>
         </template>
       </v-app-bar>
-      <v-navigation-drawer
-        :width="navigationWidth"
-        style="top: 5%; height: 95%"
-        temporary
-        v-model="menuShow"
-        absolute
-      >
-        <v-list
-          activatable
-          active-class="btn-active"
-          v-model:activated="defaultActived"
-        >
-          <v-list-group
-            :value="ocrDataItem.page"
-            :key="index"
-            v-for="(ocrDataItem, index) in ocrData"
-          >
+      <v-navigation-drawer :width="navigationWidth" style="top: 5%; height: 95%" temporary v-model="menuShow" absolute>
+        <v-list activatable active-class="btn-active" v-model:activated="defaultActived">
+          <v-list-group :value="ocrDataItem.page" :key="index" v-for="(ocrDataItem, index) in ocrData">
             <template #activator="{ props }">
-              <v-list-item
-                prepend-icon="mdi-file"
-                v-bind="props"
-                :title="ocrDataItem.dossier_name"
-              ></v-list-item>
+              <v-list-item prepend-icon="mdi-file" v-bind="props" :title="ocrDataItem.dossier_name"></v-list-item>
             </template>
-            <v-list-item
-              v-for="(contentItem, index) in ocrDataItem.content"
-              :key="index"
-              link
-              :value="contentItem['起始页']"
-              :title="contentItem.dir_name"
-              @click="scrollTo(contentItem['起始页'] + 1)"
-            ></v-list-item>
+            <v-list-item v-for="(contentItem, index) in ocrDataItem.content" :key="index" link
+              :value="contentItem['起始页']" :title="contentItem.dir_name"
+              @click="scrollTo(contentItem['起始页'] + 1)"></v-list-item>
           </v-list-group>
         </v-list>
       </v-navigation-drawer>
-      <div
-        ref="pdfOutContainerRef"
-        class="pdf-out-container"
-        @scroll="getCurrentPage"
-      >
+      <div ref="pdfOutContainerRef" class="pdf-out-container" @scroll="getCurrentPage">
         <div v-for="canvasId in canvasIds" :key="canvasId">
           <canvas :id="canvasId"></canvas>
         </div>
@@ -64,6 +41,7 @@ import { getDocument, type PDFPageProxy } from "pdfjs-dist";
 import { useSnackbar } from "#imports";
 const { getFile } = useApis();
 const { showSnackbar } = useSnackbar();
+const { evidenceLists } = useEvidenceLists();
 const menuShow = ref<boolean>(false);
 const route = useRoute();
 const caseId = route.query.id;
@@ -81,6 +59,8 @@ const canvasIds = ref<string[]>([]);
 const dbName = "pdfDataBase";
 const storeName = "pdfStore";
 const dbUtil = new indexedDBUtil(dbName, storeName);
+
+const startPage = ref(0); // 默认分析最开始是数组第一个
 const getOcrPdf = async () => {
   try {
     if (caseId) {
@@ -246,6 +226,16 @@ const setActiveMenu = (pageId: number) => {
   });
 };
 
+//跳转左边和右边
+const scrollToLeft = () => {
+  scrollTo(startPage.value - 1 < 0 ? evidenceLists.value.length - 1 : startPage.value - 1)
+  startPage.value-- < 0 ? evidenceLists.value.length - 1 : startPage.value - 1;
+}
+
+const scrollToRight = () => {
+  scrollTo(startPage.value + 1 > evidenceLists.value.length - 1 ? 0 :startPage.value + 1);
+  (startPage.value ++) % (evidenceLists.value.length - 1)
+}
 watch(
   () => defaultActived.value,
   (newVal) => {
@@ -262,6 +252,21 @@ watch(
     }
   }
 );
+//监听仓库里的evidence
+watch(
+  () => [...evidenceLists.value],
+  async (newList, oldList) => {
+    if (newList.length === 0) return;
+
+    await nextTick();
+
+    const lastEvidence = newList[0]
+    if (lastEvidence?.start_page) {
+      scrollTo(lastEvidence.start_page);
+    }
+  },
+  { deep: true }
+)
 onMounted(() => {
   getOcrPdf();
 });
@@ -269,8 +274,10 @@ onMounted(() => {
 <style scoped lang="scss">
 .pdfShow-container {
   @include module-container;
+
   .pdf-card-out {
     position: relative;
+
     .card-item-in {
       width: 100%;
       height: 94%;
@@ -279,6 +286,7 @@ onMounted(() => {
       flex-direction: column;
       overflow: auto;
     }
+
     .pdf-out-container {
       margin: 6% auto 1%;
       width: 96%;
@@ -286,6 +294,7 @@ onMounted(() => {
       overflow: auto;
     }
   }
+
   .btn-active {
     background: linear-gradient(to left top, #8bd5ec, #4298ee);
     color: white;
