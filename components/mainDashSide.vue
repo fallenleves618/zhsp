@@ -154,7 +154,7 @@
             size="large"
             variant="outlined"
             rounded="lg"
-            >取消</v-btn
+            >终止上传</v-btn
           >
           <v-btn
             @click="uploadFilesFunc"

@@ -15,9 +15,13 @@
       <v-card-title class="card-title">
         <span class="module-title">内容小结 </span>
         <div style="display: flex; justify-content: flex-end; gap: 8%">
-          <v-btn color="secondary" variant="flat" @click="startModify">{{
-            summaryDisable ? "修改" : "取消"
-          }}</v-btn>
+          <v-btn
+            color="secondary"
+            :loading="updataLoading"
+            variant="flat"
+            @click="startModify"
+            >{{ summaryDisable ? "修改" : "取消" }}</v-btn
+          >
           <v-btn
             color="secondary"
             variant="flat"
@@ -36,7 +40,7 @@
       </v-card-title>
       <v-card-item ref="cardItemRef" class="card-item-text">
         <v-textarea
-          :readonly="summaryDisable"
+          :readonly="summaryDisable || updataLoading"
           style="margin-top: 8%"
           rows="12"
           variant="outlined"
@@ -106,7 +110,8 @@ const modifySummary = async () => {
     let ocrData: OcrDataItem[] = Data.data.ocr_data;
     let indexOcr = 0;
     let indexContent = 0;
-    for (indexOcr = 0; indexOcr < ocrData.length; indexOcr++) {
+    let found = false;
+    for (indexOcr = 0; indexOcr < ocrData.length && !found; indexOcr++) {
       for (
         indexContent = 0;
         indexContent < ocrData[indexOcr].content.length;
@@ -117,8 +122,9 @@ const modifySummary = async () => {
           ocrContentCopy.value
         ) {
           ocrData[indexOcr].content[indexContent].summary = ocrContentGet.value;
-          // console.log("indexOcr", indexOcr);
-          // console.log("indexContent", indexContent);
+          console.log("indexOcr", indexOcr);
+          console.log("indexContent", indexContent);
+          found = true;
           break;
           // getNewMenu({
           //   ocrContentGet: ocrContentGet.value,
@@ -129,11 +135,11 @@ const modifySummary = async () => {
       }
     }
     // console.log("data", Data);
+    ocrData[indexOcr - 1].content[indexContent].isChanged = true;
     const respose = await editOcrResult(caseId, "1.1", Data);
-    // console.log("indexOcr", indexOcr);
-    // console.log("indexContent", indexContent);
+    console.log("indexOcr", indexOcr);
+    console.log("indexContent", indexContent);
     emit("updateMenu", ocrContentGet.value, (indexOcr -= 1), indexContent);
-    ocrData[indexOcr].content[indexContent].isChanged = true;
     // console.log("etst", respose);
     showSnackbar({
       message: "上传修改成功",
