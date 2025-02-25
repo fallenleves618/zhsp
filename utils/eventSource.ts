@@ -45,7 +45,7 @@ export const useEventSource = () => {
         onOpen?.(response);
       },
       onmessage: (event) => {
-        console.log("这个是消息", JSON.parse(event.data));
+        // console.log("这个是消息", JSON.parse(event.data));
         onMessage?.(event);
       },
       onerror: (error) => {
