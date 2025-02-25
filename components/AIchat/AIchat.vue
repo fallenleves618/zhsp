@@ -1,34 +1,72 @@
 <template>
   <!-- 按钮用于打开 WinBox -->
   <!-- 修改后的模板 -->
-  <div v-if="!winboxVisible" @mousedown="startDragIcon" @click="openWinBox"
-    style="position: fixed; width: 70px; cursor: grab;" :style="{
+  <div
+    v-if="!winboxVisible"
+    @mousedown="startDragIcon"
+    @click="openWinBox"
+    style="position: fixed; width: 70px; cursor: grab"
+    :style="{
       left: dragIcon.left + '%',
       top: dragIcon.top + '%',
-      transition: dragIcon.isDraging ? 'none' : 'all 0.2s ease'
-    }">
-    <img src="/assets/images/chat/chat.png" class="winbox-btn"
-      :style="{ cursor: dragIcon.isDraging ? 'grabbing' : 'grab' }" style="pointer-events: none; width: 100%" />
+      transition: dragIcon.isDraging ? 'none' : 'all 0.2s ease',
+    }"
+  >
+    <img
+      src="/assets/images/chat/chat.png"
+      class="winbox-btn"
+      :style="{ cursor: dragIcon.isDraging ? 'grabbing' : 'grab' }"
+      style="pointer-events: none; width: 100%"
+    />
   </div>
 
-
   <!-- WinBox 组件 -->
-  <VueWinBox ref="winboxRef" :options="winBoxOptions" @close="handleClose" v-else="winboxVisible">
+  <VueWinBox
+    ref="winboxRef"
+    :options="winBoxOptions"
+    @close="handleClose"
+    v-else="winboxVisible"
+  >
     <!-- WinBox 的内容 -->
-    <v-virtual-scroll class="scroll" ref="virtualScrollRef" key="virtual-scroll" :items="chatContext.messages">
+    <v-virtual-scroll
+      class="scroll"
+      ref="virtualScrollRef"
+      key="virtual-scroll"
+      :items="chatContext.messages"
+    >
       <template v-slot:default="{ item }">
         <div class="person" v-if="item.type === 3 || item.type === 1">
-          <v-avatar image="@/assets/images/chat/user.png" size="x-large"></v-avatar>
-          <v-chip class="ma-2 chip" label color="rgb(67, 153, 238)" height="comfortable" size="large" elevation="2"
-            style="height: auto">
+          <v-avatar
+            image="@/assets/images/chat/user.png"
+            size="x-large"
+          ></v-avatar>
+          <v-chip
+            class="ma-2 chip"
+            label
+            color="rgb(67, 153, 238)"
+            height="comfortable"
+            size="large"
+            elevation="2"
+            style="height: auto"
+          >
             {{ item.text }}
           </v-chip>
         </div>
         <div class="bot" v-else>
-          <v-avatar image="@/assets/images/chat/chat.png" size="x-large"></v-avatar>
-          <v-chip class="ma-2 chip" label color="black" height="comfortable" size="large" elevation="2"
-            style="height: auto">
-            <div class="markdown-content" v-html="parseMarkdown(item.text)"></div>
+          <v-avatar
+            image="@/assets/images/chat/chat.png"
+            size="x-large"
+          ></v-avatar>
+          <v-chip
+            class="ma-2 chip"
+            label
+            color="black"
+            height="comfortable"
+            size="large"
+            elevation="2"
+            style="height: auto"
+          >
+            <div style="margin: 5% 0" v-html="parseMarkdown(item.text)"></div>
           </v-chip>
         </div>
       </template>
@@ -36,17 +74,47 @@
     <div class="footer">
       <div class="bottom">
         <div class="type">
-          <v-btn class="ask" @click="changeType(1)" :active="!isQuery">咨询模式</v-btn>
-          <v-btn class="query" :active="Boolean(isQuery)" @click="changeType(2)"
-            :disabled="Boolean(isLoadingSSE)">阅卷模式</v-btn>
+          <v-btn
+            class="ask"
+            @click="changeType(1)"
+            :active="!isQuery"
+            :disabled="isLoadingSSE"
+            >咨询模式</v-btn
+          >
+          <v-btn
+            class="query"
+            :active="isQuery"
+            @click="changeType(2)"
+            :disabled="isLoadingSSE"
+            >阅卷模式</v-btn
+          >
         </div>
-        <v-textarea class="ask-input" label="您有什么想知道的，快来问问我" rows="4" v-model="chatContext.prompt" no-resize
-          :hide-details="true" @keydown.enter.prevent="submitSSE"></v-textarea>
-        <!-- <v-btn class="send-btn" :class="{ 'rotate-icon': isLoadingSSE }" fab dark :color="isLoadingSSE ? 'grey' : 'primary'"
-          :disabled="Boolean(isLoadingSSE)" style="position:fixed;bottom: 10px;right: 10px;" @click="submitSSE">
+        <v-textarea
+          class="ask-input"
+          label="您有什么想知道的，快来问问我"
+          rows="4"
+          variant="solo"
+          v-model="chatContext.prompt"
+          no-resize
+          :hide-details="true"
+          @keydown.enter.prevent="submitSSE"
+          :disabled="isLoadingSSE"
+        ></v-textarea>
+        <v-btn
+          color="secondary"
+          :disabled="isLoadingSSE"
+          style="position: fixed; bottom: 10px; right: 10px"
+          @click="submitSSE"
+        >
           <v-icon v-if="!isLoadingSSE">mdi-send</v-icon>
-          <v-progress-circular v-else indeterminate size="24" width="2" color="white" />
-        </v-btn> -->
+          <v-progress-circular
+            v-else
+            indeterminate
+            size="24"
+            width="2"
+            color="white"
+          />
+        </v-btn>
       </div>
     </div>
   </VueWinBox>
@@ -76,9 +144,9 @@ const dragIcon = reactive({
   },
   offset: {
     x: 0,
-    y: 0
-  }
-})
+    y: 0,
+  },
+});
 
 // winbox配置相关
 const winboxRef = ref();
@@ -105,10 +173,10 @@ const chatContext = reactive<ChatContext>({
   eventSoure: null, //SSE对象
   historyRecord: [], //历史记录
 });
-const waitChat = ref<Boolean>(false);
-const isQuery = ref<Boolean>(true);
-const isLoadingSSE = ref<Boolean>(false);
-const doc_title = reactive([]);
+// const waitChat = ref<boolean>(false);
+const isQuery = ref<boolean>(true);
+const isLoadingSSE = ref<boolean>(false);
+const doc_title = ref<EvidenceListItem[]>([]);
 
 // ----- 网络请求
 const { getChatHistory } = useApis();
@@ -120,23 +188,24 @@ const startDragIcon = (event: MouseEvent) => {
   dragIcon.start.x = event.clientX;
   dragIcon.start.y = event.clientY;
 
-
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  dragIcon.offset.x = event.clientX - rect.left;  // 像素单位
-  dragIcon.offset.y = event.clientY - rect.top;   // 像素单位
+  dragIcon.offset.x = event.clientX - rect.left; // 像素单位
+  dragIcon.offset.y = event.clientY - rect.top; // 像素单位
 
-  document.addEventListener('mousemove', onDragChat);
-  document.addEventListener('mouseup', stopDragChat);
-}
+  document.addEventListener("mousemove", onDragChat);
+  document.addEventListener("mouseup", stopDragChat);
+};
 const onDragChat = (event: MouseEvent) => {
   if (!dragIcon.isDraging) return;
 
-  const newLeft = (event.clientX - dragIcon.offset.x) / window.innerWidth * 100;
-  const newTop = (event.clientY - dragIcon.offset.y) / window.innerHeight * 100;
+  const newLeft =
+    ((event.clientX - dragIcon.offset.x) / window.innerWidth) * 100;
+  const newTop =
+    ((event.clientY - dragIcon.offset.y) / window.innerHeight) * 100;
 
   dragIcon.left = Math.max(0, Math.min(95, newLeft)); // 保留5%右边距
-  dragIcon.top = Math.max(0, Math.min(95, newTop));   // 保留5%底边距
-}
+  dragIcon.top = Math.max(0, Math.min(95, newTop)); // 保留5%底边距
+};
 
 const stopDragChat = (event: MouseEvent) => {
   // 计算像素级移动距离（关键修正）
@@ -146,10 +215,9 @@ const stopDragChat = (event: MouseEvent) => {
 
   dragIcon.isMoved = moveDistance > 5;
 
-  document.removeEventListener('mousemove', onDragChat);
-  document.removeEventListener('mouseup', stopDragChat);
-
-}
+  document.removeEventListener("mousemove", onDragChat);
+  document.removeEventListener("mouseup", stopDragChat);
+};
 // ----- 小图标拖拽相关（完成）
 const openWinBox = (event: MouseEvent) => {
   if (dragIcon.isMoved) {
@@ -158,13 +226,13 @@ const openWinBox = (event: MouseEvent) => {
     dragIcon.isMoved = false;
     return;
   }
-  winBoxOptions.x = `${dragIcon.left}%`
+  winBoxOptions.x = `${dragIcon.left}%`;
   winboxVisible.value = true;
 };
 
 const handleClose = () => {
-  dragIcon.left = winboxRef.value.winbox.x / window.innerWidth * 100;
-  dragIcon.top = winboxRef.value.winbox.y / window.innerHeight * 100;
+  dragIcon.left = (winboxRef.value.winbox.x / window.innerWidth) * 100;
+  dragIcon.top = (winboxRef.value.winbox.y / window.innerHeight) * 100;
   winboxVisible.value = false;
 };
 // ------------- 对接SSE接口 ---------------
@@ -201,12 +269,14 @@ const submitSSE = () => {
     });
     return;
   }
-  waitChat.value = true;
+  // waitChat.value = true;
+  isLoadingSSE.value = true;
   chatContext.messages.push({
     text: chatContext.prompt,
     type: 3,
   });
-  //   // Todo
+  chatContext.prompt = "";
+  scrollToBottom();
   //   chatContext.historyRecord.push({ "user": chatContext.prompt });
   const _formData = new FormData();
   _formData.append("prompt", chatContext.prompt);
@@ -224,11 +294,11 @@ const submitSSE = () => {
   const _options = {
     body: _formData,
     signal: _controller.signal,
-    onOpen: (response: Response) => { },
+    onOpen: (response: Response) => {},
     onMessage: (event: EventSourceMessage) => {
-      console.log("这个是开始对话的信息", JSON.parse(event.data));
+      // console.log("这个是开始对话的信息", JSON.parse(event.data));
       //这里处理信息
-      isLoading.value = true;
+      isLoadingSSE.value = true;
       const _data = JSON.parse(event.data);
 
       //说明不是第一次对话
@@ -237,19 +307,22 @@ const submitSSE = () => {
           let _stepPage = reference.doc_title.split("-")[0];
           let newItem = { start_page: _stepPage };
 
-          let _exists = doc_title.some((item) => item.start_page === _stepPage);
-          if (!_exists) doc_title.push(newItem);
+          let _exists = doc_title.value.some(
+            (item: EvidenceListItem) => item.start_page === _stepPage
+          );
+          if (!_exists) doc_title.value.push(newItem);
         }
         // Todo 这里写调用仓库的代码
         // store.commit("SET_POSITIONS",doc_title)
       }
-      chatContext.messages[chatContext.messages.length - 1].text += _data.response;
-      nextTick(() => {
-        scrollToBottom();
-      })
+      chatContext.messages[chatContext.messages.length - 1].text +=
+        _data.response;
+      // nextTick(() => {
+      //   scrollToBottom();
+      // });
     },
     onClose: () => {
-      waitChat.value = false;
+      // waitChat.value = false;
       if (chatContext.eventSoure) {
         _controller.abort();
         chatContext.eventSoure = null;
@@ -269,18 +342,19 @@ const submitSSE = () => {
 //控制滚动
 const scrollToBottom = () => {
   // 获取 scroll 容器并设置滚动位置
-  nextTick(() => {
-    if (virtualScrollRef.value) {
-      const lastIndex = chatContext.messages.length - 1;
-      virtualScrollRef.value.scrollToIndex(lastIndex);
-      console.log(virtualScrollRef.value)
-      const container = document.querySelector('.scroll') as HTMLElement
-      container?.scrollTo({
-        top: container.scrollHeight,
-        behavior: 'smooth'
-      })
-    }
-  })
+  // nextTick(() => {
+  if (virtualScrollRef.value) {
+    const lastIndex = chatContext.messages.length - 1;
+    virtualScrollRef.value.scrollToIndex(lastIndex);
+    console.log("test", lastIndex);
+    // console.log(virtualScrollRef.value);
+    // const container = document.querySelector(".scroll") as HTMLElement;
+    // container?.scrollTo({
+    //   top: container.scrollHeight,
+    //   behavior: "smooth",
+    // });
+  }
+  // });
 };
 //获取历史请求的数据
 const getHistory = async (type: number) => {
@@ -289,9 +363,9 @@ const getHistory = async (type: number) => {
 
     const _data = _res.data;
     chatContext.messages = _data;
-    nextTick(() => {
-      scrollToBottom();
-    })
+    // nextTick(() => {
+    //   scrollToBottom();
+    // });
   } catch (e) {
     showSnackbar({
       type: "error",
@@ -319,14 +393,17 @@ const parseMarkdown = (text: string) => {
   return marked.parse(text || "");
 };
 
-
-watch(() => chatContext.messages, () => {
-  scrollToBottom()
-}, { deep: true })
+// watch(
+//   () => chatContext.messages,
+//   () => {
+//     scrollToBottom();
+//   },
+//   { deep: true }
+// );
 onMounted(() => {
   initSSE();
   getHistory(2);
-  scrollToBottom();
+  // scrollToBottom();
 });
 
 // 去其它页面先将这个组件删除掉
@@ -336,7 +413,7 @@ onBeforeRouteLeave((to, from, next) => {
     winboxRef.value = null;
   }
   next();
-})
+});
 </script>
 <style lang="scss">
 .winbox {

@@ -1,4 +1,4 @@
-type EvidenceListItem = {
+export type EvidenceListItem = {
   start_page: number;
 };
 export const useEvidenceLists = () => {
