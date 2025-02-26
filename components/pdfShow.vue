@@ -6,10 +6,14 @@
           <v-app-bar-nav-icon @click="menuShow = !menuShow"></v-app-bar-nav-icon>
         </template>
         <template #append>
-          <v-btn icon="mdi-arrow-left-bold" @click="scrollToLeft">
-          </v-btn>
-          <v-btn icon="mdi-arrow-right-bold" @click="scrollToRight">
-          </v-btn>
+          <div v-if="evidenceLists?.length">
+            <span>证据总数{{evidenceLists.length}}</span>
+            <span style="margin-left:1rem">当前证据位置{{startPage + 1}}</span>
+            <v-btn icon="mdi-arrow-left-bold" @click="scrollToLeft">
+            </v-btn>
+            <v-btn icon="mdi-arrow-right-bold" @click="scrollToRight">
+            </v-btn>
+          </div>
         </template>
       </v-app-bar>
       <v-navigation-drawer :width="navigationWidth" style="top: 5%; height: 95%" temporary v-model="menuShow" absolute>
@@ -60,7 +64,7 @@ const dbName = "pdfDataBase";
 const storeName = "pdfStore";
 const dbUtil = new indexedDBUtil(dbName, storeName);
 
-const startPage = ref(0); // 默认分析最开始是数组第一个
+const startPage = ref<number>(0); // 默认分析最开始是数组第一个
 const getOcrPdf = async () => {
   try {
     if (caseId) {
@@ -149,7 +153,7 @@ const renderPDF = async (arrayBuffer: ArrayBuffer) => {
       }
     }
 
-    pdf.destroy();
+    await pdf.destroy();
   } catch (e) {
     console.error("renderPDF", e);
   }
@@ -228,13 +232,27 @@ const setActiveMenu = (pageId: number) => {
 
 //跳转左边和右边
 const scrollToLeft = () => {
-  scrollTo(startPage.value - 1 < 0 ? evidenceLists.value.length - 1 : startPage.value - 1)
-  startPage.value-- < 0 ? evidenceLists.value.length - 1 : startPage.value - 1;
+  if (startPage.value - 1 < 0) {
+    startPage.value = evidenceLists.value.length - 1;
+  } else {
+    startPage.value--;
+  }
+  console.log('evidenceTo', evidenceLists.value[startPage.value].start_page + 1)
+  scrollTo(evidenceLists.value[startPage.value].start_page + 1);
+  // scrollTo(startPage.value - 1 < 0 ? evidenceLists.value.length - 1 : startPage.value - 1)
+  // startPage.value-- < 0 ? evidenceLists.value.length - 1 : startPage.value - 1;
 }
 
 const scrollToRight = () => {
-  scrollTo(startPage.value + 1 > evidenceLists.value.length - 1 ? 0 :startPage.value + 1);
-  (startPage.value ++) % (evidenceLists.value.length - 1)
+  if (startPage.value + 1 >= evidenceLists.value.length) {
+    startPage.value = 0;
+  } else {
+    startPage.value++;
+  }
+  console.log('evidenceTo', evidenceLists.value[startPage.value].start_page + 1)
+  scrollTo(evidenceLists.value[startPage.value].start_page + 1);
+  // scrollTo(startPage.value + 1 > evidenceLists.value.length - 1 ? 0 :startPage.value + 1);
+  // (startPage.value ++) % (evidenceLists.value.length - 1)
 }
 watch(
   () => defaultActived.value,

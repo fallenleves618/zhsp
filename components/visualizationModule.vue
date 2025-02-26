@@ -16,7 +16,6 @@
         >
       </v-tabs>
       <div class="graphContainer">
-        <client-only>
           <RelationGraph :options="graphOptions" ref="graphRef">
             <template #node="{ node }: { node: RGNode }">
               <div class="node-style">
@@ -27,7 +26,6 @@
               </div>
             </template>
           </RelationGraph>
-        </client-only>
       </div>
     </v-card>
   </div>
@@ -62,7 +60,7 @@ const getGraphData = async () => {
     if (caseId) {
       const response = await getOcrDataByStep(Number(caseId), "4.1");
       const graphData: GraphData[] = response.data.data;
-      console.log("graphData", graphData);
+      // console.log("graphData", graphData);
       if (graphData) {
         graphData.forEach((graph: GraphData) => {
           const { nodes, lines } = TransformShowData(graph.relationships);
@@ -74,7 +72,9 @@ const getGraphData = async () => {
           showGraphData.value.push(showGraphitem);
           showGraphitem = null;
         });
-        showGraph(showGraphData.value[0]);
+        setTimeout(() => {
+          showGraph(showGraphData.value[0]);
+        }, 2000)
         tabTitle.value = showGraphData.value[0].name;
       }
     }
@@ -83,7 +83,7 @@ const getGraphData = async () => {
       message: "获取可视化数据失败",
       type: "error",
     });
-    console.error("visualizationModule.vue: getGrapData", e);
+    console.error("visualizationModule.vue: getGraphData", e);
   }
 };
 
@@ -164,6 +164,7 @@ onMounted(() => {
     @include module-title;
   }
   .graphContainer {
+    width: 100%;
     height: 88%;
     display: flex;
     flex-direction: column;
