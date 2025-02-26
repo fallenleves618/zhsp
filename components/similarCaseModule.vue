@@ -7,9 +7,11 @@
       <div class="virtual">
         <v-virtual-scroll class="virtual-scroll" :items="laws">
           <template v-slot:default="{ item }">
-            <div class="items" @click="showDetails(item)">
-              • {{ item.code_article }}
-            </div>
+            <v-card class="items" @click="showDetails(item)">
+              <v-card-text class="card-text">
+                • {{ item.code_article }}
+              </v-card-text>
+            </v-card>
           </template>
         </v-virtual-scroll>
       </div>
@@ -22,9 +24,11 @@
       <div class="virtual">
         <v-virtual-scroll class="virtual-scroll" :items="cases" :item-height="300">
           <template v-slot:default="{ item }">
-            <div class="items" @click="showDetails(item)">
-              • {{ item.abstract }}
-            </div>
+            <v-card class="items" @click="showDetails(item)">
+              <v-card-text class="card-text">
+                • {{ item.abstract }}
+              </v-card-text>
+            </v-card>
           </template>
         </v-virtual-scroll>
       </div>
@@ -75,11 +79,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { laws, cases } from "~/types/similarData"
+import type {laws, cases} from "~/types/similarData"
 
 const route = useRoute();
 const router = useRouter();
-const { showSnackbar } = useSnackbar();
+const {showSnackbar} = useSnackbar();
 
 
 const laws = ref<laws[]>([]);
@@ -87,7 +91,7 @@ const cases = ref<cases[]>([]);
 
 const details = ref<laws | cases>();
 const isDetail = ref<Boolean>(false)
-const { getOcrDataByStep } = useApis();
+const {getOcrDataByStep} = useApis();
 
 const showDetails = (item: laws | cases) => {
   isDetail.value = true;
@@ -102,15 +106,16 @@ const getLaws = async (id: number) => {
       if (_result.status_code !== 200) {
         showSnackbar({
           type: "error",
-          message: "加载失败，请重试"
+          message: "相关法律加载失败"
         })
+        return
       }
       laws.value = _result.data;
     }
   } catch (error) {
     showSnackbar({
       type: "error",
-      message: "未知错误，请重试"
+      message: "相关法律加载失败"
     })
   }
 }
@@ -123,15 +128,16 @@ const getCases = async (id: number) => {
       if (_result.status_code !== 200) {
         showSnackbar({
           type: "error",
-          message: "加载失败，请重试"
+          message: "类案推送加载失败"
         })
+        return;
       }
       cases.value = _result.data;
     }
   } catch (error) {
     showSnackbar({
       type: "error",
-      message: "未知错误，请重试"
+      message: "类案推送加载失败"
     })
   }
 }
@@ -185,6 +191,13 @@ $border-radius: 10px; // 所有的border-radius，除非非常特殊
         background-color: rgb(242, 245, 253);
         border-radius: $border-radius;
         cursor: pointer;
+
+        .card-text {
+          font-size: 1rem;
+          white-space: pre-line;
+          letter-spacing: 0.05rem;
+          word-wrap: break-word; /* 允许长单词换行 */
+        }
       }
     }
 

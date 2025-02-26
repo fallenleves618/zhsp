@@ -4,42 +4,38 @@
       <template #title>
         <span class="module-title"> 类案检索 </span>
       </template>
-      <v-text-field class="search-text-field" :hide-details="true" placeholder="搜索内容..." clearable :center-affix="true"
-        outlined dense v-model="inputData" width="80%" append-inner-icon="mdi-magnify" @click:append-inner="search"
-        @keydown.enter="search">
+      <v-text-field :loading="searchLoading" :disabled="searchLoading" variant="outlined" class="search-text-field"
+                    :hide-details="true" placeholder="搜索内容..." clearable :center-affix="true"
+                    outlined dense v-model="inputData" width="80%" append-inner-icon="mdi-magnify"
+                    @click:append-inner="search"
+                    @keydown.enter="search">
       </v-text-field>
       <v-card class="card-item-container">
-        <div class="items" v-for="result in results">
-          <div class="title">
-            • {{ result.title }}
-          </div>
-          <v-row dense>
-            <v-col>
-              <div class="court">
+        <v-card class="item-card" color="rgb(242, 245, 253)" v-for="(result, index) in results" :key="index">
+          <template #title>
+            <div class="card-title">
+              • {{ result.title }}
+            </div>
+          </template>
+          <v-card-item class="card-item">
+            <v-row dense>
+              <v-col>
                 法院：{{ result.court }}
-              </div>
-            </v-col>
-            <v-col>
-              <div class="time">
+              </v-col>
+              <v-col>
                 时间：{{ result.time }}
-              </div>
-            </v-col>
-          </v-row>
-          <v-row dense>
-            <v-col>
-              <div class="case_id">
+              </v-col>
+            </v-row>
+            <v-row dense>
+              <v-col>
                 案号：{{ result.case_id }}
-              </div>
-            </v-col>
-          </v-row>
-          <v-row dense>
-            <v-col>
-              <div class="content">
-                {{ result.content }}
-              </div>
-            </v-col>
-          </v-row>
-        </div>
+              </v-col>
+            </v-row>
+          </v-card-item>
+          <v-card-text class="card-text">
+            {{ result.content }}
+          </v-card-text>
+        </v-card>
       </v-card>
     </v-card>
   </div>
@@ -58,34 +54,38 @@ const results = ref<{
 }[]>([]);
 const inputData = ref<string>('');
 
-const { showSnackbar } = useSnackbar();
+const {showSnackbar} = useSnackbar();
 
-const { searchSimilarCases } = useApis();
+const {searchSimilarCases} = useApis();
 
+const searchLoading = ref<boolean>(false);
 const search = async () => {
   try {
+    searchLoading.value = true
     showSnackbar({
       type: "success",
-      message: "搜索中......"
+      message: "类案搜索中......"
     });
     const _response = await searchSimilarCases(inputData.value as string);
     if (_response.status !== 200) {
       showSnackbar({
         type: "error",
-        message: "查询失败，请重试"
+        message: "类案查询失败，请重试"
       })
     }
     results.value.push(..._response.data.Rough_relevance_cases);
-    console.log(results.value);
+    // console.log(results.value);
   } catch (error) {
-
+    console.error('similarCaseSearch.vue: searchSimilarCases', error)
+    showSnackbar({
+      type: "error",
+      message: "类案查询失败，请重试"
+    })
   }
-
+  searchLoading.value = false
 }
 </script>
 <style scoped lang="scss">
-$font-container-padding: 5px; // 有字体在内的容器，padding设置
-$border-radius: 10px; // 所有的border-radius，除非非常特殊
 
 .legalSearchOut-container {
   @include module-container;
@@ -96,34 +96,37 @@ $border-radius: 10px; // 所有的border-radius，除非非常特殊
 }
 
 .search-text-field {
-  margin-top: 20px;
+  margin-top: 1rem;
   justify-self: center;
 }
 
 .card-item-container {
-  margin-top: 20px;
-  padding: 0 20px;
+  margin-top: 1rem;
+  //height: calc(85% - 40px);
+  height: 84%;
+  padding: 0 1.5rem;
   overflow-y: auto;
-  height: calc(85% - 40px);
   align-items: flex-start;
 
-  .items {
-    padding: $font-container-padding;
-    text-wrap: wrap;
-    background-color: rgb(242, 245, 253);
-    border-radius: $border-radius;
-    cursor: pointer;
-    margin-bottom: 10px;
+  .item-card {
+    margin-top: 2.5%;
 
-    .title {
-      font-size: 1.2rem;
-      font-weight: 600;
+    .card-title {
+      font-size: 1.25rem;
     }
 
-    .content{
+    .card-item {
+      font-size: 1.1rem;
+      font-weight: 400;
+    }
+
+    .card-text {
       font-size: 1rem;
-      font-weight: 600;
+      white-space: pre-line;
+      letter-spacing: 0.05rem;
+      word-wrap: break-word; /* 允许长单词换行 */
     }
   }
+
 }
 </style>
