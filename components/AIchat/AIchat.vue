@@ -128,6 +128,7 @@ import type { ChatContext } from "./AIchatInterface";
 import type { EventSourceMessage } from "@microsoft/fetch-event-source";
 import { marked } from "marked";
 
+const { setEvidenceLists} = useEvidenceLists()
 const { showSnackbar } = useSnackbar();
 const router = useRouter();
 const route = useRoute();
@@ -275,13 +276,13 @@ const submitSSE = () => {
     text: chatContext.prompt,
     type: 3,
   });
-  chatContext.prompt = "";
   scrollToBottom();
   //   chatContext.historyRecord.push({ "user": chatContext.prompt });
   const _formData = new FormData();
   _formData.append("prompt", chatContext.prompt);
   _formData.append("case_id", route.query.id as string);
 
+  chatContext.prompt = "";
   const _controller = new AbortController();
 
   //创建空白的assistant,接受chat的返回消息
@@ -305,14 +306,14 @@ const submitSSE = () => {
       if (chatContext.messages.length > 2) {
         for (let reference of _data.references) {
           let _stepPage = reference.doc_title.split("-")[0];
-          let newItem = { start_page: _stepPage };
+          let newItem = { start_page: Number(_stepPage) };
 
           let _exists = doc_title.value.some(
-            (item: EvidenceListItem) => item.start_page === _stepPage
+            (item: EvidenceListItem) => item.start_page === Number(_stepPage)
           );
           if (!_exists) doc_title.value.push(newItem);
         }
-        // Todo 这里写调用仓库的代码
+        setEvidenceLists(doc_title.value);
         // store.commit("SET_POSITIONS",doc_title)
       }
       chatContext.messages[chatContext.messages.length - 1].text +=
