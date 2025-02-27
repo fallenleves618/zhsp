@@ -1,5 +1,5 @@
 import * as pdfjsLib from "pdfjs-dist";
 
 export default defineNuxtPlugin(() => {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "/nuxt/pdfjs/pdf.worker.min.mjs";
 });

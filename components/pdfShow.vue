@@ -104,7 +104,7 @@ const renderPDF = async (arrayBuffer: ArrayBuffer) => {
   try {
     const pdf = await getDocument({
       data: arrayBuffer,
-      cMapUrl: "/pdfjs/cmaps/",
+      cMapUrl: "/nuxt/pdfjs/cmaps/",
       useSystemFonts: false,
     }).promise;
     const totalPages = pdf.numPages;

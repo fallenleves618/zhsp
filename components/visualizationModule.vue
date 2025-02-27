@@ -6,26 +6,31 @@
       </v-card-title>
       <v-tabs v-model="tabTitle">
         <v-tab
-          class="tab-style"
-          base-color="secondary"
-          v-for="title in showGraphData"
-          :key="title.name"
-          :value="title.name"
-          @click="showGraph(title)"
-          >{{ title.name }}</v-tab
+            class="tab-style"
+            base-color="secondary"
+            v-for="title in showGraphData"
+            :key="title.name"
+            :value="title.name"
+            @click="showGraph(title)"
+        >{{ title.name }}
+        </v-tab
         >
       </v-tabs>
       <div class="graphContainer">
+        <client-only>
+
           <RelationGraph :options="graphOptions" ref="graphRef">
             <template #node="{ node }: { node: RGNode }">
               <div class="node-style">
                 <v-tooltip width="10%" activator="parent" location="start">{{
-                  node.text?.split("|")[1]
-                }}</v-tooltip>
+                    node.text?.split("|")[1]
+                  }}
+                </v-tooltip>
                 {{ node.text?.split("|")[0] }}
               </div>
             </template>
           </RelationGraph>
+        </client-only>
       </div>
     </v-card>
   </div>
@@ -39,7 +44,7 @@ import type {
   RGNode,
   RGOptions,
 } from "relation-graph-vue3/types/types/relation-graph-models/types";
-import { useSnackbar, useApis } from "#imports";
+import {useSnackbar, useApis} from "#imports";
 import RelationGraph from "relation-graph-vue3";
 import type {
   GraphData,
@@ -48,9 +53,10 @@ import type {
   RelationshipData,
   ShowGraphItem,
 } from "~/types/visualizationData";
+
 const graphRef = ref<RelationGraphComponent | null>(null);
-const { showSnackbar } = useSnackbar();
-const { getOcrDataByStep } = useApis();
+const {showSnackbar} = useSnackbar();
+const {getOcrDataByStep} = useApis();
 const route = useRoute();
 const caseId = route.query.id;
 const showGraphData = ref<ShowGraphItem[]>([]);
@@ -63,7 +69,7 @@ const getGraphData = async () => {
       // console.log("graphData", graphData);
       if (graphData) {
         graphData.forEach((graph: GraphData) => {
-          const { nodes, lines } = TransformShowData(graph.relationships);
+          const {nodes, lines} = TransformShowData(graph.relationships);
           let showGraphitem: ShowGraphItem | null = {
             name: graph.name,
             nodes,
@@ -127,7 +133,7 @@ const TransformShowData = (data: RelationshipData[]) => {
     lines.push(relationship_a_b);
   });
 
-  return { nodes, lines };
+  return {nodes, lines};
 };
 
 const showGraph = (json: ShowGraphItem) => {
@@ -160,9 +166,11 @@ onMounted(() => {
 <style scoped lang="scss">
 .visualizationModule-container {
   @include module-container;
+
   .module-title {
     @include module-title;
   }
+
   .graphContainer {
     width: 100%;
     height: 88%;
@@ -170,10 +178,12 @@ onMounted(() => {
     flex-direction: column;
     flex-grow: 1;
     padding: 0.5rem;
+
     .node-style {
       padding: 0.25rem;
     }
   }
+
   .tab-style {
     margin-left: 0.5rem;
   }

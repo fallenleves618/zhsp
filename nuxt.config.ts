@@ -5,7 +5,7 @@ import urls from "./public/config.json";
 export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
-  ssr: false,
+  ssr:true,
   css: ["~/assets/styles/_reset.scss"],
   // hooks: {
   //   "build:before": () => {
@@ -22,7 +22,7 @@ export default defineNuxtConfig({
       similarCaseSearchUrl: urls.SIMILAR_CASE_SEARCH_URL,
       relevanceLegalSearchUrl: urls.RELEVANCE_LEGAL_SEARCH_URL,
 
-      pdfWorkerSrc: "/_nuxt/node_modules/pdfjs-dist/build/pdf.worker.min.js",
+      // pdfWorkerSrc: "/_nuxt/node_modules/pdfjs-dist/build/pdf.worker.min.js",
     },
   },
 
