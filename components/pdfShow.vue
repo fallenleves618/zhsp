@@ -100,11 +100,12 @@ const startRenderPDF = async () => {
     console.error("startRenderPDF", e);
   }
 };
+const runtimeConfig= useRuntimeConfig()
 const renderPDF = async (arrayBuffer: ArrayBuffer) => {
   try {
     const pdf = await getDocument({
       data: arrayBuffer,
-      cMapUrl: "/nuxt/pdfjs/cmaps/",
+      cMapUrl: `${runtimeConfig.app.baseURL}/pdfjs/cmaps/`,
       useSystemFonts: false,
     }).promise;
     const totalPages = pdf.numPages;

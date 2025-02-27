@@ -17,7 +17,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       backEndUrl: urls.BACKEND_URL,
-      commonAlgorithmEndUrl: urls.COMMONA_LGORITHMEND_URL,
+      commonAlgorithmEndUrl: urls.COMMON_ALGORITHM_URL,
       uploadByNumUrl: urls.UPLOAD_BY_NUM_URL,
       similarCaseSearchUrl: urls.SIMILAR_CASE_SEARCH_URL,
       relevanceLegalSearchUrl: urls.RELEVANCE_LEGAL_SEARCH_URL,
@@ -51,6 +51,6 @@ export default defineNuxtConfig({
       name: "page",
       mode: "default",
     },
-    baseURL: "/nuxt",
+    baseURL: `${urls.APP_BASE_URL}`,
   },
 });
