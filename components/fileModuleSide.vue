@@ -18,14 +18,19 @@
           >
         </v-btn>
       </v-btn-group>
+      <v-card v-show="isToUpload">
+        <v-card-text>
+          上传的文件中找不到起诉意见书/提请批准逮捕书，请点击下方按钮上传文书或包含该文书的案卷
+          或退出后重新全部上传
+        </v-card-text>
+      </v-card>
       <v-btn
-        style="margin-top: 50%"
         @click="showUploadDialog"
         v-show="isToUpload"
         :active="showUpload"
         :ripple="false"
         prepend-icon="mdi-plus-circle-outline"
-        size="large"
+        size="x-large"
         block
         color="red"
         rounded="lg"
@@ -111,8 +116,10 @@
               <v-icon size="60" color="secondary">mdi-cloud-upload</v-icon>
               <p style="color: #999999">点击图标或拖拽文件到这里上传</p>
               <p style="color: #000000">
-                请确认全部文件上传完成后，再点击开始分析
+                上传的文件中找不到起诉意见书/提请批准逮捕书
               </p>
+              <p>请在此补充上传文书或包含该文书的案卷</p>
+              <p>或退出后重新全部上传</p>
               <p style="color: #000000">
                 （文件中需要含有起诉意见书或提请批准逮捕书）
               </p>
