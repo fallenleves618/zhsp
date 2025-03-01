@@ -6,6 +6,13 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: 'AlibabaPuHuiTi';
+  src: url('~/assets/fonts/AlibabaPuHuiTi/AlibabaPuHuiTi-3-35-Thin.ttf') format('truetype');
+  font-weight: 100; /* Thin 字重通常为 100 */
+  font-style: normal;
+}
+
 /* ExtraLight 字体 */
 @font-face {
   font-family: 'NotoSansSC';
@@ -30,6 +37,13 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: 'AlibbaPuHuiTi';
+  src: url('~/assets/fonts/AlibabaPuHuiTi/AlibabaPuHuiTi-3-55-Regular.ttf') format('truetype');
+  font-weight: 400; /* Regular 字重通常为 400 */
+  font-style: normal;
+}
+
 /* Medium 字体 */
 @font-face {
   font-family: 'NotoSansSC';
@@ -46,11 +60,25 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: 'AlibbaPuHuiTi';
+  src: url('~/assets/fonts/AlibabaPuHuiTi/AlibabaPuHuiTi-3-75-SemiBold.ttf') format('truetype');
+  font-weight: 600; /* SemiBold 字重通常为 600 */
+  font-style: normal;
+}
+
 
 /* Bold 字体 */
 @font-face {
   font-family: 'NotoSansSC';
   src: url('~/assets/fonts/NotoSansSC/NotoSansSC-Bold.ttf') format('truetype');
+  font-weight: 700; /* Bold 字重通常为 700 */
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'AlibbaPuHuiTi';
+  src: url('~/assets/fonts/AlibabaPuHuiTi/AlibabaPuHuiTi-3-85-Bold.ttf') format('truetype');
   font-weight: 700; /* Bold 字重通常为 700 */
   font-style: normal;
 }
@@ -63,10 +91,24 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: 'AlibbaPuHuiTi';
+  src: url('~/assets/fonts/AlibabaPuHuiTi/AlibabaPuHuiTi-3-95-ExtraBold.ttf') format('truetype');
+  font-weight: 800; /* ExtraBold 字重通常为 800 */
+  font-style: normal;
+}
+
 /* Black 字体 */
 @font-face {
   font-family: 'NotoSansSC';
   src: url('~/assets/fonts/NotoSansSC/NotoSansSC-Black.ttf') format('truetype');
+  font-weight: 900; /* Black 字重通常为 900 */
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'AlibbaPuHuiTi';
+  src: url('~/assets/fonts/AlibabaPuHuiTi/AlibabaPuHuiTi-3-115-Black.ttf') format('truetype');
   font-weight: 900; /* Black 字重通常为 900 */
   font-style: normal;
 }
