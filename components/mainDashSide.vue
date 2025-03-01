@@ -18,11 +18,49 @@
         size="large"
         block
         active-color="secondary"
-        variant="outlined"
         rounded="lg"
+        variant="outlined"
       >
-        案卷看板
-      </v-btn>
+        <v-dialog max-width="40%" @after-enter="" activator="parent">
+          <template #default="{ isActive }">
+            <v-card title="按部门受案号导入" prepend-icon="mdi-pencil">
+              <div class="d-flex flex-column align-sm-center">
+                <v-text-field
+                  :loading="uploadNumLoading"
+                  :disabled="uploadNumLoading"
+                  v-model="uploadNum"
+                  width="80%"
+                  density="compact"
+                  variant="outlined"
+                  label="部门受案号"
+                  prepend-icon="mdi-file-edit"
+                ></v-text-field>
+              </div>
+              <v-card-actions>
+                <v-btn
+                  style="
+                    background: linear-gradient(to right, #4298ee, #8bd5ec);
+                    color: white;
+                  "
+                  :loading="uploadNumLoading"
+                  min-width="15%"
+                  variant="outlined"
+                  @click="uploadByNumFunc"
+                  >确认</v-btn
+                >
+                <v-btn
+                  min-width="15%"
+                  :loading="uploadNumLoading"
+                  variant="outlined"
+                  @click="isActive.value = false"
+                  >取消</v-btn
+                >
+              </v-card-actions>
+            </v-card>
+          </template>
+        </v-dialog>
+        系统导入</v-btn
+      >
     </div>
     <div class="recent-visits-container">
       <span class="recent-title">近期处理</span>
@@ -178,12 +216,12 @@
 </template>
 <script setup lang="ts">
 import { useSnackbar } from "~/composables/useSnackbar";
-import { useApis } from "#imports";
+import { useApis, useUpdateStatus } from "#imports";
 const showUpload = ref<boolean>(false);
 const isUpload = ref<boolean>(false);
 const { getProgress } = useApis();
 const { showSnackbar } = useSnackbar();
-const { uploadFile } = useApis();
+const { uploadFile, uploadFileByNum } = useApis();
 const { recenttLists } = useRecentLists(); // 最近访问
 
 const controller = ref<AbortController | null>(null);
@@ -232,6 +270,7 @@ const onDrop = (event: DragEvent) => {
   }
 };
 
+const { setProgersssUpdateStatus } = useUpdateStatus();
 const uploadFilesFunc = async () => {
   if (fileList.value.length) {
     const formData = new FormData();
@@ -256,6 +295,7 @@ const uploadFilesFunc = async () => {
           duration: 2000,
         });
       }
+      setProgersssUpdateStatus(true);
     } catch (e: any) {
       if (e.name === "CanceledError") {
         showSnackbar({
@@ -324,6 +364,32 @@ const getCurrentCase = async (item: RecentListItem) => {
     console.log("mainDashboard.vue: getProgerss", e);
   }
   RecentCardLoading.value = false;
+};
+
+const uploadNumLoading = ref<boolean>(false);
+const uploadNum = ref<string>("");
+const uploadByNumFunc = async () => {
+  try {
+    if (!uploadNum.value) {
+      return;
+    }
+    uploadNumLoading.value = true;
+    const response = await uploadFileByNum(uploadNum.value);
+    if (response.data) {
+      showSnackbar({
+        message: "按受案号上传成功",
+        type: "success",
+      });
+    }
+  } catch (e) {
+    console.error("mainDashboard.vue: upladByNumFunc", e);
+    showSnackbar({
+      message: "按受案号上传失败",
+      type: "error",
+    });
+  }
+  uploadNumLoading.value = false;
+  uploadNum.value = "";
 };
 </script>
 <style lang="scss" scoped>
