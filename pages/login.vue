@@ -64,7 +64,8 @@
 
 <script setup lang="ts">
 import { useSnackbar } from "~/composables/useSnackbar";
-
+//@ts-ignore
+import JSEncrypt from "jsencrypt/bin/jsencrypt.min.js";
 const { loginByAccount } = useApis();
 
 const user = ref<{ name: string; password: string }>({
@@ -74,18 +75,31 @@ const user = ref<{ name: string; password: string }>({
 const { showSnackbar } = useSnackbar();
 const showPassword = ref<boolean>(false);
 const loginLoading = ref<boolean>(false);
-
+const rsaPublicKey =
+  "IGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCSwX2rvj452a8JP6RcssoqPmQH5lXgVM4TZE/RsGiO\n" +
+  "wk0waLhCAMA4Q/vnoy88nsl6QPyTC/kG8JedHjFnjcwcN1Z7cORY1MkruO5urGfNMXeMnvGTb969\n" +
+  "PYRiOYvyvzHJgjB/IVDOD8HFhhfeT9tncBo/a8ceinXWkfvMBbsH1QIDAQAB";
 const loginFunc = async () => {
   let formData = new FormData();
   if (user.value.name && user.value.password) {
-    formData.append("username", user.value.name);
-    formData.append("password", user.value.password);
+    formData.append("loginId", user.value.name);
+    const encrypt = new JSEncrypt();
+    encrypt.setPublicKey(rsaPublicKey);
+    const _encryptedPassword = encrypt.encrypt(user.value.password);
+    formData.append("password", _encryptedPassword);
     loginLoading.value = true;
     try {
       const response = await loginByAccount(formData);
-      navigateTo("/mainDashboard");
-      sessionStorage.setItem("userName", user.value.name);
-      sessionStorage.setItem("token", response.data.token);
+      if (response.data.code !== 200) {
+        showSnackbar({
+          message: "账户或密码错误",
+          type: "error",
+        });
+      } else {
+        navigateTo("/mainDashboard");
+        sessionStorage.setItem("userName", user.value.name);
+        sessionStorage.setItem("token", response.data.token);
+      }
     } catch (e) {
       console.error("login.vue: loginByAccount", e);
       showSnackbar({

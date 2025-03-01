@@ -11,6 +11,7 @@ export const useApis = () => {
   ) => AxiosInstance;
   const backEndUrl = createAxiosInstance("backEndUrl");
   const uploadByNumUrl = createAxiosInstance("uploadByNumUrl");
+  const unifiedLoginUrl = createAxiosInstance("unifiedLoginUrl");
   const commonAlgorithmEndUrl = createAxiosInstance("commonAlgorithmEndUrl");
   const relevanceLegalSearchUrl = createAxiosInstance(
     "relevanceLegalSearchUrl"
@@ -48,9 +49,17 @@ export const useApis = () => {
       signal,
     });
   };
-  // 测试用账号登陆
+  // 测试账号登陆
+  // const loginByAccount = (data: object): Promise<AxiosResponse> => {
+  //   return backEndUrl.post("/auth/login", data, {
+  //     headers: {
+  //       "Content-Type": "multipart/form-data",
+  //     },
+  //   });
+  // };
+  // 统一认证登陆
   const loginByAccount = (data: object): Promise<AxiosResponse> => {
-    return backEndUrl.post("/auth/login", data, {
+    return unifiedLoginUrl.post("/user/login", data, {
       headers: {
         "Content-Type": "multipart/form-data",
       },

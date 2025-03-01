@@ -5,7 +5,7 @@ import urls from "./public/config.json";
 export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
-  ssr:false,
+  ssr: false,
   css: ["~/assets/styles/_reset.scss"],
   // hooks: {
   //   "build:before": () => {
@@ -18,6 +18,7 @@ export default defineNuxtConfig({
     public: {
       backEndUrl: urls.BACKEND_URL,
       commonAlgorithmEndUrl: urls.COMMON_ALGORITHM_URL,
+      unifiedLoginUrl: urls.UNIFIED_LOGIN_URL,
       uploadByNumUrl: urls.UPLOAD_BY_NUM_URL,
       similarCaseSearchUrl: urls.SIMILAR_CASE_SEARCH_URL,
       relevanceLegalSearchUrl: urls.RELEVANCE_LEGAL_SEARCH_URL,
