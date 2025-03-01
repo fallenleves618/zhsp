@@ -83,7 +83,7 @@ const loginFunc = async () => {
     loginLoading.value = true;
     try {
       const response = await loginByAccount(formData);
-      if (response.data.code !== 200) {
+      if (!response.data.token) {
         showSnackbar({
           message: "账户或密码错误",
           type: "error",
