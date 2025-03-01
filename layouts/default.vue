@@ -1,18 +1,17 @@
 <template>
   <div class="default-container">
     <v-app class="app-container">
-      <SnackbarProvider ref="snackbarRef"/>
+      <SnackbarProvider ref="snackbarRef" />
       <div class="logined-container">
         <div v-if="isLogin" class="sidebar-container">
-          <mainSidebar/>
+          <mainSidebar />
         </div>
         <div class="main-container">
           <div v-if="isLogin" class="top-container">
             <div class="route-style">
               <v-btn variant="text" size="large" @click="goBackFunc">
                 <template #prepend>
-                  <v-icon class="icon-style" >mdi-chevron-left
-                  </v-icon>
+                  <v-icon class="icon-style">mdi-chevron-left </v-icon>
                 </template>
                 <span>返回</span>
               </v-btn>
@@ -27,19 +26,17 @@
               <v-menu>
                 <template v-slot:activator="{ props }">
                   <v-btn
-                      size="meduim"
-                      append-icon="mdi-chevron-down"
-                      prepend-icon="mdi-account-circle"
-                      variant="text"
-                      color="black"
-                      v-bind="props"
+                    size="meduim"
+                    append-icon="mdi-chevron-down"
+                    prepend-icon="mdi-account-circle"
+                    variant="text"
+                    color="black"
+                    v-bind="props"
                   >
                     您已登陆
-                  </v-btn
-                  >
+                  </v-btn>
                 </template>
-                <v-list density="compact" nav
-                >
+                <v-list density="compact" nav>
                   <v-list-item @click="logoutFunc" prepend-icon="mdi-logout">
                     退出登录
                   </v-list-item>
@@ -47,7 +44,7 @@
               </v-menu>
             </div>
           </div>
-          <NuxtPage/>
+          <NuxtPage />
         </div>
       </div>
     </v-app>
@@ -57,8 +54,9 @@
 <script lang="ts" setup>
 import SnackbarProvider from "~/components/snackbarProvider.vue";
 import mainSidebar from "~/components/mainSidebar.vue";
-import {provideSnackbar} from "~/composables/useSnackbar";
-const { setEvidenceLists} = useEvidenceLists()
+import { provideSnackbar } from "~/composables/useSnackbar";
+const { setEvidenceLists } = useEvidenceLists();
+const { setProgersssUpdateStatus } = useUpdateStatus();
 const route = useRoute();
 const router = useRouter();
 const snackbarRef = provideSnackbar();
@@ -83,7 +81,8 @@ const goBackFunc = () => {
   if (route?.path === "/mainDashboard") {
     return;
   } else if (window.history.length > 1) {
-    setEvidenceLists([])
+    setEvidenceLists([]);
+    setProgersssUpdateStatus(false);
     router.back();
   }
 };
@@ -109,11 +108,11 @@ onMounted(() => {
   currentPath.value = checkCurrentPath();
 });
 watch(
-    () => route.path,
-    () => {
-      currentPath.value = checkCurrentPath();
-      checkLogin();
-    }
+  () => route.path,
+  () => {
+    currentPath.value = checkCurrentPath();
+    checkLogin();
+  }
 );
 </script>
 <style lang="scss" scoped>

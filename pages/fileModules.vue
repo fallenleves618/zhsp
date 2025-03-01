@@ -34,6 +34,7 @@ const route = useRoute();
 const caseId = route.query.id;
 const ocrDataGet = ref<OcrDataItem[]>();
 
+const totalPages = ref<number>(0);
 const ocrContent = ref<string>("");
 const positionContent = ref<string>("");
 const summaryContent = ref<string>("");
@@ -42,6 +43,9 @@ const getOcrDataFunc = async () => {
   try {
     const response = await getOcrDataByStep(Number(caseId), "1.1");
     ocrDataGet.value = response.data.data.ocr_data;
+    if (ocrDataGet.value?.length) {
+      totalPages.value = ocrDataGet.value[ocrDataGet.value?.length - 1].结束页;
+    }
     ocrDataGet.value?.forEach((ocrDataItem) => {
       ocrDataItem.content.forEach((contentItem) => {
         if (contentItem.isChanged) {
@@ -77,7 +81,7 @@ const updateMenu = (
   if (ocrDataGet.value) {
     ocrDataGet.value[indexOcr].content[indexContent].summary = ocrContent;
     ocrDataGet.value[indexOcr].content[indexContent].isChanged = true;
-    fileIsChange.value = true
+    fileIsChange.value = true;
     const ocrDirName =
       ocrDataGet.value[indexOcr].content[indexContent].dir_name;
     ocrDataGet.value[indexOcr].content[

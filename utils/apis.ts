@@ -36,6 +36,18 @@ export const useApis = () => {
     });
   };
 
+  // 补充上传
+  const uploadContinue = (
+    data: object,
+    signal: AbortSignal
+  ): Promise<AxiosResponse> => {
+    return backEndUrl.post("/case/continue", data, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+      signal,
+    });
+  };
   // 测试用账号登陆
   const loginByAccount = (data: object): Promise<AxiosResponse> => {
     return backEndUrl.post("/auth/login", data, {
@@ -148,6 +160,7 @@ export const useApis = () => {
   return {
     getDashboardList,
     uploadFile,
+    uploadContinue,
     loginByAccount,
     getOcrDataByStep,
     getProgress,
