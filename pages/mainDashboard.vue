@@ -11,6 +11,7 @@
           density="compact"
           variant="outlined"
           label="嫌疑人姓名"
+          @keydown.enter="queryForCasesFunc(1)"
         ></v-text-field>
       </div>
       <div class="input-container">
@@ -23,6 +24,7 @@
           density="compact"
           variant="outlined"
           label="案件关键词"
+          @keydown.enter="queryForCasesFunc(1)"
         ></v-text-field>
       </div>
       <v-menu width="auto" v-model="menuShow" :close-on-content-click="false">
@@ -59,49 +61,17 @@
         :disabled="queryLoading"
         variant="outlined"
         @click="checkQuery"
-        >查询</v-btn
-      >
-      <v-btn variant="outlined" class="btn-style-active">
-        <v-dialog max-width="40%" @after-enter="" activator="parent">
-          <template #default="{ isActive }">
-            <v-card title="按部门受案号导入" prepend-icon="mdi-pencil">
-              <div class="d-flex flex-column align-sm-center">
-                <v-text-field
-                  :loading="uploadNumLoading"
-                  :disabled="uploadNumLoading"
-                  v-model="uploadNum"
-                  width="80%"
-                  density="compact"
-                  variant="outlined"
-                  label="部门受案号"
-                  prepend-icon="mdi-file-edit"
-                ></v-text-field>
-              </div>
-              <v-card-actions>
-                <v-btn
-                  style="
-                    background: linear-gradient(to right, #4298ee, #8bd5ec);
-                    color: white;
-                  "
-                  :loading="uploadNumLoading"
-                  min-width="15%"
-                  variant="outlined"
-                  @click="uplaodByNumFunc"
-                  >确认</v-btn
-                >
-                <v-btn
-                  min-width="15%"
-                  :loading="uploadNumLoading"
-                  variant="outlined"
-                  @click="isActive.value = false"
-                  >取消</v-btn
-                >
-              </v-card-actions>
-            </v-card>
-          </template>
-        </v-dialog>
-        按部门导入</v-btn
-      >
+        >查询
+      </v-btn>
+      <v-btn
+        v-show="showClearBtn"
+        class="btn-style-active"
+        :loading="queryLoading"
+        :disabled="queryLoading"
+        variant="outlined"
+        @click="clearQuery"
+        >案卷看板
+      </v-btn>
     </v-card>
     <v-card
       :disabled="queryLoading"
@@ -146,8 +116,8 @@
               :loading="caseDetailLoading"
               :disabled="caseDetailLoading"
               @click="caseDetailFunc(item)"
-              >详情</v-btn
-            >
+              >详情
+            </v-btn>
             <v-btn color="secondary" variant="text"
               >编辑
               <v-dialog
@@ -205,15 +175,15 @@
                           );
                           color: white;
                         "
-                        >确认</v-btn
-                      >
+                        >确认
+                      </v-btn>
                       <v-btn
                         min-width="15%"
                         :loading="editLoading"
                         variant="outlined"
                         @click="isActive.value = false"
-                        >取消</v-btn
-                      >
+                        >取消
+                      </v-btn>
                     </v-card-actions>
                   </v-card>
                 </template>
@@ -225,7 +195,7 @@
                 <template #default="{ isActive }">
                   <v-card>
                     <template #prepend>
-                      <v-icon color="red"> mdi-alert </v-icon>
+                      <v-icon color="red"> mdi-alert</v-icon>
                     </template>
                     <template #title>
                       确认删除案卷
@@ -248,15 +218,15 @@
                           );
                           color: white;
                         "
-                        >删除</v-btn
-                      >
+                        >删除
+                      </v-btn>
                       <v-btn
                         :loading="deleteLoading"
                         min-width="15%"
                         variant="outlined"
                         @click="isActive.value = false"
-                        >取消</v-btn
-                      >
+                        >取消
+                      </v-btn>
                     </v-card-actions>
                   </v-card>
                 </template>
@@ -279,16 +249,11 @@
 
 <script setup lang="ts">
 import { format, getTime } from "date-fns";
+import { is } from "date-fns/locale";
 
-const {
-  getDashboardList,
-  getProgress,
-  editCaseInfo,
-  deleteCase,
-  uploadFileByNum,
-} = useApis();
+const { getDashboardList, getProgress, editCaseInfo, deleteCase } = useApis();
 const { showSnackbar } = useSnackbar();
-
+const { updateStatus, setProgersssUpdateStatus } = useUpdateStatus();
 const queryLoading = ref<boolean>(false);
 const menuShow = ref<boolean>(false);
 const dateRange = ref<[Date, Date, ...Date[]] | []>([]);
@@ -306,10 +271,6 @@ const pollingItems = ref<
     jump_is_ok: boolean; // 是否可以跳转
     currentsteps: string; // 当前步骤名称
     error_message?: string; // 状态码 500 时显示此错误信息，点击详情页时也展示, 200/202时不显示
-    // message: string;
-    // progress: number;
-    // successed: boolean;
-    // finished: boolean;
   }[]
 >([]);
 
@@ -321,11 +282,13 @@ const queryData = ref<{
   desc?: string;
   suspect: string;
   reason: string;
-  date_begin?: number;
-  date_end?: number;
+  date_begin?: number | null;
+  date_end?: number | null;
 }>({
   page: 1,
   size: 10,
+  date_begin: null,
+  date_end: null,
   suspect: "",
   reason: "",
 });
@@ -422,12 +385,12 @@ const handleDateSelect = () => {
 // 日期区间的清除函数
 const clearDate = () => {
   dateRange.value = [];
+  queryData.value.date_begin = null;
+  queryData.value.date_end = null;
 };
 
+const showClearBtn = ref<boolean>(false);
 const checkQuery = () => {
-  // if (!suspectData.value && !reasonData.value) {
-  //   return;
-  // }
   queryForCasesFunc();
 };
 
@@ -472,9 +435,13 @@ const queryForCasesFunc = async (newPage?: number) => {
     });
   }
   queryLoading.value = false;
+};
+
+const clearQuery = () => {
   queryData.value.suspect = "";
   queryData.value.reason = "";
   formattedDate.value = "";
+  clearDate();
   if (queryData.value?.date_begin) {
     queryData.value.date_begin = 0;
     formattedDate.value = "";
@@ -482,8 +449,31 @@ const queryForCasesFunc = async (newPage?: number) => {
   if (queryData.value.date_end) {
     queryData.value.date_end = 0;
   }
+  queryForCasesFunc(1);
 };
 
+watch(
+  () => {
+    return !(
+      queryData.value.date_begin === null &&
+      queryData.value.date_end === null &&
+      queryData.value.suspect === "" &&
+      queryData.value.reason === ""
+    );
+  },
+  (newVal) => {
+    showClearBtn.value = newVal;
+  }
+);
+watch(
+  () => updateStatus.value.progressUpdate,
+  (newVal) => {
+    if (newVal) {
+      queryForCasesFunc();
+      setProgersssUpdateStatus(false);
+    }
+  }
+);
 // 轮询实际内容
 const polling = async () => {
   const allFinished = pollingItems.value.every((item) => {
@@ -575,12 +565,22 @@ const caseDetailFunc = async (item: TableDataItem) => {
           message: result.error_message,
           type: "info",
         });
+      } else if (result.status_code === 666) {
+        showSnackbar({
+          message: result.error_message,
+          type: "warning",
+        });
       }
       if (result.jump_is_ok) {
+        let isUpload = 0;
+        if (result.status_code === 666) {
+          isUpload = 1;
+        }
         router.push({
           path: "/fileModules",
           query: {
             id: item.id,
+            isUpload,
           },
         });
       }
@@ -677,32 +677,6 @@ const caseEditFunc = async (item: TableDataItem) => {
   editLoading.value = false;
 };
 
-const uploadNumLoading = ref<boolean>(false);
-const uploadNum = ref<string>("");
-const uplaodByNumFunc = async () => {
-  try {
-    if (!uploadNum.value) {
-      return;
-    }
-    uploadNumLoading.value = true;
-    const response = await uploadFileByNum(uploadNum.value);
-    if (response.data) {
-      showSnackbar({
-        message: "按受案号上传成功",
-        type: "success",
-      });
-    }
-  } catch (e) {
-    console.error("mainDashboard.vue: upladByNumFunc", e);
-    showSnackbar({
-      message: "按受案号上传失败",
-      type: "error",
-    });
-  }
-  uploadNumLoading.value = false;
-  uploadNum.value = "";
-};
-
 onMounted(() => {
   queryForCasesFunc();
 });
@@ -710,23 +684,28 @@ onMounted(() => {
 <style lang="scss" scoped>
 .mainDashboard-container {
   height: 94%;
+
   .query-input-container {
     @include flex-center-around;
     width: 98.5%;
     height: 9%;
     margin: auto;
     padding: 1.5%;
+
     .input-container {
       width: 25%;
     }
+
     .btn-style-active {
       background: linear-gradient(to right, #4298ee, #8bd5ec);
       color: white;
     }
   }
+
   .table-container {
     width: 98.5%;
     margin: 1% auto;
+
     .table-style {
       height: 85%;
       font-size: 1rem;

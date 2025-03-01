@@ -1,6 +1,10 @@
 <template>
   <div class="fileModule-container">
-    <PdfShow @updateMenuItem="updateMenuItem" :ocrData="ocrDataGet"></PdfShow>
+    <PdfShow
+      @updateMenuItem="updateMenuItem"
+      :totalPages="totalPages"
+      :ocrData="ocrDataGet"
+    ></PdfShow>
     <ReaderModule
       :ocrContent="ocrContent"
       :summaryContent="summaryContent"
