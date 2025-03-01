@@ -98,14 +98,13 @@ const loginFunc = async () => {
       } else {
         navigateTo("/mainDashboard");
         sessionStorage.setItem("userName", user.value.name);
-        sessionStorage.setItem("token", response.data.token);
+        sessionStorage.setItem("token", response.data.data);
       }
     } catch (e) {
       console.error("login.vue: loginByAccount", e);
       showSnackbar({
         message: "登陆失败，请重试",
         type: "error",
-        duration: 2000,
       });
     }
     user.value.name = "";
