@@ -266,7 +266,8 @@ const onDrop = (event: DragEvent) => {
     ];
   }
 };
-const caseId = route.query.caseId?.toString() as string;
+const caseId = route.query.id?.toString() as string;
+// console.log("caseId", caseId);
 const uploadFilesFunc = async () => {
   if (fileList.value.length) {
     const formData = new FormData();
