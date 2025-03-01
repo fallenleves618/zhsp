@@ -83,9 +83,16 @@ const loginFunc = async () => {
     loginLoading.value = true;
     try {
       const response = await loginByAccount(formData);
-      navigateTo("/mainDashboard");
-      sessionStorage.setItem("userName", user.value.name);
-      sessionStorage.setItem("token", response.data.token);
+      if (response.data.code !== 200) {
+        showSnackbar({
+          message: "账户或密码错误",
+          type: "error",
+        });
+      } else {
+        navigateTo("/mainDashboard");
+        sessionStorage.setItem("userName", user.value.name);
+        sessionStorage.setItem("token", response.data.token);
+      }
     } catch (e) {
       console.error("login.vue: loginByAccount", e);
       showSnackbar({
