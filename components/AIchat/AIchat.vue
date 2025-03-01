@@ -17,7 +17,8 @@
       class="winbox-btn"
       :style="{ cursor: dragIcon.isDraging ? 'grabbing' : 'grab' }"
       style="pointer-events: none; width: 100%"
-     alt=""/>
+      alt=""
+    />
   </div>
 
   <!-- WinBox 组件 -->
@@ -79,14 +80,14 @@
             @click="changeType(1)"
             :active="!isQuery"
             :disabled="isLoadingSSE"
-            >咨询模式</v-btn
+            >阅卷模式</v-btn
           >
           <v-btn
             class="query"
             :active="isQuery"
             @click="changeType(2)"
             :disabled="isLoadingSSE"
-            >阅卷模式</v-btn
+            >咨询模式</v-btn
           >
         </div>
         <v-textarea
@@ -234,8 +235,8 @@ const openWinBox = (event: MouseEvent) => {
 const handleClose = () => {
   // dragIcon.left = (winboxRef.value.winbox.x / window.innerWidth) * 100;
   // dragIcon.top = (winboxRef.value.winbox.y / window.innerHeight) * 100;
-  dragIcon.left = 60
-  dragIcon.top = 90
+  dragIcon.left = 60;
+  dragIcon.top = 90;
   winboxVisible.value = false;
 };
 // ------------- 对接SSE接口 ---------------
