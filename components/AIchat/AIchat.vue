@@ -232,8 +232,10 @@ const openWinBox = (event: MouseEvent) => {
 };
 
 const handleClose = () => {
-  dragIcon.left = (winboxRef.value.winbox.x / window.innerWidth) * 100;
-  dragIcon.top = (winboxRef.value.winbox.y / window.innerHeight) * 100;
+  // dragIcon.left = (winboxRef.value.winbox.x / window.innerWidth) * 100;
+  // dragIcon.top = (winboxRef.value.winbox.y / window.innerHeight) * 100;
+  dragIcon.left = 60
+  dragIcon.top = 90
   winboxVisible.value = false;
 };
 // ------------- 对接SSE接口 ---------------
