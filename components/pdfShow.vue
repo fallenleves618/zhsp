@@ -3,34 +3,65 @@
     <v-card width="100%" height="100%" class="pdf-card-out">
       <v-app-bar height="5%" absolute elevation="1">
         <template #prepend>
-          <v-app-bar-nav-icon @click="menuShow = !menuShow"></v-app-bar-nav-icon>
+          <v-app-bar-nav-icon @click="menuShow = !menuShow">
+          </v-app-bar-nav-icon>
+          <span>目录</span>
         </template>
         <template #append>
           <div v-if="evidenceLists?.length">
-            <span>证据总数{{evidenceLists.length}}</span>
-            <span style="margin-left:1rem">当前证据位置{{startPage + 1}}</span>
-            <v-btn icon="mdi-arrow-left-bold" @click="scrollToLeft">
-            </v-btn>
-            <v-btn icon="mdi-arrow-right-bold" @click="scrollToRight">
-            </v-btn>
+            <span style="margin-left: 1rem">第{{ startPage + 1 }}处: </span>
+            <span>共{{ evidenceLists.length }}处相关信息</span>
+            <v-btn icon="mdi-arrow-left-bold" @click="scrollToLeft"> </v-btn>
+            <v-btn icon="mdi-arrow-right-bold" @click="scrollToRight"> </v-btn>
           </div>
         </template>
       </v-app-bar>
-      <v-navigation-drawer :width="navigationWidth" style="top: 5%; height: 95%" temporary v-model="menuShow" absolute>
-        <v-list activatable active-class="btn-active" v-model:activated="defaultActived">
-          <v-list-group :value="ocrDataItem.page" :key="index" v-for="(ocrDataItem, index) in ocrData">
+      <v-navigation-drawer
+        :width="navigationWidth"
+        style="top: 5%; height: 95%"
+        temporary
+        v-model="menuShow"
+        absolute
+      >
+        <v-list
+          activatable
+          active-class="btn-active"
+          v-model:activated="defaultActived"
+        >
+          <v-list-group
+            :value="ocrDataItem.page"
+            :key="index"
+            v-for="(ocrDataItem, index) in ocrData"
+          >
             <template #activator="{ props }">
-              <v-list-item prepend-icon="mdi-file" v-bind="props" :title="ocrDataItem.dossier_name"></v-list-item>
+              <v-list-item
+                prepend-icon="mdi-file"
+                v-bind="props"
+                :title="ocrDataItem.dossier_name"
+              ></v-list-item>
             </template>
-            <v-list-item v-for="(contentItem, index) in ocrDataItem.content" :key="index" link
-              :value="contentItem['起始页']" :title="contentItem.dir_name"
-              @click="scrollTo(contentItem['起始页'] + 1)"></v-list-item>
+            <v-list-item
+              v-for="(contentItem, index) in ocrDataItem.content"
+              :key="index"
+              link
+              :value="contentItem['起始页']"
+              :title="contentItem.dir_name"
+              @click="scrollTo(contentItem['起始页'] + 1)"
+            ></v-list-item>
           </v-list-group>
         </v-list>
       </v-navigation-drawer>
-      <div ref="pdfOutContainerRef" class="pdf-out-container" @scroll="getCurrentPage">
-        <div v-for="canvasId in canvasIds" :key="canvasId">
-          <canvas :id="canvasId"></canvas>
+      <div class="pdf-out">
+        <div class="pdf-in">
+          <div
+            ref="pdfOutContainerRef"
+            class="pdf-out-container"
+            @scroll="getCurrentPage"
+          >
+            <div v-for="canvasId in canvasIds" :key="canvasId">
+              <canvas :id="canvasId"></canvas>
+            </div>
+          </div>
         </div>
       </div>
     </v-card>
@@ -43,15 +74,18 @@ import { useApis } from "#imports";
 import { indexedDBUtil } from "#imports";
 import { getDocument, type PDFPageProxy } from "pdfjs-dist";
 import { useSnackbar } from "#imports";
+
 const { getFile } = useApis();
 const { showSnackbar } = useSnackbar();
 const { evidenceLists } = useEvidenceLists();
 const menuShow = ref<boolean>(false);
 const route = useRoute();
 const caseId = route.query.id;
+
 interface Props {
   ocrData: OcrDataItem[] | undefined;
 }
+
 const props = defineProps<Props>();
 const emit = defineEmits(["updateMenuItem"]);
 // 当前激活的item
@@ -100,7 +134,7 @@ const startRenderPDF = async () => {
     console.error("startRenderPDF", e);
   }
 };
-const runtimeConfig= useRuntimeConfig()
+const runtimeConfig = useRuntimeConfig();
 const renderPDF = async (arrayBuffer: ArrayBuffer) => {
   try {
     const pdf = await getDocument({
@@ -238,11 +272,14 @@ const scrollToLeft = () => {
   } else {
     startPage.value--;
   }
-  console.log('evidenceTo', evidenceLists.value[startPage.value].start_page + 1)
+  console.log(
+    "evidenceTo",
+    evidenceLists.value[startPage.value].start_page + 1
+  );
   scrollTo(evidenceLists.value[startPage.value].start_page + 1);
   // scrollTo(startPage.value - 1 < 0 ? evidenceLists.value.length - 1 : startPage.value - 1)
   // startPage.value-- < 0 ? evidenceLists.value.length - 1 : startPage.value - 1;
-}
+};
 
 const scrollToRight = () => {
   if (startPage.value + 1 >= evidenceLists.value.length) {
@@ -250,11 +287,14 @@ const scrollToRight = () => {
   } else {
     startPage.value++;
   }
-  console.log('evidenceTo', evidenceLists.value[startPage.value].start_page + 1)
+  console.log(
+    "evidenceTo",
+    evidenceLists.value[startPage.value].start_page + 1
+  );
   scrollTo(evidenceLists.value[startPage.value].start_page + 1);
   // scrollTo(startPage.value + 1 > evidenceLists.value.length - 1 ? 0 :startPage.value + 1);
   // (startPage.value ++) % (evidenceLists.value.length - 1)
-}
+};
 watch(
   () => defaultActived.value,
   (newVal) => {
@@ -279,13 +319,13 @@ watch(
 
     await nextTick();
 
-    const lastEvidence = newList[0]
+    const lastEvidence = newList[0];
     if (lastEvidence?.start_page) {
       scrollTo(lastEvidence.start_page);
     }
   },
   { deep: true }
-)
+);
 onMounted(() => {
   getOcrPdf();
 });
@@ -306,11 +346,23 @@ onMounted(() => {
       overflow: auto;
     }
 
-    .pdf-out-container {
-      margin: 6% auto 1%;
-      width: 96%;
-      height: 93%;
-      overflow: auto;
+    .pdf-out {
+      height: 100%;
+      width: 100%;
+      .pdf-in {
+        width: 95%;
+        height: 98%;
+        margin: auto;
+        overflow: auto;
+        background-color: #eff1f8;
+        .pdf-out-container {
+          background-color: #eff1f8;
+          margin: 7% auto 0;
+          width: 96%;
+          height: 93%;
+          overflow: auto;
+        }
+      }
     }
   }
 

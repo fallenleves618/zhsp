@@ -5,7 +5,7 @@
         <img class="title-img" src="~/assets/images/icons/title.png" alt="" />
         <span class="title-word">规律未来</span>
       </div>
-      <div class="sys-word">智慧检查系统</div>
+      <div class="sys-word">智能检察系统</div>
     </div>
     <div class="side-type">
       <mainDashSide v-show="isDashboard" />
@@ -65,14 +65,12 @@ onMounted(() => {
         margin-right: 0.5rem;
       }
       .title-word {
-        font-family: "NotoSanSC";
         font-size: 1rem;
         font-weight: 600;
         color: $primary-color;
       }
     }
     .sys-word {
-      font-family: "NotoSanSC";
       color: black;
       font-size: 1.5rem;
       font-weight: 600;

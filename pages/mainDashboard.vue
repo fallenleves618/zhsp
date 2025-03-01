@@ -54,13 +54,54 @@
         </v-card>
       </v-menu>
       <v-btn
+        class="btn-style-active"
         :loading="queryLoading"
         :disabled="queryLoading"
         variant="outlined"
         @click="checkQuery"
         >查询</v-btn
       >
-      <v-btn variant="outlined">按部门导入</v-btn>
+      <v-btn variant="outlined" class="btn-style-active">
+        <v-dialog max-width="40%" @after-enter="" activator="parent">
+          <template #default="{ isActive }">
+            <v-card title="按部门受案号导入" prepend-icon="mdi-pencil">
+              <div class="d-flex flex-column align-sm-center">
+                <v-text-field
+                  :loading="uploadNumLoading"
+                  :disabled="uploadNumLoading"
+                  v-model="uploadNum"
+                  width="80%"
+                  density="compact"
+                  variant="outlined"
+                  label="部门受案号"
+                  prepend-icon="mdi-file-edit"
+                ></v-text-field>
+              </div>
+              <v-card-actions>
+                <v-btn
+                  style="
+                    background: linear-gradient(to right, #4298ee, #8bd5ec);
+                    color: white;
+                  "
+                  :loading="uploadNumLoading"
+                  min-width="15%"
+                  variant="outlined"
+                  @click="uplaodByNumFunc"
+                  >确认</v-btn
+                >
+                <v-btn
+                  min-width="15%"
+                  :loading="uploadNumLoading"
+                  variant="outlined"
+                  @click="isActive.value = false"
+                  >取消</v-btn
+                >
+              </v-card-actions>
+            </v-card>
+          </template>
+        </v-dialog>
+        按部门导入</v-btn
+      >
     </v-card>
     <v-card
       :disabled="queryLoading"
@@ -91,7 +132,6 @@
               :model-value="item.progress"
               :buffer-value="item.subProgress"
               :color="item.successed ? 'blue' : 'red'"
-              striped
             >
             </v-progress-linear>
             {{ item.currentSteps }}
@@ -103,18 +143,17 @@
             <v-btn
               color="secondary"
               variant="text"
-              size="small"
               :loading="caseDetailLoading"
               :disabled="caseDetailLoading"
               @click="caseDetailFunc(item)"
               >详情</v-btn
             >
-            <v-btn color="secondary" variant="text" size="small"
+            <v-btn color="secondary" variant="text"
               >编辑
               <v-dialog
                 persistent
                 activator="parent"
-                max-width="30%"
+                max-width="40%"
                 @after-enter="editCaseEnter(item)"
               >
                 <template #default="{ isActive }">
@@ -155,13 +194,21 @@
                     <v-card-actions>
                       <v-btn
                         :loading="editLoading"
-                        min-width="20%"
+                        min-width="15%"
                         variant="outlined"
                         @click="caseEditFunc(item)"
+                        style="
+                          background: linear-gradient(
+                            to right,
+                            #4298ee,
+                            #8bd5ec
+                          );
+                          color: white;
+                        "
                         >确认</v-btn
                       >
                       <v-btn
-                        min-width="20%"
+                        min-width="15%"
                         :loading="editLoading"
                         variant="outlined"
                         @click="isActive.value = false"
@@ -172,9 +219,9 @@
                 </template>
               </v-dialog>
             </v-btn>
-            <v-btn color="red" variant="text" size="small"
+            <v-btn color="red" variant="text"
               >删除
-              <v-dialog persistent activator="parent" max-width="30%">
+              <v-dialog persistent activator="parent" max-width="40%">
                 <template #default="{ isActive }">
                   <v-card>
                     <template #prepend>
@@ -190,14 +237,22 @@
                     <v-card-actions>
                       <v-btn
                         :loading="deleteLoading"
-                        min-width="20%"
+                        min-width="15%"
                         variant="outlined"
                         @click="caseDeleteFunc(item)"
+                        style="
+                          background: linear-gradient(
+                            to right,
+                            #4298ee,
+                            #8bd5ec
+                          );
+                          color: white;
+                        "
                         >删除</v-btn
                       >
                       <v-btn
                         :loading="deleteLoading"
-                        min-width="20%"
+                        min-width="15%"
                         variant="outlined"
                         @click="isActive.value = false"
                         >取消</v-btn
@@ -225,7 +280,13 @@
 <script setup lang="ts">
 import { format, getTime } from "date-fns";
 
-const { getDashboardList, getProgress, editCaseInfo, deleteCase } = useApis();
+const {
+  getDashboardList,
+  getProgress,
+  editCaseInfo,
+  deleteCase,
+  uploadFileByNum,
+} = useApis();
 const { showSnackbar } = useSnackbar();
 
 const queryLoading = ref<boolean>(false);
@@ -264,7 +325,7 @@ const queryData = ref<{
   date_end?: number;
 }>({
   page: 1,
-  size: 12,
+  size: 10,
   suspect: "",
   reason: "",
 });
@@ -616,6 +677,32 @@ const caseEditFunc = async (item: TableDataItem) => {
   editLoading.value = false;
 };
 
+const uploadNumLoading = ref<boolean>(false);
+const uploadNum = ref<string>("");
+const uplaodByNumFunc = async () => {
+  try {
+    if (!uploadNum.value) {
+      return;
+    }
+    uploadNumLoading.value = true;
+    const response = await uploadFileByNum(uploadNum.value);
+    if (response.data) {
+      showSnackbar({
+        message: "按受案号上传成功",
+        type: "success",
+      });
+    }
+  } catch (e) {
+    console.error("mainDashboard.vue: upladByNumFunc", e);
+    showSnackbar({
+      message: "按受案号上传失败",
+      type: "error",
+    });
+  }
+  uploadNumLoading.value = false;
+  uploadNum.value = "";
+};
+
 onMounted(() => {
   queryForCasesFunc();
 });
@@ -641,7 +728,8 @@ onMounted(() => {
     width: 98.5%;
     margin: 1% auto;
     .table-style {
-      height: 84%;
+      height: 85%;
+      font-size: 1rem;
     }
   }
 }

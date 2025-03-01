@@ -2,35 +2,41 @@
   <div class="visualizationModule-container">
     <v-card width="100%" height="100%">
       <v-card-title>
+        <v-icon>mdi-finance</v-icon>
         <span class="module-title"> 可视化 </span>
       </v-card-title>
-      <v-tabs v-model="tabTitle">
-        <v-tab
-            class="tab-style"
-            base-color="secondary"
-            v-for="title in showGraphData"
-            :key="title.name"
-            :value="title.name"
-            @click="showGraph(title)"
-        >{{ title.name }}
-        </v-tab
-        >
-      </v-tabs>
-      <div class="graphContainer">
-        <client-only>
-
-          <RelationGraph :options="graphOptions" ref="graphRef">
-            <template #node="{ node }: { node: RGNode }">
-              <div class="node-style">
-                <v-tooltip width="10%" activator="parent" location="start">{{
-                    node.text?.split("|")[1]
-                  }}
-                </v-tooltip>
-                {{ node.text?.split("|")[0] }}
-              </div>
-            </template>
-          </RelationGraph>
-        </client-only>
+      <div class="visual-out">
+        <div class="visual-in">
+          <div class="card-tab-out">
+            <v-tabs v-model="tabTitle" class="card-tab-in">
+              <v-tab
+                class="tab-style"
+                base-color="secondary"
+                v-for="title in showGraphData"
+                :key="title.name"
+                :value="title.name"
+                @click="showGraph(title)"
+                >{{ title.name }}
+              </v-tab>
+            </v-tabs>
+          </div>
+          <div class="graph-out">
+            <div class="graphContainer">
+              <client-only>
+                <RelationGraph :options="graphOptions" ref="graphRef">
+                  <template #node="{ node }: { node: RGNode }">
+                    <div class="node-style">
+                      <v-tooltip width="10%" activator="parent" location="start"
+                        >{{ node.text?.split("|")[1] }}
+                      </v-tooltip>
+                      {{ node.text?.split("|")[0] }}
+                    </div>
+                  </template>
+                </RelationGraph>
+              </client-only>
+            </div>
+          </div>
+        </div>
       </div>
     </v-card>
   </div>
@@ -44,7 +50,7 @@ import type {
   RGNode,
   RGOptions,
 } from "relation-graph-vue3/types/types/relation-graph-models/types";
-import {useSnackbar, useApis} from "#imports";
+import { useSnackbar, useApis } from "#imports";
 import RelationGraph from "relation-graph-vue3";
 import type {
   GraphData,
@@ -55,8 +61,8 @@ import type {
 } from "~/types/visualizationData";
 
 const graphRef = ref<RelationGraphComponent | null>(null);
-const {showSnackbar} = useSnackbar();
-const {getOcrDataByStep} = useApis();
+const { showSnackbar } = useSnackbar();
+const { getOcrDataByStep } = useApis();
 const route = useRoute();
 const caseId = route.query.id;
 const showGraphData = ref<ShowGraphItem[]>([]);
@@ -69,7 +75,7 @@ const getGraphData = async () => {
       // console.log("graphData", graphData);
       if (graphData) {
         graphData.forEach((graph: GraphData) => {
-          const {nodes, lines} = TransformShowData(graph.relationships);
+          const { nodes, lines } = TransformShowData(graph.relationships);
           let showGraphitem: ShowGraphItem | null = {
             name: graph.name,
             nodes,
@@ -80,7 +86,7 @@ const getGraphData = async () => {
         });
         setTimeout(() => {
           showGraph(showGraphData.value[0]);
-        }, 2000)
+        }, 2000);
         tabTitle.value = showGraphData.value[0].name;
       }
     }
@@ -133,7 +139,7 @@ const TransformShowData = (data: RelationshipData[]) => {
     lines.push(relationship_a_b);
   });
 
-  return {nodes, lines};
+  return { nodes, lines };
 };
 
 const showGraph = (json: ShowGraphItem) => {
@@ -166,21 +172,42 @@ onMounted(() => {
 <style scoped lang="scss">
 .visualizationModule-container {
   @include module-container;
-
   .module-title {
     @include module-title;
   }
-
-  .graphContainer {
-    width: 100%;
-    height: 88%;
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-    padding: 0.5rem;
-
-    .node-style {
-      padding: 0.25rem;
+  .visual-out {
+    width: 95%;
+    height: 92%;
+    margin: auto;
+    background-color: rgb(242, 245, 253);
+    .visual-in {
+      width: 95%;
+      height: 96%;
+      margin: auto;
+      background-color: white;
+      .card-tab-out {
+        background-color: rgb(242, 245, 253);
+        height: 10%;
+        padding: 2% 0;
+        .card-tab-in {
+          background-color: white;
+        }
+      }
+      .graph-out {
+        width: 100%;
+        height: 92%;
+        background-color: rgb(242, 245, 253);
+        .graphContainer {
+          width: 100%;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          flex-grow: 1;
+          .node-style {
+            padding: 0.25rem;
+          }
+        }
+      }
     }
   }
 

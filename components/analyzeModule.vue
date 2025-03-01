@@ -1,162 +1,250 @@
 <template>
   <div class="analyzeModule-container">
     <v-card width="100%" height="100%" class="card-container">
-      <template #title><span class="module-title"> 分析结果 </span></template>
-      <v-divider></v-divider>
-      <v-tabs
-          bg-color="white"
-          color="rgb(73,158,238)"
-          slider-color="rgb(73,158,238)"
-          v-model="tabs"
-          style="flex-shrink: 0"
+      <template #title>
+        <v-icon>mdi-book-open-outline</v-icon>
+        <span class="module-title"> 分析结果 </span></template
       >
-        <v-tab v-for="(nameOut, key) in datas" :key="key" :value="key">{{
-            key
-          }}
-        </v-tab>
-        <v-tab value="量刑分析">量刑分析</v-tab>
-      </v-tabs>
       <v-divider></v-divider>
-      <v-card-text class="card-text-container">
-        <v-tabs-window class="tabs-windows" v-model="tabs">
-          <v-tabs-window-item
-              class="tabs-window"
-              v-for="(nameOut, key) in datas"
-              :key="key"
-              :value="key"
-          >
-            <v-tabs color="secondary" direction="vertical" v-model="cards">
-              <v-tab
-                  v-for="(listItem, index) in nameOut"
-                  :key="index"
-                  :value="listItem"
-              >{{ listItem.section_title_name }}
-              </v-tab
-              >
-            </v-tabs>
-            <v-divider class="ms-0" vertical></v-divider>
-            <v-tabs-window
-                v-model="cards"
-                direction="vertical"
-                class="list-window"
+      <div class="file-container">
+        <div class="file-in">
+          <div class="tabs-container">
+            <v-tabs
+              bg-color="white"
+              color="rgb(73,158,238)"
+              slider-color="rgb(73,158,238)"
+              v-model="tabs"
+              style="flex-shrink: 0"
             >
+              <v-tab v-for="(nameOut, key) in datas" :key="key" :value="key"
+                >{{ key }}
+              </v-tab>
+              <v-tab value="量刑分析">量刑分析</v-tab>
+            </v-tabs>
+          </div>
+          <v-divider></v-divider>
+          <v-card-text class="card-text-container">
+            <v-tabs-window class="tabs-windows" v-model="tabs">
               <v-tabs-window-item
-                  class="list-window-item"
-                  v-for="(listItem, index) in nameOut"
-                  :key="index"
-                  :value="listItem"
+                class="tabs-window"
+                v-for="(nameOut, key) in datas"
+                :key="key"
+                :value="key"
               >
-                <div style="height: 85%; overflow: auto">
-                  <v-card
-                      v-for="(cardItem, cardIndex) in listItem.content"
-                      class="content"
-                      @click="setDocTitle(cardItem)"
+                <v-tabs color="secondary" direction="vertical" v-model="cards">
+                  <v-tab
+                    v-for="(listItem, index) in nameOut"
+                    :key="index"
+                    :value="listItem"
+                    >{{ listItem.section_title_name }}
+                  </v-tab>
+                </v-tabs>
+                <v-divider class="ms-0" vertical></v-divider>
+                <v-tabs-window
+                  v-model="cards"
+                  direction="vertical"
+                  class="list-window"
+                >
+                  <v-tabs-window-item
+                    class="list-window-item"
+                    v-for="(listItem, index) in nameOut"
+                    :key="index"
+                    :value="listItem"
                   >
-                    <template #title>
-                      {{ `${cardIndex + 1}.${cardItem.title}` }}
-                    </template>
-                    <template #text>
-                      {{ cardItem.abstract }}
-                    </template>
-                  </v-card>
+                    <div class="listItem-out">
+                      <div class="listItem-in">
+                        <div style="height: 93%; overflow: auto">
+                          <v-card
+                            color="rgb(242, 245, 253)"
+                            v-for="(cardItem, cardIndex) in listItem.content"
+                            class="content"
+                            @click="setDocTitle(cardItem)"
+                          >
+                            <template #title>
+                              {{ `${cardIndex + 1}.${cardItem.title}` }}
+                            </template>
+                            <template #text>
+                              {{ cardItem.abstract }}
+                            </template>
+                          </v-card>
+                        </div>
+                      </div>
+                    </div>
+                  </v-tabs-window-item>
+                </v-tabs-window>
+              </v-tabs-window-item>
+              <v-tabs-window-item value="量刑分析" class="tab-sentencing">
+                <div class="select-out">
+                  <div class="select-in">
+                    <v-select
+                      hide-details
+                      color="secondary"
+                      v-model="selectedLaw"
+                      class="setencing-select"
+                      label="法律规定"
+                      variant="outlined"
+                      :items="dataSentencing?.法律规定"
+                      item-title="full_content"
+                      :menu-props="{
+                        maxWidth: '50%',
+                      }"
+                    >
+                      <template #item="{ item }">
+                        <v-card
+                          width="95%"
+                          style="
+                            margin: 0.5rem auto;
+                            background-color: rgb(242, 245, 253);
+                          "
+                          @click="selectLaw(item.title)"
+                        >
+                          <template #text>{{ item.title }}</template>
+                          <template #actions>
+                            <v-btn
+                              prepend-icon="mdi-content-copy"
+                              color="#999"
+                              @click="copyText(item.title)"
+                              >复制</v-btn
+                            >
+                          </template>
+                        </v-card>
+                      </template>
+                    </v-select>
+                  </div>
+                </div>
+                <div class="select-out">
+                  <div class="select-in">
+                    <v-select
+                      hide-details
+                      v-model="selectedSuspectName"
+                      label="嫌疑人"
+                      variant="outlined"
+                      :items="dataSentencing?.量刑分析"
+                      item-title="嫌疑人姓名"
+                      :menu-props="{
+                        maxWidth: '50%',
+                        contentClass: 'wrap-items',
+                      }"
+                    >
+                      <template #item="{ item }">
+                        <v-card
+                          width="95%"
+                          style="
+                            margin: 0.5rem auto;
+                            background-color: rgb(242, 245, 253);
+                          "
+                          @click="selectSuspect(item.title)"
+                        >
+                          <template #title>{{ item.title }}</template>
+                          <template #actions>
+                            <v-btn
+                              prepend-icon="mdi-content-copy"
+                              color="#999"
+                              @click="copyText(item.title)"
+                              >复制</v-btn
+                            >
+                          </template>
+                        </v-card>
+                      </template>
+                    </v-select>
+                  </div>
+                </div>
+                <div class="suspectTab-container">
+                  <v-tabs
+                    v-model="suspectTab"
+                    direction="vertical"
+                    class="suspect-tab"
+                  >
+                    <v-tab
+                      v-for="tab in selectedSuspect?.量刑步骤"
+                      :key="tab.步骤名称"
+                      :value="tab.步骤名称"
+                      >{{ tab.步骤名称 }}
+                    </v-tab>
+                  </v-tabs>
+                  <v-divider vertical></v-divider>
+                  <v-tabs-window
+                    v-model="suspectTab"
+                    class="suspect-tab-window"
+                  >
+                    <v-tabs-window-item
+                      class="suspect-tab-window-item"
+                      v-for="item in selectedSuspect?.量刑步骤"
+                      :key="item.步骤名称"
+                      :value="item.步骤名称"
+                    >
+                      <v-tabs v-model="subSuspectTab" class="suspect-subtabs">
+                        <v-tab
+                          class="suspect-subtab"
+                          v-for="subTab in item.步骤内容"
+                          >{{ subTab.卡片名称 }}
+                        </v-tab>
+                      </v-tabs>
+                      <v-divider></v-divider>
+                      <v-tabs-window
+                        class="suspect-subtab-window"
+                        v-model="subSuspectTab"
+                      >
+                        <div class="color-out">
+                          <div class="color-in">
+                            <v-tabs-window-item
+                              class="suspect-subtab-window-item"
+                              v-for="subCard in item.步骤内容"
+                              :value="subCard.卡片名称"
+                            >
+                              <div class="suspect-subtab-container">
+                                <v-card
+                                  color="rgb(242, 245, 253)"
+                                  width="95%"
+                                  class="sub-tab-card"
+                                  v-if="Array.isArray(subCard.卡片内容)"
+                                  v-for="cardContent in subCard.卡片内容"
+                                >
+                                  <v-card-text>
+                                    {{ cardContent.full_content }}
+                                  </v-card-text>
+                                  <template #actions>
+                                    <v-btn
+                                      prepend-icon="mdi-content-copy"
+                                      color="#999"
+                                      @click="
+                                        copyText(cardContent.full_content)
+                                      "
+                                      >复制</v-btn
+                                    >
+                                  </template>
+                                </v-card>
+                                <v-card
+                                  color="rgb(242, 245, 253)"
+                                  v-else
+                                  width="95%"
+                                  class="sub-tab-card"
+                                >
+                                  <v-card-text>
+                                    {{ subCard.卡片内容 }}
+                                  </v-card-text>
+                                  <template #actions>
+                                    <v-btn
+                                      prepend-icon="mdi-content-copy"
+                                      color="#999"
+                                      @click="copyText(subCard.卡片内容)"
+                                      >复制</v-btn
+                                    >
+                                  </template>
+                                </v-card>
+                              </div>
+                            </v-tabs-window-item>
+                          </div>
+                        </div>
+                      </v-tabs-window>
+                    </v-tabs-window-item>
+                  </v-tabs-window>
                 </div>
               </v-tabs-window-item>
             </v-tabs-window>
-          </v-tabs-window-item>
-          <v-tabs-window-item value="量刑分析" class="tab-sentencing">
-            <v-select
-                color="secondary"
-                v-model="selectedLaw"
-                class="setencing-select"
-                label="法律规定"
-                variant="outlined"
-                :items="dataSentencing?.法律规定"
-                item-title="full_content"
-                :menu-props="{
-                maxWidth: '50%',
-              }"
-            >
-              <template #item="{ item }">
-                <v-card @click="selectLaw(item.title)"
-                >
-                  <template #text>{{ item.title }}</template>
-                </v-card>
-              </template>
-            </v-select>
-            <v-select
-                v-model="selectedSuspectName"
-                label="嫌疑人"
-                variant="outlined"
-                :items="dataSentencing?.量刑分析"
-                item-title="嫌疑人姓名"
-                :menu-props="{
-                maxWidth: '50%',
-                contentClass: 'wrap-items',
-              }"
-            >
-              <template #item="{ item }">
-                <v-card @click="selectSuspect(item.title)"
-                >
-                  <template #title>{{ item.title }}</template>
-                </v-card>
-              </template>
-            </v-select>
-            <div class="suspectTab-container">
-              <v-tabs
-                  v-model="suspectTab"
-                  direction="vertical"
-                  class="suspect-tab"
-              >
-                <v-tab
-                    v-for="tab in selectedSuspect?.量刑步骤"
-                    :key="tab.步骤名称"
-                    :value="tab.步骤名称"
-                >{{ tab.步骤名称 }}
-                </v-tab
-                >
-              </v-tabs>
-              <v-divider vertical></v-divider>
-              <v-tabs-window v-model="suspectTab">
-                <v-tabs-window-item
-                    v-for="item in selectedSuspect?.量刑步骤"
-                    :key="item.步骤名称"
-                    :value="item.步骤名称"
-                >
-                  <v-tabs v-model="subSuspectTab">
-                    <v-tab v-for="subTab in item.步骤内容">{{
-                        subTab.卡片名称
-                      }}
-                    </v-tab>
-                  </v-tabs>
-                  <v-divider></v-divider>
-                  <v-tabs-window v-model="subSuspectTab">
-                    <v-tabs-window-item
-                        v-for="subCard in item.步骤内容"
-                        :value="subCard.卡片名称"
-                    >
-                      <v-card
-                          width="95%"
-                          class="sub-tab-card"
-                          v-if="Array.isArray(subCard.卡片内容)"
-                          v-for="cardContent in subCard.卡片内容"
-                      >
-                        <v-card-text>
-                          {{ cardContent.full_content }}
-                        </v-card-text>
-                      </v-card>
-                      <v-card v-else width="95%" class="sub-tab-card">
-                        <v-card-text>
-                          {{ subCard.卡片内容 }}
-                        </v-card-text>
-                      </v-card>
-                    </v-tabs-window-item>
-                  </v-tabs-window>
-                </v-tabs-window-item>
-              </v-tabs-window>
-            </div>
-          </v-tabs-window-item>
-        </v-tabs-window>
-      </v-card-text>
+          </v-card-text>
+        </div>
+      </div>
     </v-card>
   </div>
 </template>
@@ -168,10 +256,10 @@ import type {
   LawType,
 } from "~/types/ananlyzeModule";
 
-import {useSnackbar} from "#imports";
+import { useSnackbar } from "#imports";
 
 const route = useRoute();
-const {showSnackbar} = useSnackbar();
+const { showSnackbar } = useSnackbar();
 const cards = ref();
 const tabs = ref();
 const datas = ref();
@@ -223,8 +311,8 @@ const dataSentencing = ref<DataSentencing | null>();
 // ],
 // }
 
-const {getOcrDataByStep} = useApis();
-const {setEvidenceLists} = useEvidenceLists();
+const { getOcrDataByStep } = useApis();
+const { setEvidenceLists } = useEvidenceLists();
 const getAnalyzeResult = async () => {
   try {
     const _response = await getOcrDataByStep(Number(route.query.id), "3.1");
@@ -238,18 +326,18 @@ const getAnalyzeResult = async () => {
 const getSentencingAnalyze = async () => {
   try {
     const responseSentencing = await getOcrDataByStep(
-        Number(route.query.id),
-        "6.1"
+      Number(route.query.id),
+      "6.1"
     );
     if (responseSentencing.data.data) {
       if (
-          responseSentencing.data.status_code === 201 ||
-          responseSentencing.data.status_code === 202
+        responseSentencing.data.status_code === 201 ||
+        responseSentencing.data.status_code === 202
       ) {
         return;
       }
       dataSentencing.value = responseSentencing.data.data;
-      console.log("ts", dataSentencing.value);
+      // console.log("ts", dataSentencing.value);
     }
   } catch (e) {
     console.error("analyzeModule.vue: 6.1", e);
@@ -292,6 +380,19 @@ const selectSuspect = (item: string) => {
     console.log("suspect", find);
   }
 };
+
+// 复制功能
+const copyText = (text: string) => {
+  try {
+    navigator.clipboard.writeText(text);
+    showSnackbar({
+      message: "复制成功",
+      type: "success",
+    });
+  } catch (e) {
+    console.error("analyzeModule.vue: copyText", e);
+  }
+};
 onMounted(() => {
   getAnalyzeResult();
   getSentencingAnalyze();
@@ -308,6 +409,21 @@ onMounted(() => {
     .module-title {
       @include module-title;
     }
+    .file-container {
+      height: 95%;
+      .file-in {
+        width: 95%;
+        height: 98%;
+        border-radius: 0.5rem;
+        margin: auto;
+        padding: 2% 0;
+        background-color: rgb(242, 245, 253);
+        .tabs-container {
+          width: 95%;
+          margin: auto;
+        }
+      }
+    }
   }
 }
 
@@ -316,7 +432,10 @@ onMounted(() => {
   flex-direction: column;
   padding: 0;
   flex-grow: 1;
-  height: 100%;
+  margin: 2% auto;
+  width: 95%;
+  height: 92%;
+  background-color: white;
 
   .tabs-windows {
     height: 100%;
@@ -335,17 +454,27 @@ onMounted(() => {
 
       .list-window {
         height: 100%;
-
         .list-window-item {
           display: flex;
           flex-direction: column;
           align-items: center;
           overflow: auto;
-
-          .content {
-            margin: 3%;
-            width: 90%;
-            overflow-y: auto;
+          .listItem-out {
+            width: 95%;
+            height: 100%;
+            margin: auto;
+            background-color: rgb(242, 245, 253);
+            .listItem-in {
+              background-color: white;
+              height: 100%;
+              width: 95%;
+              margin: auto;
+              .content {
+                margin: 3%;
+                width: 90%;
+                overflow-y: auto;
+              }
+            }
           }
         }
       }
@@ -353,13 +482,24 @@ onMounted(() => {
 
     .tab-sentencing {
       height: 100%;
+      width: 100%;
       display: flex;
       flex-direction: column;
       justify-content: start;
       gap: 2%;
 
-      .setencing-select {
-        margin-top: 5%;
+      .select-out {
+        width: 95%;
+        margin: 2% auto;
+        background-color: rgb(242, 245, 253);
+        .select-in {
+          width: 95%;
+          margin: 2% auto;
+          background-color: white;
+          .setencing-select {
+            // margin-top: 5%;
+          }
+        }
       }
 
       .suspectTab-container {
@@ -369,7 +509,43 @@ onMounted(() => {
         display: flex;
 
         .suspect-tab {
-          width: 20%;
+          //width: 20%;
+          height: 100%;
+        }
+        .suspect-tab-window {
+          width: 100%;
+          .suspect-tab-window-item {
+            width: 100%;
+            .suspect-subtabs {
+              width: 100%;
+              .suspect-subtab {
+              }
+            }
+            .suspect-subtab-window {
+              width: 100%;
+              height: 50%;
+              .color-out {
+                width: 95%;
+                margin: auto;
+                background-color: rgb(242, 245, 253);
+                .color-in {
+                  width: 95%;
+                  margin: 2% auto;
+                  background-color: white;
+                  overflow: auto;
+                  .suspect-subtab-window-item {
+                    width: 100%;
+                    height: 50%;
+                    .suspect-subtab-container {
+                      width: 100%;
+                      height: 450px;
+                      overflow-y: auto;
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
 
         .sub-tab-card {

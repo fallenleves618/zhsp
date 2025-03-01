@@ -1,21 +1,53 @@
 <template>
   <div class="readerModule-container">
-    <v-card width="100%" height="49.5%">
+    <v-card width="100%" height="50%" rounded="sm">
       <v-card-title class="card-title">
-        <span class="module-title"> 内容识别 </span>
-        <v-btn color="secondary" variant="flat" @click="copyText(ocrContent)"
-          >复制</v-btn
-        >
+        <v-icon> mdi-text-box-outline </v-icon>
+        <span class="module-title"> 文件原件内容识别 </span>
       </v-card-title>
-      <v-card-text class="card-item-text">
+      <v-card-text
+        class="card-item-text"
+        style="background-color: rgb(242, 245, 253)"
+      >
         {{ ocrContent }}
       </v-card-text>
+      <v-card-actions class="card-actions">
+        <span>{{ positionContent }}</span>
+        <v-btn
+          prepend-icon="mdi-content-copy"
+          variant="text"
+          @click="copyText(ocrContent)"
+          >复制</v-btn
+        >
+      </v-card-actions>
     </v-card>
-    <v-card width="100%" height="49.5%">
+    <v-card width="100%" height="50%" rounded="sm">
       <v-card-title class="card-title">
-        <span class="module-title">内容小结 </span>
+        <v-icon> mdi-text-box-multiple-outline </v-icon>
+        <span class="module-title"> 内容小结 </span>
+        <span class="module-title" style="color: #999">
+          {{ fileIsChange ? "-已修改" : "" }}</span
+        >
+      </v-card-title>
+      <v-card-item ref="cardItemRef" class="card-item-text">
+        <v-textarea
+          :readonly="summaryDisable || updataLoading"
+          rows="10"
+          variant="outlined"
+          v-model="ocrContentGet"
+        ></v-textarea>
+      </v-card-item>
+      <v-card-actions class="card-actions-summary">
         <div style="display: flex; justify-content: flex-end; gap: 8%">
           <v-btn
+            color="#999"
+            variant="text"
+            @click="copyText(ocrContentGet)"
+            prepend-icon="mdi-content-copy"
+            >复制</v-btn
+          >
+          <v-btn
+            prepend-icon="mdi-file-edit-outline"
             color="secondary"
             :loading="updataLoading"
             variant="flat"
@@ -25,28 +57,14 @@
           <v-btn
             color="secondary"
             variant="flat"
+            prepend-icon="mdi-upload"
             :loading="updataLoading"
             :disabled="summaryDisable"
             @click="modifySummary"
-            >上传</v-btn
-          >
-          <v-btn
-            color="secondary"
-            variant="flat"
-            @click="copyText(ocrContentGet)"
-            >复制</v-btn
+            >提交</v-btn
           >
         </div>
-      </v-card-title>
-      <v-card-item ref="cardItemRef" class="card-item-text">
-        <v-textarea
-          :readonly="summaryDisable || updataLoading"
-          style="margin-top: 8%"
-          rows="12"
-          variant="outlined"
-          v-model="ocrContentGet"
-        ></v-textarea>
-      </v-card-item>
+      </v-card-actions>
     </v-card>
   </div>
 </template>
@@ -59,6 +77,8 @@ const { editOcrResult, getOcrDataByStep } = useApis();
 interface props {
   ocrContent: string;
   summaryContent: string;
+  positionContent: string;
+  fileIsChange: boolean;
 }
 const summaryDisable = ref<boolean>(true);
 const props = defineProps<props>();
@@ -99,6 +119,7 @@ const startModify = () => {
 const updataLoading = ref<boolean>(false);
 // const { getNewMenu } = useMenuUpdate();
 const emit = defineEmits(["updateMenu"]);
+const ocrData = ref<OcrDataItem[]>([]);
 const modifySummary = async () => {
   if (ocrContentCopy.value === ocrContentGet.value) {
     return;
@@ -107,21 +128,22 @@ const modifySummary = async () => {
     updataLoading.value = true;
     const resposeOcr = await getOcrDataByStep(Number(caseId), "1.1");
     let Data = resposeOcr.data;
-    let ocrData: OcrDataItem[] = Data.data.ocr_data;
+    ocrData.value = Data.data.ocr_data;
     let indexOcr = 0;
     let indexContent = 0;
     let found = false;
-    for (indexOcr = 0; indexOcr < ocrData.length && !found; indexOcr++) {
+    for (indexOcr = 0; indexOcr < ocrData.value.length && !found; indexOcr++) {
       for (
         indexContent = 0;
-        indexContent < ocrData[indexOcr].content.length;
+        indexContent < ocrData.value[indexOcr].content.length;
         indexContent++
       ) {
         if (
-          ocrData[indexOcr].content[indexContent].summary ===
+          ocrData.value[indexOcr].content[indexContent].summary ===
           ocrContentCopy.value
         ) {
-          ocrData[indexOcr].content[indexContent].summary = ocrContentGet.value;
+          ocrData.value[indexOcr].content[indexContent].summary =
+            ocrContentGet.value;
           console.log("indexOcr", indexOcr);
           console.log("indexContent", indexContent);
           found = true;
@@ -135,10 +157,10 @@ const modifySummary = async () => {
       }
     }
     // console.log("data", Data);
-    ocrData[indexOcr - 1].content[indexContent].isChanged = true;
+    ocrData.value[indexOcr - 1].content[indexContent].isChanged = true;
     const respose = await editOcrResult(caseId, "1.1", Data);
-    console.log("indexOcr", indexOcr);
-    console.log("indexContent", indexContent);
+    // console.log("indexOcr", indexOcr);
+    // console.log("indexContent", indexContent);
     emit("updateMenu", ocrContentGet.value, (indexOcr -= 1), indexContent);
     // console.log("etst", respose);
     showSnackbar({
@@ -164,17 +186,30 @@ const modifySummary = async () => {
   flex-direction: column;
   justify-content: space-between;
   .card-title {
-    display: flex;
-    justify-content: space-between;
+    //display: flex;
+    //justify-content: space-between;
     .module-title {
       @include module-title;
     }
   }
   .card-item-text {
-    height: 85%;
+    width: 95%;
+    height: 75%;
+    margin: auto;
+    border-radius: 0.5rem;
     white-space: pre-line; /* 处理 \n 为换行 */
     font-size: 1rem;
     overflow: auto;
+  }
+  .card-actions {
+    display: flex;
+    justify-content: center;
+    color: #999;
+  }
+  .card-actions-summary {
+    display: flex;
+    justify-content: flex-end;
+    color: #999;
   }
 }
 </style>

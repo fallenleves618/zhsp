@@ -17,7 +17,7 @@
       class="winbox-btn"
       :style="{ cursor: dragIcon.isDraging ? 'grabbing' : 'grab' }"
       style="pointer-events: none; width: 100%"
-    />
+     alt=""/>
   </div>
 
   <!-- WinBox 组件 -->
@@ -25,7 +25,7 @@
     ref="winboxRef"
     :options="winBoxOptions"
     @close="handleClose"
-    v-else="winboxVisible"
+    v-else
   >
     <!-- WinBox 的内容 -->
     <v-virtual-scroll
@@ -128,19 +128,19 @@ import type { ChatContext } from "./AIchatInterface";
 import type { EventSourceMessage } from "@microsoft/fetch-event-source";
 import { marked } from "marked";
 
-const { setEvidenceLists} = useEvidenceLists()
+const { setEvidenceLists } = useEvidenceLists();
 const { showSnackbar } = useSnackbar();
 const router = useRouter();
 const route = useRoute();
 
 // 小图标拖拽配置相关
 const dragIcon = reactive({
-  left: 90,
+  left: 60,
   top: 90,
   isDraging: false,
   isMoved: false,
   start: {
-    x: 90,
+    x: 60,
     y: 90,
   },
   offset: {
@@ -152,7 +152,7 @@ const dragIcon = reactive({
 // winbox配置相关
 const winboxRef = ref();
 const winboxVisible = ref(false);
-const winBoxOptions = reactive({
+const winBoxOptions = ref({
   title: "AI智能助手", // 窗口标题
   width: "350px", // 窗口宽度
   minwidth: "300px",
@@ -162,8 +162,8 @@ const winBoxOptions = reactive({
   overflow: true, // 允许触碰墙
   class: "winbox",
   max: false,
-  min: false,
   fullscreen: false,
+  minimize: false,
 });
 
 const virtualScrollRef = ref();
@@ -227,7 +227,7 @@ const openWinBox = (event: MouseEvent) => {
     dragIcon.isMoved = false;
     return;
   }
-  winBoxOptions.x = `${dragIcon.left}%`;
+  winBoxOptions.value.x = `${dragIcon.left}%`;
   winboxVisible.value = true;
 };
 
@@ -440,7 +440,14 @@ onBeforeRouteLeave((to, from, next) => {
   .wb-header {
     height: 60px;
     border-radius: 5px 5px 0 0;
-
+    .wb-control {
+      .wb-min {
+        display: none;
+      }
+      .wb-full {
+        display: none;
+      }
+    }
     .wb-drag {
       background-image: url("/assets/images/chat/chat-header.png");
       background-size: cover;

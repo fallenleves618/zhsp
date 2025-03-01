@@ -27,18 +27,18 @@ const handleError = () => clearError({ redirect: "/login" });
   gap: 1rem;
   background: url("~/assets/images/background.png") 100% 100% no-repeat;
   .error-code {
-    font-family: "NotoSansSC";
+    font-family: "AlibabaPuHuiTi";
     font-weight: 900;
     font-size: 8rem;
   }
 
   .error-content {
-    font-family: "NotoSansSC";
+    font-family: "AlibabaPuHuiTi";
     font-weight: 400;
     font-size: 2rem;
   }
   .error-btn {
-    font-family: "NotSansSC";
+    font-family: "AlibabaPuHuiTi";
     font-weight: 300;
     font-size: 1.5rem;
   }

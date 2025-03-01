@@ -34,11 +34,13 @@
         :key="index"
         @click="getCurrentCase(item)"
       >
-        <template #title>
-          {{ item.case_number }}
-        </template>
         <template #subtitle>
-          {{ item.case_reason }}
+          <div>
+            {{ item.case_number }}
+          </div>
+          <div>
+            {{ item.case_reason }}
+          </div>
         </template>
         <template #text>
           {{ item.case_suspect }}
@@ -343,7 +345,6 @@ const getCurrentCase = async (item: RecentListItem) => {
     @include flex-column-center-start;
     gap: 1rem;
     .recent-title {
-      font-family: NotoSansSC;
       width: 80%;
       margin-top: 1rem;
     }

@@ -28,6 +28,9 @@ export default defineVuetifyConfiguration({
     },
   },
   defaults: {
+    global: {
+      rounded: "lg",
+    },
     VBtn: {
       // class: 'blue-btn'
       activeColor: "secondary",
@@ -35,5 +38,7 @@ export default defineVuetifyConfiguration({
     VTabs: {
       color: "secondary",
     },
+    VIcon: {},
+    VCardTitle: {},
   },
 });

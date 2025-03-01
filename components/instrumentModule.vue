@@ -7,148 +7,170 @@
       v-if="data && data.data[0].body"
     >
       <template #title>
+        <v-icon>mdi-file-document-outline</v-icon>
         <span class="module-title"> 文书 </span>
       </template>
-      <v-tabs
-        bg-color="white"
-        color="rgb(73,158,238)"
-        slider-color="rgb(73,158,238)"
-        v-model="tab"
-        style="overflow: visible"
-      >
-        <v-tab value="case-report">类案审查报告</v-tab>
-        <v-tab value="prosecution">起诉书</v-tab>
-        <v-tab value="sentencing">量刑意见书</v-tab>
+      <div class="file-container">
+        <div class="file-in">
+          <div class="tab-container">
+            <v-tabs
+              bg-color="white"
+              color="rgb(73,158,238)"
+              slider-color="rgb(73,158,238)"
+              v-model="tab"
+              style="overflow: visible"
+            >
+              <v-tab value="case-report">类案审查报告</v-tab>
+              <v-tab value="prosecution">起诉书</v-tab>
+              <v-tab value="sentencing">量刑意见书</v-tab>
 
-        <v-menu>
-          <template v-slot:activator="{ props }">
-            <v-btn
-              variant="text"
-              v-bind="props"
-              style="height: 100%; position: absolute; right: 0px"
-              >下载</v-btn
-            >
-          </template>
-          <v-list>
-            <v-list-item
-              v-for="(item, index) in data.data"
-              :key="index"
-              :value="index"
-            >
-              <v-list-item-title @click="download(index)">{{
-                item.file_name
-              }}</v-list-item-title>
-            </v-list-item>
-          </v-list>
-        </v-menu>
-        <v-btn
-          variant="text"
-          :disabled="!isChanging as boolean"
-          style="height: 100%; position: absolute; right: 64px"
-          @click="submit"
-          >上传</v-btn
-        >
-        <v-btn
-          variant="text"
-          v-if="!isChanging"
-          @click="isChanging = true"
-          style="height: 100%; position: absolute; right: 128px"
-          >修改</v-btn
-        >
-        <v-btn
-          variant="text"
-          v-else
-          @click="cancle"
-          style="height: 100%; position: absolute; right: 128px"
-          >取消</v-btn
-        >
-      </v-tabs>
-      <v-divider></v-divider>
-      <v-card-text class="card-text-container">
-        <v-tabs-window v-model="tab" style="padding-top: 10px">
-          <v-tabs-window-item value="case-report" class="case-report-container">
-            <v-row dense>
-              <v-col cols="1" md="6">
-                <v-text-field
-                  label="类案名称"
-                  :readonly="!isChanging"
-                  variant="outlined"
-                  density="compact"
-                  :hide-details="true"
-                  v-model="data.data[0].case_name"
-                ></v-text-field>
-              </v-col>
-            </v-row>
-            <v-row dense>
-              <v-col cols="1" md="6">
-                <v-text-field
-                  label="类案编号"
-                  :readonly="!isChanging"
-                  variant="outlined"
-                  density="compact"
-                  :hide-details="true"
-                  v-model="data.data[0].case_number"
-                ></v-text-field>
-              </v-col>
-            </v-row>
-            <v-row dense>
-              <v-col cols="1" md="6">
-                <v-text-field
-                  label="报告日期"
-                  :readonly="!isChanging"
-                  variant="outlined"
-                  density="compact"
-                  :hide-details="true"
-                  v-model="data.data[0].report_date"
-                ></v-text-field>
-              </v-col>
-            </v-row>
-            <v-row v-for="item in data.data[0]?.body" :key="item.subtitle">
-              <v-col>
-                <v-textarea
-                  :label="item.subtitle"
-                  :readonly="!isChanging"
-                  variant="outlined"
-                  density="compact"
-                  :hide-details="true"
-                  v-model="item.content"
-                ></v-textarea>
-              </v-col>
-            </v-row>
-          </v-tabs-window-item>
-          <v-tabs-window-item value="prosecution">
-            <v-row v-for="item in data.data[1]?.body" :key="item.subtitle">
-              <v-col>
-                <v-textarea
-                  :label="item.subtitle"
-                  :readonly="!isChanging"
-                  variant="outlined"
-                  density="compact"
-                  :hide-details="true"
-                  v-model="item.content"
-                ></v-textarea>
-              </v-col>
-            </v-row>
-          </v-tabs-window-item>
-          <v-tabs-window-item value="sentencing">
-            <v-row v-for="item in data.data[2]?.body" :key="item.subtitle">
-              <v-col>
-                <v-textarea
-                  :label="item.subtitle"
-                  :readonly="!isChanging"
-                  variant="outlined"
-                  density="compact"
-                  :hide-details="true"
-                  v-model="item.content"
-                ></v-textarea>
-              </v-col>
-            </v-row>
-          </v-tabs-window-item>
-        </v-tabs-window>
-      </v-card-text>
+              <v-menu>
+                <template v-slot:activator="{ props }">
+                  <v-btn
+                    variant="text"
+                    v-bind="props"
+                    style="height: 100%; position: absolute; right: 0px"
+                    >下载</v-btn
+                  >
+                </template>
+                <v-list>
+                  <v-list-item
+                    v-for="(item, index) in data.data"
+                    :key="index"
+                    :value="index"
+                  >
+                    <v-list-item-title @click="download(index)">{{
+                      item.file_name
+                    }}</v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </v-menu>
+              <v-btn
+                variant="text"
+                :disabled="!isChanging as boolean"
+                style="height: 100%; position: absolute; right: 64px"
+                @click="submit"
+                >上传</v-btn
+              >
+              <v-btn
+                variant="text"
+                v-if="!isChanging"
+                @click="isChanging = true"
+                style="height: 100%; position: absolute; right: 128px"
+                >修改</v-btn
+              >
+              <v-btn
+                variant="text"
+                v-else
+                @click="cancle"
+                style="height: 100%; position: absolute; right: 128px"
+                >取消</v-btn
+              >
+            </v-tabs>
+          </div>
+          <v-divider></v-divider>
+          <div class="card-text-container">
+            <v-tabs-window v-model="tab" class="text-window">
+              <v-tabs-window-item
+                value="case-report"
+                class="case-report-container"
+              >
+                <v-row dense>
+                  <v-col cols="1" md="6">
+                    <v-text-field
+                      label="类案名称"
+                      :readonly="!isChanging"
+                      variant="outlined"
+                      density="compact"
+                      :hide-details="true"
+                      v-model="data.data[0].case_name"
+                    ></v-text-field>
+                  </v-col>
+                </v-row>
+                <v-row dense>
+                  <v-col cols="1" md="6">
+                    <v-text-field
+                      label="类案编号"
+                      :readonly="!isChanging"
+                      variant="outlined"
+                      density="compact"
+                      :hide-details="true"
+                      v-model="data.data[0].case_number"
+                    ></v-text-field>
+                  </v-col>
+                </v-row>
+                <v-row dense>
+                  <v-col cols="1" md="6">
+                    <v-text-field
+                      label="报告日期"
+                      :readonly="!isChanging"
+                      variant="outlined"
+                      density="compact"
+                      :hide-details="true"
+                      v-model="data.data[0].report_date"
+                    ></v-text-field>
+                  </v-col>
+                </v-row>
+                <v-row v-for="item in data.data[0]?.body" :key="item.subtitle">
+                  <v-col>
+                    <v-textarea
+                      class="input-style"
+                      bg-color="rgb(242, 245, 253)"
+                      :rows="inputRows"
+                      :label="item.subtitle"
+                      :readonly="!isChanging"
+                      variant="outlined"
+                      density="compact"
+                      :hide-details="true"
+                      v-model="item.content"
+                    ></v-textarea>
+                  </v-col>
+                </v-row>
+              </v-tabs-window-item>
+              <v-tabs-window-item value="prosecution" style="margin-top: 2%">
+                <v-row v-for="item in data.data[1]?.body" :key="item.subtitle">
+                  <v-col>
+                    <v-textarea
+                      bg-color="rgb(242, 245, 253)"
+                      class="input-style"
+                      :rows="inputRows"
+                      :label="item.subtitle"
+                      :readonly="!isChanging"
+                      variant="outlined"
+                      density="compact"
+                      :hide-details="true"
+                      v-model="item.content"
+                    ></v-textarea>
+                  </v-col>
+                </v-row>
+              </v-tabs-window-item>
+              <v-tabs-window-item value="sentencing" style="margin-top: 2%">
+                <v-row v-for="item in data.data[2]?.body" :key="item.subtitle">
+                  <v-col>
+                    <v-textarea
+                      bg-color="rgb(242, 245, 253)"
+                      class="input-style"
+                      :rows="inputRows"
+                      :label="item.subtitle"
+                      :readonly="!isChanging"
+                      variant="outlined"
+                      density="compact"
+                      :hide-details="true"
+                      v-model="item.content"
+                    ></v-textarea>
+                  </v-col>
+                </v-row>
+              </v-tabs-window-item>
+            </v-tabs-window>
+          </div>
+        </div>
+      </div>
     </v-card>
     <v-card v-else class="card-container" width="100%" height="100%">
-      <template #title> 文书 </template>
+      <template #title>
+        <v-icon>mdi-file-document-outline</v-icon>
+        <span class="module-title"> 文书 </span>
+      </template>
       <v-empty-state title="暂无数据"></v-empty-state
     ></v-card>
   </div>
@@ -158,6 +180,7 @@
 const { showSnackbar } = useSnackbar();
 const route = useRoute();
 
+const inputRows = ref<number>(10);
 const isChanging = ref<Boolean>(false);
 const tab = ref();
 
@@ -291,7 +314,7 @@ const download = async (index: number) => {
   } catch (error) {
     showSnackbar({
       type: "error",
-      message: "未知错误，请重试",
+      message: "文书下载失败",
     });
   }
 };
@@ -306,19 +329,45 @@ onMounted(() => {
   .card-container {
     display: flex;
     flex-direction: column;
-
+    // flex-grow: 1;
     .module-title {
       @include module-title;
     }
+    .file-container {
+      width: 95%;
+      height: 90%;
+      margin: auto;
+      // overflow: auto;
+      background-color: rgb(242, 245, 253);
+      border-radius: 0.5rem;
+      .file-in {
+        margin: 2% auto;
+        height: 88%;
+        .tab-container {
+          width: 95%;
+          margin: auto;
+        }
+        .card-text-container {
+          flex-grow: 1;
+          height: 100%;
+          width: 95%;
+          margin: 2% auto;
+          overflow-y: auto;
+          background-color: white;
+
+          .text-window {
+            margin: 2%;
+          }
+          .case-report-container {
+            padding-top: 1rem;
+          }
+        }
+      }
+    }
   }
-}
-
-.card-text-container {
-  flex-grow: 1;
-  overflow-y: auto;
-
-  .case-report-container {
-    padding-top: 1rem;
+  .input-style {
+    white-space: pre-line; /* 处理 \n 为换行 */
+    font-size: 1rem;
   }
 }
 </style>

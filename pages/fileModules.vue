@@ -4,6 +4,8 @@
     <ReaderModule
       :ocrContent="ocrContent"
       :summaryContent="summaryContent"
+      :position-content="positionContent"
+      :file-is-change="fileIsChange"
       v-show="showModuleIndex === 0"
       @update-menu="updateMenu"
     ></ReaderModule>
@@ -29,7 +31,9 @@ const caseId = route.query.id;
 const ocrDataGet = ref<OcrDataItem[]>();
 
 const ocrContent = ref<string>("");
+const positionContent = ref<string>("");
 const summaryContent = ref<string>("");
+const fileIsChange = ref<boolean>(false);
 const getOcrDataFunc = async () => {
   try {
     const response = await getOcrDataByStep(Number(caseId), "1.1");
@@ -54,6 +58,8 @@ const updateMenuItem = (value: number) => {
     if (find) {
       ocrContent.value = find.ocr_content_plaintext;
       summaryContent.value = find.summary;
+      positionContent.value = find.卷号页码;
+      fileIsChange.value = !!find.isChanged;
       return;
     }
   });
@@ -66,6 +72,8 @@ const updateMenu = (
 ) => {
   if (ocrDataGet.value) {
     ocrDataGet.value[indexOcr].content[indexContent].summary = ocrContent;
+    ocrDataGet.value[indexOcr].content[indexContent].isChanged = true;
+    fileIsChange.value = true
     const ocrDirName =
       ocrDataGet.value[indexOcr].content[indexContent].dir_name;
     ocrDataGet.value[indexOcr].content[

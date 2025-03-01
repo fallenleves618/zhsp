@@ -1,17 +1,21 @@
 <template>
   <div class="default-container">
     <v-app class="app-container">
-      <SnackbarProvider ref="snackbarRef" />
+      <SnackbarProvider ref="snackbarRef"/>
       <div class="logined-container">
         <div v-if="isLogin" class="sidebar-container">
-          <mainSidebar />
+          <mainSidebar/>
         </div>
         <div class="main-container">
           <div v-if="isLogin" class="top-container">
             <div class="route-style">
-              <v-icon class="icon-style" @click="goBackFunc"
-                >mdi-chevron-left</v-icon
-              >
+              <v-btn variant="text" size="large" @click="goBackFunc">
+                <template #prepend>
+                  <v-icon class="icon-style" >mdi-chevron-left
+                  </v-icon>
+                </template>
+                <span>返回</span>
+              </v-btn>
               <p>
                 当前位置 :
                 <strong>
@@ -23,25 +27,27 @@
               <v-menu>
                 <template v-slot:activator="{ props }">
                   <v-btn
-                    size="meduim"
-                    append-icon="mdi-chevron-down"
-                    prepend-icon="mdi-account-circle"
-                    variant="text"
-                    color="black"
-                    v-bind="props"
+                      size="meduim"
+                      append-icon="mdi-chevron-down"
+                      prepend-icon="mdi-account-circle"
+                      variant="text"
+                      color="black"
+                      v-bind="props"
                   >
-                    您已登陆</v-btn
+                    您已登陆
+                  </v-btn
                   >
                 </template>
                 <v-list density="compact" nav
-                  ><v-list-item @click="logoutFunc" prepend-icon="mdi-logout">
+                >
+                  <v-list-item @click="logoutFunc" prepend-icon="mdi-logout">
                     退出登录
                   </v-list-item>
                 </v-list>
               </v-menu>
             </div>
           </div>
-          <NuxtPage />
+          <NuxtPage/>
         </div>
       </div>
     </v-app>
@@ -51,8 +57,8 @@
 <script lang="ts" setup>
 import SnackbarProvider from "~/components/snackbarProvider.vue";
 import mainSidebar from "~/components/mainSidebar.vue";
-import { provideSnackbar } from "~/composables/useSnackbar";
-
+import {provideSnackbar} from "~/composables/useSnackbar";
+const { setEvidenceLists} = useEvidenceLists()
 const route = useRoute();
 const router = useRouter();
 const snackbarRef = provideSnackbar();
@@ -77,6 +83,7 @@ const goBackFunc = () => {
   if (route?.path === "/mainDashboard") {
     return;
   } else if (window.history.length > 1) {
+    setEvidenceLists([])
     router.back();
   }
 };
@@ -102,11 +109,11 @@ onMounted(() => {
   currentPath.value = checkCurrentPath();
 });
 watch(
-  () => route.path,
-  () => {
-    currentPath.value = checkCurrentPath();
-    checkLogin();
-  }
+    () => route.path,
+    () => {
+      currentPath.value = checkCurrentPath();
+      checkLogin();
+    }
 );
 </script>
 <style lang="scss" scoped>
@@ -123,10 +130,12 @@ watch(
 
   .logined-container {
     display: flex;
+
     .sidebar-container {
       width: 15%;
       height: 100vh;
     }
+
     .main-container {
       width: 100%;
       height: 100vh;
@@ -134,20 +143,24 @@ watch(
       .top-container {
         @include flex-center-between;
         height: 5%;
-        font-family: "NotoSansSC";
         font-weight: 400;
+
         .route-style {
           display: flex;
+          align-items: center;
           gap: 1rem;
           margin: 0.75rem;
+
           .icon-style {
             background-color: white;
             border-radius: 4px;
           }
         }
+
         .user-container {
           display: flex;
           margin: 0.75rem;
+
           .user-icon {
             width: 2rem;
             height: 2rem;

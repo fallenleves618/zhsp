@@ -14,7 +14,7 @@
             />
             <span class="title-word">规律未来</span>
           </div>
-          <div class="welcome-title">欢迎使用智能裁决辅助系统</div>
+          <div class="welcome-title">欢迎使用智能检察系统</div>
           <div>
             <v-text-field
               color="secondary"
@@ -28,6 +28,7 @@
           </div>
           <div>
             <v-text-field
+              @keydown.enter="loginFunc"
               color="secondary"
               v-model="user.password"
               :loading="loginLoading"
@@ -107,8 +108,8 @@ const loginFunc = async () => {
   @include flex-center-center;
 
   .card-outer {
-    width: 55%;
-    height: 55%;
+    width: 60%;
+    height: 60%;
     display: flex;
     .img-container {
       width: 55%;
@@ -117,7 +118,7 @@ const loginFunc = async () => {
       background: linear-gradient(180deg, #cfe7fd 0%, #d9efff 100%);
     }
     .input-container {
-      width: 45%;
+      width: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -127,7 +128,7 @@ const loginFunc = async () => {
         width: 85%;
         display: flex;
         flex-direction: column;
-        gap: 1rem;
+        gap: 6%;
       }
       .title-container {
         display: flex;
@@ -137,14 +138,12 @@ const loginFunc = async () => {
           margin-right: 0.5rem;
         }
         .title-word {
-          font-family: "NotoSanSC";
           font-size: 1rem;
           font-weight: 600;
           color: $primary-color;
         }
       }
       .welcome-title {
-        font-family: "NotoSanSC";
         font-size: 1.25rem;
         font-weight: 600;
       }
