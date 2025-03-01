@@ -71,11 +71,10 @@
 <script lang="ts" setup>
 import type { OcrDataItem, ContentType } from "~/types/ocrData";
 import { useApis } from "#imports";
-import { indexedDBUtil } from "#imports";
+// import { indexedDBUtil } from "#imports";
 import { getDocument, type PDFPageProxy } from "pdfjs-dist";
 import { useSnackbar } from "#imports";
 
-const { getFile } = useApis();
 const { showSnackbar } = useSnackbar();
 const { evidenceLists } = useEvidenceLists();
 const menuShow = ref<boolean>(false);
@@ -84,6 +83,7 @@ const caseId = route.query.id;
 
 interface Props {
   ocrData: OcrDataItem[] | undefined;
+  totalPages: number;
 }
 
 const props = defineProps<Props>();
@@ -94,105 +94,169 @@ const pdfShowContainer = ref<HTMLDivElement | null>();
 const navigationWidth = ref<number>(0);
 const canvasIds = ref<string[]>([]);
 
-const dbName = "pdfDataBase";
-const storeName = "pdfStore";
-const dbUtil = new indexedDBUtil(dbName, storeName);
+// const dbName = "pdfDataBase";
+// const storeName = "pdfStore";
+// const dbUtil = new indexedDBUtil(dbName, storeName);
 
 const startPage = ref<number>(0); // 默认分析最开始是数组第一个
+// const getOcrPdf = async () => {
+//   try {
+//     if (caseId) {
+//       const response = await getFile(
+//         caseId.toString(),
+//         "1.1",
+//         "file_names",
+//         `${caseId}-all.pdf`,
+//         "arraybuffer"
+//       );
+//       let pdfBuffer = response.data;
+//       await dbUtil.storeFile(caseId.toString(), pdfBuffer);
+//       console.log("存储pdf成功");
+//       pdfBuffer = null;
+//       await startRenderPDF();
+//     }
+//   } catch (e) {
+//     console.error("fileModules.vue: getFile", e);
+//   }
+// };
+// const startRenderPDF = async () => {
+//   try {
+//     if (caseId) {
+//       let PDFBuffer: ArrayBuffer | null = await dbUtil.getFile(
+//         caseId.toString()
+//       );
+//       if (PDFBuffer) {
+//         await renderPDF(PDFBuffer);
+//       }
+//       PDFBuffer = null;
+//     }
+//   } catch (e) {
+//     console.error("startRenderPDF", e);
+//   }
+// };
+watch(
+  () => props.totalPages,
+  () => {
+    getOcrPdf();
+  }
+);
+const runtimeConfig = useRuntimeConfig();
 const getOcrPdf = async () => {
   try {
     if (caseId) {
-      const response = await getFile(
-        caseId.toString(),
-        "1.1",
-        "file_names",
-        `${caseId}-all.pdf`,
-        "arraybuffer"
-      );
-      let pdfBuffer = response.data;
-      await dbUtil.storeFile(caseId.toString(), pdfBuffer);
-      console.log("存储pdf成功");
-      pdfBuffer = null;
-      await startRenderPDF();
-    }
-  } catch (e) {
-    console.error("fileModules.vue: getFile", e);
-  }
-};
-const startRenderPDF = async () => {
-  try {
-    if (caseId) {
-      let PDFBuffer: ArrayBuffer | null = await dbUtil.getFile(
-        caseId.toString()
-      );
-      if (PDFBuffer) {
-        await renderPDF(PDFBuffer);
-      }
-      PDFBuffer = null;
-    }
-  } catch (e) {
-    console.error("startRenderPDF", e);
-  }
-};
-const runtimeConfig = useRuntimeConfig();
-const renderPDF = async (arrayBuffer: ArrayBuffer) => {
-  try {
-    const pdf = await getDocument({
-      data: arrayBuffer,
-      cMapUrl: `${runtimeConfig.app.baseURL}/pdfjs/cmaps/`,
-      useSystemFonts: false,
-    }).promise;
-    const totalPages = pdf.numPages;
-    const batchSize = 10; // 每次加载15页
-    const delayTime = 5000;
-    defaultActived.value = [0];
-    for (
-      let batchStart = 1;
-      batchStart <= totalPages;
-      batchStart += batchSize
-    ) {
-      const batchEnd = Math.min(batchStart + batchSize - 1, totalPages);
-      let renderTasks = [];
-      for (let i = batchStart; i <= batchEnd; i++) {
-        canvasIds.value.push(i.toString());
-        const renderTask = (async () => {
-          let page: PDFPageProxy | null = await pdf.getPage(i);
-          const containerWidth = pdfOutContainerRef.value?.clientWidth;
-          const viewportPDF = page.getViewport({ scale: 1 });
-          // console.log(containerWidth);
-          if (containerWidth) {
-            const scale = (containerWidth - 10) / viewportPDF.width;
-            const viewport = page.getViewport({ scale });
-            const canvas = document.getElementById(
-              i.toString()
-            ) as HTMLCanvasElement;
-            if (canvas) {
-              canvas.width = viewport.width;
-              canvas.height = viewport.height;
-              let context = canvas.getContext("2d");
-              if (context) {
-                await page.render({ canvasContext: context, viewport }).promise;
+      const batchSize = 10; // 每次加载15页
+      const delayTime = 5000;
+      defaultActived.value = [0];
+      for (
+        let batchStart = 0;
+        batchStart <= props.totalPages;
+        batchStart += batchSize
+      ) {
+        const batchEnd = Math.min(batchStart + batchSize - 1, props.totalPages);
+        let renderTasks = [];
+        for (let i = batchStart; i <= batchEnd; i++) {
+          const pdf = await getDocument({
+            url: `${runtimeConfig.public.commonAlgorithmEndUrl}/run-all/get-file?id=${caseId}&step=1.1&file_key=file_names&file_name=${i}.pdf`,
+            cMapUrl: `${runtimeConfig.app.baseURL}/pdfjs/cmaps/`,
+            useSystemFonts: false,
+          }).promise;
+          canvasIds.value.push(i.toString());
+          const renderTask = (async () => {
+            let page: PDFPageProxy | null = await pdf.getPage(1);
+            const containerWidth = pdfOutContainerRef.value?.clientWidth;
+            const viewportPDF = page.getViewport({ scale: 1 });
+            // console.log(containerWidth);
+            if (containerWidth) {
+              const scale = (containerWidth - 10) / viewportPDF.width;
+              const viewport = page.getViewport({ scale });
+              const canvas = document.getElementById(
+                i.toString()
+              ) as HTMLCanvasElement;
+              if (canvas) {
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                let context = canvas.getContext("2d");
+                if (context) {
+                  await page.render({ canvasContext: context, viewport })
+                    .promise;
+                }
+                context = null;
+                page.cleanup();
               }
-              context = null;
-              page.cleanup();
             }
-          }
-        })();
-
-        renderTasks.push(renderTask);
-      }
-      await Promise.all(renderTasks);
-      renderTasks = [];
-      if (batchEnd < totalPages) {
-        await new Promise((resolve) => setTimeout(resolve, delayTime));
+          })();
+          renderTasks.push(renderTask);
+        }
+        await Promise.all(renderTasks);
+        renderTasks = [];
+        if (batchEnd < props.totalPages) {
+          await new Promise((resolve) => setTimeout(resolve, delayTime));
+        }
       }
     }
-
-    await pdf.destroy();
   } catch (e) {
-    console.error("renderPDF", e);
+    console.error("pdfShow.vue: getFile", e);
   }
 };
+
+// const renderPDF = async (arrayBuffer: ArrayBuffer) => {
+//   try {
+//     const pdf = await getDocument({
+//       data: arrayBuffer,
+//       cMapUrl: `${runtimeConfig.app.baseURL}/pdfjs/cmaps/`,
+//       useSystemFonts: false,
+//     }).promise;
+//     const totalPages = pdf.numPages;
+//     const batchSize = 10; // 每次加载15页
+//     const delayTime = 5000;
+//     defaultActived.value = [0];
+//     for (
+//       let batchStart = 1;
+//       batchStart <= totalPages;
+//       batchStart += batchSize
+//     ) {
+//       const batchEnd = Math.min(batchStart + batchSize - 1, totalPages);
+//       let renderTasks = [];
+//       for (let i = batchStart; i <= batchEnd; i++) {
+//         canvasIds.value.push(i.toString());
+//         const renderTask = (async () => {
+//           let page: PDFPageProxy | null = await pdf.getPage(i);
+//           const containerWidth = pdfOutContainerRef.value?.clientWidth;
+//           const viewportPDF = page.getViewport({ scale: 1 });
+//           // console.log(containerWidth);
+//           if (containerWidth) {
+//             const scale = (containerWidth - 10) / viewportPDF.width;
+//             const viewport = page.getViewport({ scale });
+//             const canvas = document.getElementById(
+//               i.toString()
+//             ) as HTMLCanvasElement;
+//             if (canvas) {
+//               canvas.width = viewport.width;
+//               canvas.height = viewport.height;
+//               let context = canvas.getContext("2d");
+//               if (context) {
+//                 await page.render({ canvasContext: context, viewport }).promise;
+//               }
+//               context = null;
+//               page.cleanup();
+//             }
+//           }
+//         })();
+
+//         renderTasks.push(renderTask);
+//       }
+//       await Promise.all(renderTasks);
+//       renderTasks = [];
+//       if (batchEnd < totalPages) {
+//         await new Promise((resolve) => setTimeout(resolve, delayTime));
+//       }
+//     }
+
+//     await pdf.destroy();
+//   } catch (e) {
+//     console.error("renderPDF", e);
+//   }
+// };
 
 // 根据pageId滚动
 const scrollTo = (pageId: number) => {
@@ -246,7 +310,7 @@ const getCurrentPage = () => {
     }
   }
   if (currentPage) {
-    setActiveMenu(Number(currentPage) - 1);
+    setActiveMenu(Number(currentPage));
     // defaultActived.value = [Number(currentPage) - 1];
     // console.log("defautActived", defaultActived.value);
   }
@@ -276,7 +340,7 @@ const scrollToLeft = () => {
     "evidenceTo",
     evidenceLists.value[startPage.value].start_page + 1
   );
-  scrollTo(evidenceLists.value[startPage.value].start_page + 1);
+  scrollTo(evidenceLists.value[startPage.value].start_page);
   // scrollTo(startPage.value - 1 < 0 ? evidenceLists.value.length - 1 : startPage.value - 1)
   // startPage.value-- < 0 ? evidenceLists.value.length - 1 : startPage.value - 1;
 };
@@ -327,7 +391,7 @@ watch(
   { deep: true }
 );
 onMounted(() => {
-  getOcrPdf();
+  // getOcrPdf();
 });
 </script>
 <style scoped lang="scss">
