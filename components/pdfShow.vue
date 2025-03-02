@@ -46,7 +46,7 @@
               link
               :value="contentItem['起始页']"
               :title="contentItem.dir_name"
-              @click="scrollTo(contentItem['起始页'] + 1)"
+              @click="scrollTo(contentItem['起始页'])"
             ></v-list-item>
           </v-list-group>
         </v-list>
@@ -71,7 +71,6 @@
 <script lang="ts" setup>
 import type { OcrDataItem, ContentType } from "~/types/ocrData";
 import { useApis } from "#imports";
-// import { indexedDBUtil } from "#imports";
 import { getDocument, type PDFPageProxy } from "pdfjs-dist";
 import { useSnackbar } from "#imports";
 
@@ -363,7 +362,6 @@ watch(
   () => defaultActived.value,
   (newVal) => {
     emit("updateMenuItem", newVal[0]);
-    // console.log("active", newVal[0]);
   }
 );
 // 调整抽屉目录的宽度
