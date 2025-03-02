@@ -80,14 +80,14 @@
             @click="changeType(1)"
             :active="!isQuery"
             :disabled="isLoadingSSE"
-            >阅卷模式</v-btn
+            >咨询模式</v-btn
           >
           <v-btn
             class="query"
             :active="isQuery"
             @click="changeType(2)"
             :disabled="isLoadingSSE"
-            >咨询模式</v-btn
+            >阅卷模式</v-btn
           >
         </div>
         <v-textarea
@@ -292,7 +292,7 @@ const submitSSE = () => {
   let _ans = { text: "", type: 4 };
   chatContext.messages.push(_ans);
 
-  let _url = isQuery.value ? "ask" : "query";
+  let _url = isQuery.value ? "query" : "ask";
 
   const { ChatStart } = useEventSource();
   const _options = {
@@ -511,10 +511,6 @@ onBeforeRouteLeave((to, from, next) => {
           background-color: rgb(245, 245, 245);
         }
       }
-    }
-
-    .ask-input {
-      /* 根据需要调整样式 */
     }
   }
 }
