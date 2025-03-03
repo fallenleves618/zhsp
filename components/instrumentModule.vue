@@ -280,6 +280,7 @@ const download = async (index: number) => {
   }
   try {
     const _name = data.value.data[index].file_name.split(".")[0];
+    console.log("_name");
     const _response = await getFile(
       String(route.query.id),
       "final",
