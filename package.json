@@ -24,6 +24,7 @@
     "vuetify-nuxt-module": "^0.18.3"
   },
   "devDependencies": {
+    "@mdi/font": "^7.4.47",
     "cz-git": "^1.11.0",
     "sass": "^1.83.4"
   },

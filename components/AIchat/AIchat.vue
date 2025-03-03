@@ -35,7 +35,7 @@
       key="virtual-scroll"
       :items="chatContext.messages"
     >
-      <template v-slot:default="{ item }">
+      <template #default="{ item, index }">
         <div class="person" v-if="item.type === 3 || item.type === 1">
           <v-avatar
             image="@/assets/images/chat/user.png"
@@ -67,8 +67,8 @@
             elevation="2"
             style="height: auto"
           >
-            <div style="margin: 5% 0" v-html="parseMarkdown(item.text)"></div>
-          </v-chip>
+            <div style="margin: 5% 0" v-html="parseMarkdown(item.text)"></div
+          ></v-chip>
         </div>
       </template>
     </v-virtual-scroll>
@@ -279,7 +279,6 @@ const submitSSE = () => {
     text: chatContext.prompt,
     type: 3,
   });
-  scrollToBottom();
   //   chatContext.historyRecord.push({ "user": chatContext.prompt });
   const _formData = new FormData();
   _formData.append("prompt", chatContext.prompt);
@@ -291,7 +290,7 @@ const submitSSE = () => {
   //创建空白的assistant,接受chat的返回消息
   let _ans = { text: "", type: 4 };
   chatContext.messages.push(_ans);
-
+  scrollToBottom();
   let _url = isQuery.value ? "query" : "ask";
 
   const { ChatStart } = useEventSource();
@@ -316,7 +315,6 @@ const submitSSE = () => {
           );
           if (!_exists) doc_title.value.push(newItem);
         }
-        setEvidenceLists(doc_title.value);
         // store.commit("SET_POSITIONS",doc_title)
       }
       chatContext.messages[chatContext.messages.length - 1].text +=
@@ -327,10 +325,9 @@ const submitSSE = () => {
     },
     onClose: () => {
       // waitChat.value = false;
-      if (chatContext.eventSoure) {
-        _controller.abort();
-        chatContext.eventSoure = null;
-      }
+      _controller.abort();
+      setEvidenceLists(doc_title.value);
+      chatContext.eventSoure = null;
       isLoadingSSE.value = false;
       chatContext.prompt = "";
     },
@@ -349,8 +346,9 @@ const scrollToBottom = () => {
   // nextTick(() => {
   if (virtualScrollRef.value) {
     const lastIndex = chatContext.messages.length - 1;
-    virtualScrollRef.value.scrollToIndex(lastIndex);
-    console.log("test", lastIndex);
+    // console.log("testssts", lastIndex - 1);
+    virtualScrollRef.value.scrollToIndex(lastIndex - 1);
+    // console.log("test", lastIndex);
     // console.log(virtualScrollRef.value);
     // const container = document.querySelector(".scroll") as HTMLElement;
     // container?.scrollTo({
@@ -364,12 +362,11 @@ const scrollToBottom = () => {
 const getHistory = async (type: number) => {
   try {
     const _res = await getChatHistory(route.query.id as string, type);
-
-    const _data = _res.data;
-    chatContext.messages = _data;
-    // nextTick(() => {
-    //   scrollToBottom();
-    // });
+    if (_res.data) {
+      const _data = _res.data;
+      chatContext.messages = _data;
+      // scrollToBottom();
+    } //
   } catch (e) {
     showSnackbar({
       type: "error",

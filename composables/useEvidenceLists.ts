@@ -6,7 +6,7 @@ export const useEvidenceLists = () => {
 
   const setEvidenceLists = (list: EvidenceListItem[]) => {
     evidenceLists.value = list;
-    console.log('evidenceLists', evidenceLists.value);
+    // console.log('evidenceLists', evidenceLists.value);
   };
 
   return {

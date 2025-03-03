@@ -1,4 +1,5 @@
 import { defineVuetifyConfiguration } from "vuetify-nuxt-module/custom-configuration";
+// import "@mdi/font/css/materialdesignicons.css"; // Ensure you are using css-loader
 export default defineVuetifyConfiguration({
   locale: {
     locale: "zhHans",
@@ -41,4 +42,5 @@ export default defineVuetifyConfiguration({
     VIcon: {},
     VCardTitle: {},
   },
+  icons: { defaultSet: "mdi" },
 });
