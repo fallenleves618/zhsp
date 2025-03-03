@@ -5,8 +5,8 @@ import urls from "./public/config.json";
 export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
-  ssr:false,
-  css: ["~/assets/styles/_reset.scss"],
+  ssr: false,
+  css: ["~/assets/styles/_reset.scss", "@mdi/font/css/materialdesignicons.css"],
   // hooks: {
   //   "build:before": () => {
   //     const configPath = path.resolve(__dirname, "config.json");
