@@ -10,28 +10,28 @@
           <div class="card-tab-out">
             <v-tabs v-model="tabTitle" class="card-tab-in">
               <v-tab
-                  class="tab-style"
-                  base-color="secondary"
-                  v-for="title in showGraphData"
-                  :key="title.name"
-                  :value="title.name"
-                  @click="showGraph(title)"
-              >{{ title.name }}
+                class="tab-style"
+                base-color="secondary"
+                v-for="title in showGraphData"
+                :key="title.name"
+                :value="title.name"
+                @click="showGraph(title)"
+                >{{ title.name }}
               </v-tab>
             </v-tabs>
           </div>
           <div class="graph-out">
             <div class="graphContainer">
-                <RelationGraph :options="graphOptions" ref="graphRef">
-                  <template #node="{ node }: { node: RGNode }">
-                    <div class="node-style">
-                      <v-tooltip width="10%" activator="parent" location="start"
+              <RelationGraph :options="graphOptions" ref="graphRef">
+                <template #node="{ node }: { node: RGNode }">
+                  <div class="node-style">
+                    <v-tooltip width="10%" activator="parent" location="start"
                       >{{ node.text?.split("|")[1] }}
-                      </v-tooltip>
-                      {{ node.text?.split("|")[0] }}
-                    </div>
-                  </template>
-                </RelationGraph>
+                    </v-tooltip>
+                    {{ node.text?.split("|")[0] }}
+                  </div>
+                </template>
+              </RelationGraph>
             </div>
           </div>
         </div>
@@ -48,7 +48,7 @@ import type {
   RGNode,
   RGOptions,
 } from "relation-graph-vue3/types/types/relation-graph-models/types";
-import {useSnackbar, useApis} from "#imports";
+import { useSnackbar, useApis } from "#imports";
 import RelationGraph from "relation-graph-vue3";
 import type {
   GraphData,
@@ -59,8 +59,8 @@ import type {
 } from "~/types/visualizationData";
 
 const graphRef = ref<RelationGraphComponent | null>(null);
-const {showSnackbar} = useSnackbar();
-const {getOcrDataByStep} = useApis();
+const { showSnackbar } = useSnackbar();
+const { getOcrDataByStep } = useApis();
 const route = useRoute();
 const caseId = route.query.id;
 const showGraphData = ref<ShowGraphItem[]>([]);
@@ -70,6 +70,7 @@ const graphOptions: RGOptions = {
   defaultJunctionPoint: "border",
   defaultNodeColor: "#4298EE",
   defaultLineColor: "#8BD5EC",
+  moveToCenterWhenRefresh: true,
   defaultNodeShape: 1,
   layout: {
     layoutName: "center",
@@ -115,7 +116,7 @@ const TransformShowData = (data: RelationshipData[]) => {
     lines.push(relationship_a_b);
   });
 
-  return {nodes, lines};
+  return { nodes, lines };
 };
 const showGraph = (json: ShowGraphItem) => {
   const jsonData: RGJsonData = {
@@ -137,7 +138,7 @@ const getGraphData = async () => {
       // console.log("graphData", graphData);
       if (graphData) {
         graphData.forEach((graph: GraphData) => {
-          const {nodes, lines} = TransformShowData(graph.relationships);
+          const { nodes, lines } = TransformShowData(graph.relationships);
           let showGraphitem: ShowGraphItem | null = {
             name: graph.name,
             nodes,
@@ -148,7 +149,9 @@ const getGraphData = async () => {
         });
         if (showGraphData.value.length > 0 && graphRef.value) {
           tabTitle.value = showGraphData.value[0].name;
-          showGraph(showGraphData.value[0]);
+          setTimeout(() => {
+            showGraph(showGraphData.value[0]);
+          }, 200);
         }
       }
     }
@@ -160,7 +163,6 @@ const getGraphData = async () => {
     console.error("visualizationModule.vue: getGraphData", e);
   }
 };
-
 
 onMounted(() => {
   getGraphData();

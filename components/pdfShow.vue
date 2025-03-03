@@ -335,10 +335,10 @@ const scrollToLeft = () => {
   } else {
     startPage.value--;
   }
-  console.log(
-    "evidenceTo",
-    evidenceLists.value[startPage.value].start_page + 1
-  );
+  // console.log(
+  //   "evidenceTo",
+  //   evidenceLists.value[startPage.value].start_page + 1
+  // );
   scrollTo(evidenceLists.value[startPage.value].start_page);
   // scrollTo(startPage.value - 1 < 0 ? evidenceLists.value.length - 1 : startPage.value - 1)
   // startPage.value-- < 0 ? evidenceLists.value.length - 1 : startPage.value - 1;
@@ -350,11 +350,8 @@ const scrollToRight = () => {
   } else {
     startPage.value++;
   }
-  console.log(
-    "evidenceTo",
-    evidenceLists.value[startPage.value].start_page + 1
-  );
-  scrollTo(evidenceLists.value[startPage.value].start_page + 1);
+  // console.log("evidenceTo", evidenceLists.value[startPage.value].start_page);
+  scrollTo(evidenceLists.value[startPage.value].start_page);
   // scrollTo(startPage.value + 1 > evidenceLists.value.length - 1 ? 0 :startPage.value + 1);
   // (startPage.value ++) % (evidenceLists.value.length - 1)
 };
@@ -376,17 +373,17 @@ watch(
 //监听仓库里的evidence
 watch(
   () => [...evidenceLists.value],
-  async (newList, oldList) => {
+  async (newList) => {
     if (newList.length === 0) return;
 
-    await nextTick();
+    // await nextTick();
 
     const lastEvidence = newList[0];
     if (lastEvidence?.start_page) {
       scrollTo(lastEvidence.start_page);
     }
-  },
-  { deep: true }
+  }
+  // { deep: true }
 );
 onMounted(() => {
   // getOcrPdf();

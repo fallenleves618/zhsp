@@ -177,7 +177,13 @@ type moduleItem = {
   icon: string;
 };
 const route = useRoute();
-const isToUpload = ref<boolean>(Boolean(Number(route.query.isUpload)));
+const isToUpload = ref<boolean>(false);
+watch(
+  () => route.query.isUpload,
+  (newVal) => {
+    isToUpload.value = Boolean(Number(newVal));
+  }
+);
 const activeBtn = ref<number>(0);
 const modulesList = ref<moduleItem[]>([
   {

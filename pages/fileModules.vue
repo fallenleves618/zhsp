@@ -14,7 +14,7 @@
       @update-menu="updateMenu"
     ></ReaderModule>
     <AnalyzeModule v-show="showModuleIndex === 1"></AnalyzeModule>
-    <VisualizationModule v-show="showModuleIndex === 2"></VisualizationModule>
+    <VisualizationModule v-if="showModuleIndex === 2"></VisualizationModule>
     <SimilarCaseModule v-show="showModuleIndex === 3"></SimilarCaseModule>
     <InstrumentModule v-show="showModuleIndex === 4"></InstrumentModule>
     <LegalSearchOut v-show="showModuleIndex === 5"></LegalSearchOut>
