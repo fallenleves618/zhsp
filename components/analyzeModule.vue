@@ -337,9 +337,14 @@ const getSentencingAnalyze = async () => {
         return;
       }
       dataSentencing.value = responseSentencing.data.data;
-      selectedSuspectName.value = dataSentencing.value?.量刑分析[0].嫌疑人姓名
-      selectedSuspect.value = dataSentencing.value?.量刑分析[0]
-      suspectTab.value = selectedSuspect.value?.量刑步骤[0].步骤名称
+      if (dataSentencing.value?.量刑分析[0].嫌疑人姓名) {
+        selectedSuspectName.value =
+          dataSentencing.value?.量刑分析[0].嫌疑人姓名;
+      }
+      selectedSuspect.value = dataSentencing.value?.量刑分析[0];
+      if (selectedSuspect.value?.量刑步骤[0].步骤名称) {
+        suspectTab.value = selectedSuspect.value?.量刑步骤[0].步骤名称;
+      }
       // console.log("ts", dataSentencing.value);
     }
   } catch (e) {

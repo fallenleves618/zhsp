@@ -156,7 +156,7 @@ const getOcrPdf = async () => {
         for (let i = batchStart; i <= batchEnd; i++) {
           const pdf = await getDocument({
             url: `${runtimeConfig.public.commonAlgorithmEndUrl}/run-all/get-file?id=${caseId}&step=1.1&file_key=file_names&file_name=${i}.pdf`,
-            cMapUrl: `${runtimeConfig.app.baseURL}/pdfjs/cmaps/`,
+            cMapUrl: `${runtimeConfig.app.baseURL}pdfjs/cmaps/`,
             useSystemFonts: false,
           }).promise;
           canvasIds.value.push(i.toString());

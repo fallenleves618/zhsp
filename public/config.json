@@ -4,5 +4,5 @@
   "UPLOAD_BY_NUM_URL": "http://143.150.82.218:8082",
   "RELEVANCE_LEGAL_SEARCH_URL": "http://47.113.151.240:8080",
   "SIMILAR_CASE_SEARCH_URL": "http://47.120.59.59:9002",
-  "APP_BASE_URL": "/nuxt"
+  "APP_BASE_URL": "/nuxt/"
 }

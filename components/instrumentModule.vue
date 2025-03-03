@@ -301,7 +301,9 @@ const download = async (index: number) => {
       const _url = URL.createObjectURL(_result);
       const _a = document.createElement("a");
       _a.href = _url;
-      _a.download = _name;
+      _a.download = data.value.data[index].file_name;
+      console.log("_a", _a);
+      console.log("_name", _name);
       _a.click();
 
       URL.revokeObjectURL(_url);
