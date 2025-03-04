@@ -71,6 +71,7 @@
 <script lang="ts" setup>
 import type { OcrDataItem, ContentType } from "~/types/ocrData";
 import { useApis } from "#imports";
+// @ts-ignore
 import { getDocument, type PDFPageProxy } from "pdfjs-dist";
 import { useSnackbar } from "#imports";
 
