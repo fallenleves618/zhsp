@@ -41,34 +41,30 @@
             image="@/assets/images/chat/user.png"
             size="x-large"
           ></v-avatar>
-          <v-chip
+          <v-card
             class="ma-2 chip"
-            label
             color="rgb(67, 153, 238)"
-            height="comfortable"
-            size="large"
             elevation="2"
             style="height: auto"
           >
-            {{ item.text }}
-          </v-chip>
+            <v-card-text>
+              {{ item.text }}
+            </v-card-text>
+          </v-card>
         </div>
         <div class="bot" v-else>
           <v-avatar
             image="@/assets/images/chat/chat.png"
             size="x-large"
           ></v-avatar>
-          <v-chip
-            class="ma-2 chip"
-            label
-            color="black"
-            height="comfortable"
-            size="large"
-            elevation="2"
-            style="height: auto"
-          >
-            <div style="margin: 1rem 0" v-html="parseMarkdown(item.text)"></div
-          ></v-chip>
+          <v-card color="primary" elevation="2">
+            <template #text>
+              <div
+                style="height: auto; overflow-wrap: break-word"
+                v-html="parseMarkdown(item.text)"
+              ></div>
+            </template>
+          </v-card>
         </div>
       </template>
     </v-virtual-scroll>
@@ -127,6 +123,7 @@ import { VueWinBox } from "vue-winbox";
 import { useApis } from "~/utils/apis";
 import type { ChatContext } from "./AIchatInterface";
 import type { EventSourceMessage } from "@microsoft/fetch-event-source";
+// @ts-ignore
 import { marked } from "marked";
 
 const { setEvidenceLists } = useEvidenceLists();
