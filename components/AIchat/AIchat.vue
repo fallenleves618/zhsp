@@ -67,7 +67,7 @@
             elevation="2"
             style="height: auto"
           >
-            <div style="margin: 5% 0" v-html="parseMarkdown(item.text)"></div
+            <div style="margin: 1rem 0" v-html="parseMarkdown(item.text)"></div
           ></v-chip>
         </div>
       </template>
