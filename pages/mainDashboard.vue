@@ -655,7 +655,7 @@ const caseEditFunc = async (item: TableDataItem) => {
   }
   const editData = {
     case_number: copyInfo.value.case_number,
-    case_reson: copyInfo.value.case_reason,
+    case_reason: copyInfo.value.case_reason,
     case_suspect: copyInfo.value.case_suspect,
   };
   try {

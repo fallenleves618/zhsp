@@ -56,7 +56,7 @@
           <div
             ref="pdfOutContainerRef"
             class="pdf-out-container"
-            @scroll="getCurrentPage"
+            @scroll="debounceGetCurrentPage"
           >
             <div v-for="canvasId in canvasIds" :key="canvasId">
               <canvas :id="canvasId"></canvas>
@@ -144,8 +144,8 @@ const runtimeConfig = useRuntimeConfig();
 const getOcrPdf = async () => {
   try {
     if (caseId) {
-      const batchSize = 10; // 每次加载15页
-      const delayTime = 5000;
+      const batchSize = 15; // 每次加载15页
+      const delayTime = 4000;
       defaultActived.value = [0];
       for (
         let batchStart = 0;
@@ -282,6 +282,8 @@ const scrollTo = (pageId: number) => {
 
 const pdfOutContainerRef = ref<HTMLDivElement>();
 
+// @ts-ignore
+import  debounce  from 'lodash.debounce'
 // 根据滚动获取当前显示的页
 const getCurrentPage = () => {
   let left = 0;
@@ -315,6 +317,10 @@ const getCurrentPage = () => {
     // console.log("defautActived", defaultActived.value);
   }
 };
+const debounceGetCurrentPage = debounce(() => {
+  getCurrentPage()
+  console.log('test')
+}, 200)
 
 // 设置激活目录
 const setActiveMenu = (pageId: number) => {
