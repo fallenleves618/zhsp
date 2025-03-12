@@ -215,6 +215,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import { useEncryption } from "~/utils/encryption";
 import { useSnackbar } from "~/composables/useSnackbar";
 import { useApis, useUpdateStatus } from "#imports";
 const showUpload = ref<boolean>(false);
@@ -223,7 +224,7 @@ const { getProgress } = useApis();
 const { showSnackbar } = useSnackbar();
 const { uploadFile, uploadFileByNum } = useApis();
 const { recenttLists } = useRecentLists(); // 最近访问
-
+const {decode, encode} = useEncryption()
 const controller = ref<AbortController | null>(null);
 
 const showUploadDialog = () => {
@@ -348,10 +349,10 @@ const getCurrentCase = async (item: RecentListItem) => {
         });
       }
       if (result.jump_is_ok) {
-        router.push({
+        await router.push({
           path: "/fileModules",
           query: {
-            id: item.id,
+            id: encode(item.id.toString()),
           },
         });
       }

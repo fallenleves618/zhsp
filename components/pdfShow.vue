@@ -74,12 +74,13 @@ import { useApis } from "#imports";
 // @ts-ignore
 import { getDocument, type PDFPageProxy } from "pdfjs-dist";
 import { useSnackbar } from "#imports";
-
+import { useEncryption } from "~/utils/encryption";
+const {encode, decode} = useEncryption()
 const { showSnackbar } = useSnackbar();
 const { evidenceLists } = useEvidenceLists();
 const menuShow = ref<boolean>(false);
 const route = useRoute();
-const caseId = route.query.id;
+const caseId = decode(route.query.id as string);
 
 interface Props {
   ocrData: OcrDataItem[] | undefined;

@@ -257,8 +257,10 @@ import type {
 } from "~/types/ananlyzeModule";
 
 import { useSnackbar } from "#imports";
-
+import { useEncryption } from "~/utils/encryption";
+const {encode, decode} = useEncryption()
 const route = useRoute();
+const queryId = decode(route.query.id as string)
 const { showSnackbar } = useSnackbar();
 const cards = ref();
 const tabs = ref();
@@ -315,7 +317,7 @@ const { getOcrDataByStep } = useApis();
 const { setEvidenceLists } = useEvidenceLists();
 const getAnalyzeResult = async () => {
   try {
-    const _response = await getOcrDataByStep(Number(route.query.id), "3.1");
+    const _response = await getOcrDataByStep(Number(queryId), "3.1");
     if (_response.data.data) {
       datas.value = _response.data.data;
     }
@@ -326,7 +328,7 @@ const getAnalyzeResult = async () => {
 const getSentencingAnalyze = async () => {
   try {
     const responseSentencing = await getOcrDataByStep(
-      Number(route.query.id),
+      Number(queryId),
       "6.1"
     );
     if (responseSentencing.data.data) {
@@ -504,9 +506,6 @@ onMounted(() => {
           width: 95%;
           margin: 2% auto;
           background-color: white;
-          .setencing-select {
-            // margin-top: 5%;
-          }
         }
       }
 
@@ -526,8 +525,6 @@ onMounted(() => {
             width: 100%;
             .suspect-subtabs {
               width: 100%;
-              .suspect-subtab {
-              }
             }
             .suspect-subtab-window {
               width: 100%;

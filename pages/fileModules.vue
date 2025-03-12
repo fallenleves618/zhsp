@@ -27,11 +27,13 @@
 <script setup lang="ts">
 import type { OcrDataItem } from "~/types/ocrData";
 import { useApis } from "#imports";
+import { useEncryption } from "~/utils/encryption";
 const { showModuleIndex } = useModuleShow();
-
+const {encode, decode} = useEncryption()
 const { getOcrDataByStep } = useApis();
 const route = useRoute();
-const caseId = route.query.id;
+const caseId =decode(route.query.id as string);
+// const caseId = route.query.caseId as string;
 const ocrDataGet = ref<OcrDataItem[]>();
 
 const totalPages = ref<number>(0);

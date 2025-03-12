@@ -57,12 +57,15 @@ import type {
   RelationshipData,
   ShowGraphItem,
 } from "~/types/visualizationData";
+import { useEncryption } from "~/utils/encryption";
+const {decode, encode} = useEncryption()
 
 const graphRef = ref<RelationGraphComponent | null>(null);
 const { showSnackbar } = useSnackbar();
 const { getOcrDataByStep } = useApis();
 const route = useRoute();
-const caseId = route.query.id;
+const caseId =  decode(route.query.id as string);
+// const caseId = route.query.caseId as string;
 const showGraphData = ref<ShowGraphItem[]>([]);
 const tabTitle = ref<string>("");
 const graphOptions: RGOptions = {

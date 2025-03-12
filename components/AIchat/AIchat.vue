@@ -125,12 +125,13 @@ import type { ChatContext } from "./AIchatInterface";
 import type { EventSourceMessage } from "@microsoft/fetch-event-source";
 // @ts-ignore
 import { marked } from "marked";
-
+import { useEncryption } from "~/utils/encryption";
+const {encode, decode} = useEncryption()
 const { setEvidenceLists } = useEvidenceLists();
 const { showSnackbar } = useSnackbar();
 const router = useRouter();
 const route = useRoute();
-
+const queryId = decode(route.query.id as string)
 // 小图标拖拽配置相关
 const dragIcon = reactive({
   left: 60,
@@ -279,7 +280,7 @@ const submitSSE = () => {
   //   chatContext.historyRecord.push({ "user": chatContext.prompt });
   const _formData = new FormData();
   _formData.append("prompt", chatContext.prompt);
-  _formData.append("case_id", route.query.id as string);
+  _formData.append("case_id", queryId);
 
   chatContext.prompt = "";
   const _controller = new AbortController();
@@ -358,7 +359,7 @@ const scrollToBottom = () => {
 //获取历史请求的数据
 const getHistory = async (type: number) => {
   try {
-    const _res = await getChatHistory(route.query.id as string, type);
+    const _res = await getChatHistory(queryId, type);
     if (_res.data) {
       const _data = _res.data;
       chatContext.messages = _data;

@@ -98,7 +98,8 @@
 
 <script lang="ts" setup>
 import type { laws, cases } from "~/types/similarData";
-
+import { useEncryption } from "~/utils/encryption";
+const {decode, encode} = useEncryption()
 const route = useRoute();
 const router = useRouter();
 const { showSnackbar } = useSnackbar();
@@ -158,10 +159,10 @@ const getCases = async (id: number) => {
     });
   }
 };
-
+const queryId = decode(route.query.id as string)
 onMounted(() => {
-  getLaws(Number(route.query.id));
-  getCases(Number(route.query.id));
+  getLaws(Number(queryId));
+  getCases(Number(queryId));
 });
 </script>
 <style scoped lang="scss">

@@ -249,8 +249,9 @@
 
 <script setup lang="ts">
 import { format, getTime } from "date-fns";
-import { is } from "date-fns/locale";
+import { useEncryption } from "~/utils/encryption";
 
+const {encode, decode} = useEncryption()
 const { getDashboardList, getProgress, editCaseInfo, deleteCase } = useApis();
 const { showSnackbar } = useSnackbar();
 const { updateStatus, setProgersssUpdateStatus } = useUpdateStatus();
@@ -522,7 +523,7 @@ const polling = async () => {
   });
 
   await Promise.all(promise);
-  console.log("Promise", pollingItems.value);
+  console.log("Promise caseList", pollingItems.value);
   setTimeout(polling, 60000);
 };
 // 轮询进度状态管理
@@ -576,11 +577,13 @@ const caseDetailFunc = async (item: TableDataItem) => {
         if (result.status_code === 666) {
           isUpload = 1;
         }
-        router.push({
+        const encodeId = encode(item.id.toString());
+        const encodeIsUpload = encode(isUpload.toString());
+        await router.push({
           path: "/fileModules",
           query: {
-            id: item.id,
-            isUpload,
+            id: encodeId,
+            isUpload: encodeIsUpload,
           },
         });
       }
@@ -613,7 +616,7 @@ const caseDeleteFunc = async (item: TableDataItem) => {
       message: `案卷${item.case_number}删除成功`,
       type: "success",
     });
-    queryForCasesFunc();
+    await queryForCasesFunc();
   } catch (e) {
     console.error("mainDashboard.vue: deleteCase", e);
     showSnackbar({
@@ -666,7 +669,7 @@ const caseEditFunc = async (item: TableDataItem) => {
       type: "success",
     });
 
-    queryForCasesFunc();
+    await queryForCasesFunc();
   } catch (e) {
     console.error("mainDashboard.vue: editCaseInfo", e);
     showSnackbar({

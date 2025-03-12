@@ -177,9 +177,11 @@
 </template>
 
 <script lang="ts" setup>
+import { useEncryption } from '~/utils/encryption';
 const { showSnackbar } = useSnackbar();
 const route = useRoute();
 
+const {decode, encode} = useEncryption()
 const inputRows = ref<number>(10);
 const isChanging = ref<Boolean>(false);
 const tab = ref();
@@ -223,6 +225,7 @@ const cancle = () => {
   });
 };
 
+const queryId = decode(route.query.id as string)
 const submit = async () => {
   try {
     showSnackbar({
@@ -230,7 +233,7 @@ const submit = async () => {
       message: "修改可能需要一定的时间，请耐心等待",
     });
     const _response = await editOcrResult(
-      String(route.query.id),
+      queryId,
       "5.1",
       data.value
     );
@@ -260,7 +263,7 @@ const submit = async () => {
 
 const getName = async () => {
   try {
-    const _response = await getFileName(String(route.query.id), "final");
+    const _response = await getFileName(queryId, "final");
     if (_response.data) {
       const _result = _response.data;
       fileName.value = _result.data;
@@ -281,7 +284,7 @@ const download = async (index: number) => {
   try {
     const _name = data.value.data[index].file_name.split(".")[0];
     const _response = await getFile(
-      String(route.query.id),
+      queryId,
       "final",
       _name,
       fileName.value[_name][0],
@@ -297,13 +300,13 @@ const download = async (index: number) => {
         return;
       }
 
-      console.log(_result);
+      // console.log(_result);
       const _url = URL.createObjectURL(_result);
       const _a = document.createElement("a");
       _a.href = _url;
       _a.download = data.value.data[index].file_name;
-      console.log("_a", _a);
-      console.log("_name", _name);
+      // console.log("_a", _a);
+      // console.log("_name", _name);
       _a.click();
 
       URL.revokeObjectURL(_url);
@@ -321,7 +324,7 @@ const download = async (index: number) => {
   }
 };
 onMounted(() => {
-  getInstrument(Number(route.query.id), "5.1");
+  getInstrument(Number(queryId), "5.1");
 });
 </script>
 <style scoped lang="scss">

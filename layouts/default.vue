@@ -65,15 +65,17 @@ const isLogin = ref<boolean>(false);
 const currentPath = ref<string | undefined>("");
 
 const checkLogin = () => {
+  // console.log('route.path',route.path);
   if (route?.path !== "/login") {
     isLogin.value = true;
+    // console.log('isLogin',isLogin.value);
   } else if (route?.path === "/login") {
     isLogin.value = false;
   }
   const token = sessionStorage.getItem("token");
   // isLogin.value = !!token;
   if (!token) {
-    navigateTo("login");
+    router.push("login");
   }
 };
 
@@ -93,7 +95,7 @@ const logoutFunc = () => {
   if (sessionStorage.getItem("userName")) {
     sessionStorage.removeItem("userName");
   }
-  navigateTo("/login");
+  router.push("/login");
 };
 const checkCurrentPath = () => {
   switch (route?.path) {

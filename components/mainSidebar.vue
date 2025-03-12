@@ -8,27 +8,27 @@
       <div class="sys-word">智能检察系统</div>
     </div>
     <div class="side-type">
-      <mainDashSide v-show="isDashboard" />
-      <fileModuleSide v-show="!isDashboard" />
+      <mainDashSide v-if="isDashboard" />
+      <fileModuleSide v-else />
     </div>
   </div>
 </template>
 <script setup lang="ts">
 import mainDashSide from "./mainDashSide.vue";
 import fileModuleSide from "./fileModuleSide.vue";
-
+import { useEncryption } from "~/utils/encryption";
 const isDashboard = ref<boolean>(true);
 const route = useRoute();
 
 const checkCurrentPath = () => {
-  const currentName = route.name;
+  const currentName = route.name as string;
+  // console.log('route.name', route.name);
   if (currentName === "mainDashboard") {
     isDashboard.value = true;
   } else if (currentName === "fileModules") {
     isDashboard.value = false;
   }
 };
-
 onMounted(() => {
   checkCurrentPath();
   watch(
