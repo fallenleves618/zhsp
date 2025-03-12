@@ -351,7 +351,7 @@ const getCurrentPage = () => {
 };
 const debounceGetCurrentPage = debounce(() => {
   getCurrentPage()
-  console.log('test')
+  // console.log('test')
 }, 200)
 
 // 设置激活目录
@@ -424,9 +424,26 @@ watch(
   }
   // { deep: true }
 );
+const cleanupPDF = () => {
+
+canvasIds.value.forEach((id) => {
+    const canvas = document.getElementById(id) as HTMLCanvasElement;
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.remove(); // 彻底移除 Canvas
+    }
+  });
+
+  canvasIds.value = [];
+}
 onMounted(() => {
   // getOcrPdf();
 });
+onUnmounted(() => {
+  cleanupPDF()
+  // console.log('teststststs')
+})
 </script>
 <style scoped lang="scss">
 .pdfShow-container {
