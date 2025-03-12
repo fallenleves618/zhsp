@@ -141,8 +141,10 @@ watch(
     getOcrPdf();
   }
 );
+const abortController = new AbortController();
 const runtimeConfig = useRuntimeConfig();
 const getOcrPdf = async () => {
+  const {signal} = abortController;
   try {
     if (caseId) {
       const batchSize = 15; // 每次加载15页
@@ -153,16 +155,22 @@ const getOcrPdf = async () => {
         batchStart <= props.totalPages;
         batchStart += batchSize
       ) {
+        if (signal.aborted) {
+          break;
+        }
         const batchEnd = Math.min(batchStart + batchSize - 1, props.totalPages);
         let renderTasks = [];
         for (let i = batchStart; i <= batchEnd; i++) {
+          if (signal.aborted) {
+            break;
+          }
           const pdf = await getDocument({
             url: `${runtimeConfig.public.commonAlgorithmEndUrl}/run-all/get-file?id=${caseId}&step=1.1&file_key=file_names&file_name=${i}.pdf`,
             cMapUrl: `${runtimeConfig.app.baseURL}pdfjs/cmaps/`,
             useSystemFonts: false,
           }).promise;
           canvasIds.value.push(i.toString());
-          const renderTask = renderPdfPage(pdf, i)
+          const renderTask = renderPdfPage(pdf, i, signal)
           // const renderTask = (async () => {
           //   let page: PDFPageProxy | null = await pdf.getPage(1);
           //   const containerWidth = pdfOutContainerRef.value?.clientWidth;
@@ -191,20 +199,30 @@ const getOcrPdf = async () => {
         }
         await Promise.all(renderTasks);
         renderTasks = [];
-        if (batchEnd < props.totalPages) {
+        if (batchEnd < props.totalPages && !signal.aborted) {
           await new Promise((resolve) => setTimeout(resolve, delayTime));
         }
       }
     }
-  } catch (e) {
-    console.error("pdfShow.vue: getFile", e);
+  } catch (e:any) {
+    if (e.name === "AbortError`") {
+      console.log('pdf loading aborted')
+    }
+    else {
+    console.error("getOcrPdf.vue: getFile", e);
+    }
+  } finally {
+    abortController.abort()
   }
 };
 
 
 
-const renderPdfPage = async (pdf:PDFDocumentProxy, pageNumber:number) => {
+const renderPdfPage = async (pdf:PDFDocumentProxy, pageNumber:number, signal:AbortSignal) => {
   try {
+    if (signal.aborted) {
+      return;
+    }
     const page = await pdf.getPage(1);
     const containerWidth = pdfOutContainerRef.value?.clientWidth;
     const viewportPDF = page.getViewport({ scale: 1 });
@@ -426,7 +444,7 @@ watch(
   // { deep: true }
 );
 const cleanupPDF = () => {
-
+abortController.abort()
 canvasIds.value.forEach((id) => {
     const canvas = document.getElementById(id) as HTMLCanvasElement;
     if (canvas) {
@@ -443,6 +461,7 @@ onMounted(() => {
 });
 onUnmounted(() => {
   cleanupPDF()
+
   // console.log('teststststs')
 })
 </script>
