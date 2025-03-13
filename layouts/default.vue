@@ -9,12 +9,12 @@
         <div class="main-container">
           <div v-if="isLogin" class="top-container">
             <div class="route-style">
-              <v-btn variant="text" size="large" @click="goBackFunc">
+              <!-- <v-btn variant="text" size="large" @click="goBackFunc">
                 <template #prepend>
                   <v-icon class="icon-style">mdi-chevron-left </v-icon>
                 </template>
                 <span>返回</span>
-              </v-btn>
+              </v-btn> -->
               <p>
                 当前位置 :
                 <strong>

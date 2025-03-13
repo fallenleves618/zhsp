@@ -579,13 +579,15 @@ const caseDetailFunc = async (item: TableDataItem) => {
         }
         const encodeId = encode(item.id.toString());
         const encodeIsUpload = encode(isUpload.toString());
-        await router.push({
-          path: "/fileModules",
-          query: {
-            id: encodeId,
-            isUpload: encodeIsUpload,
-          },
-        });
+        const url = `${window.location.origin}/fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`
+        window.open(url, '_blank')
+        // await router.push({
+        //   path: "/fileModules",
+        //   query: {
+        //     id: encodeId,
+        //     isUpload: encodeIsUpload,
+        //   },
+        // });
       }
     }
   } catch (e) {

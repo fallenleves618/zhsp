@@ -349,12 +349,20 @@ const getCurrentCase = async (item: RecentListItem) => {
         });
       }
       if (result.jump_is_ok) {
-        await router.push({
-          path: "/fileModules",
-          query: {
-            id: encode(item.id.toString()),
-          },
-        });
+        // await router.push({
+        //   path: "/fileModules",
+        //   query: {
+        //     id: encode(item.id.toString()),
+        //   },
+        // });
+        let isUpload = 0
+        if (result.status_code === 666) {
+          isUpload = 1;
+        }
+        const encodeId = encode(item.id.toString())
+        const encodeIsUpload = encode(isUpload.toString())
+        const url = `${window.location.origin}/fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`
+        window.open(url, '_blank')
       }
     }
   } catch (e) {
