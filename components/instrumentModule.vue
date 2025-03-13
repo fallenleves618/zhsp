@@ -20,7 +20,7 @@
               v-model="tab"
               style="overflow: visible"
             >
-              <v-tab value="case-report">类案审查报告</v-tab>
+              <v-tab value="case-report">案件审查报告</v-tab>
               <v-tab value="prosecution">起诉书</v-tab>
               <v-tab value="sentencing">量刑意见书</v-tab>
 
@@ -78,7 +78,7 @@
                 <v-row dense>
                   <v-col cols="1" md="6">
                     <v-text-field
-                      label="类案名称"
+                      label="案件名称"
                       :readonly="!isChanging"
                       variant="outlined"
                       density="compact"
@@ -90,7 +90,7 @@
                 <v-row dense>
                   <v-col cols="1" md="6">
                     <v-text-field
-                      label="类案编号"
+                      label="案件编号"
                       :readonly="!isChanging"
                       variant="outlined"
                       density="compact"
@@ -113,11 +113,11 @@
                 </v-row>
                 <v-row v-for="item in data.data[0]?.body" :key="item.subtitle">
                   <v-col>
+                    <span class="item-subtitle">{{ item.subtitle }}</span>
                     <v-textarea
                       class="input-style"
                       bg-color="rgb(242, 245, 253)"
-                      :rows="inputRows"
-                      :label="item.subtitle"
+                      auto-grow
                       :readonly="!isChanging"
                       variant="outlined"
                       density="compact"
@@ -130,11 +130,11 @@
               <v-tabs-window-item value="prosecution" style="margin-top: 2%">
                 <v-row v-for="item in data.data[1]?.body" :key="item.subtitle">
                   <v-col>
+                    <span class="item-subtitle">{{ item.subtitle }}</span>
                     <v-textarea
                       bg-color="rgb(242, 245, 253)"
                       class="input-style"
-                      :rows="inputRows"
-                      :label="item.subtitle"
+                      auto-grow
                       :readonly="!isChanging"
                       variant="outlined"
                       density="compact"
@@ -147,11 +147,11 @@
               <v-tabs-window-item value="sentencing" style="margin-top: 2%">
                 <v-row v-for="item in data.data[2]?.body" :key="item.subtitle">
                   <v-col>
+                    <span class="item-subtitle">{{ item.subtitle }}</span>
                     <v-textarea
                       bg-color="rgb(242, 245, 253)"
                       class="input-style"
-                      :rows="inputRows"
-                      :label="item.subtitle"
+                      auto-grow
                       :readonly="!isChanging"
                       variant="outlined"
                       density="compact"
@@ -256,7 +256,7 @@ const submit = async () => {
   } catch (error) {
     showSnackbar({
       type: "error",
-      message: "未知错误，请重试",
+      message: "文书修改失败",
     });
   }
 };
@@ -369,6 +369,11 @@ onMounted(() => {
         }
       }
     }
+  }
+  .item-subtitle {
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin: 2rem 1rem;
   }
   .input-style {
     white-space: pre-line; /* 处理 \n 为换行 */
