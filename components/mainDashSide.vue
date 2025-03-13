@@ -218,6 +218,7 @@
 import { useEncryption } from "~/utils/encryption";
 import { useSnackbar } from "~/composables/useSnackbar";
 import { useApis, useUpdateStatus } from "#imports";
+import urls from 'public/config.json'
 const showUpload = ref<boolean>(false);
 const isUpload = ref<boolean>(false);
 const { getProgress } = useApis();
@@ -361,7 +362,7 @@ const getCurrentCase = async (item: RecentListItem) => {
         }
         const encodeId = encode(item.id.toString())
         const encodeIsUpload = encode(isUpload.toString())
-        const url = `${window.location.origin}/fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`
+        const url = `${window.location.origin}${urls.APP_BASE_URL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`
         window.open(url, '_blank')
       }
     }

@@ -250,6 +250,7 @@
 <script setup lang="ts">
 import { format, getTime } from "date-fns";
 import { useEncryption } from "~/utils/encryption";
+import urls from 'public/config.json'
 
 const {encode, decode} = useEncryption()
 const { getDashboardList, getProgress, editCaseInfo, deleteCase } = useApis();
@@ -579,7 +580,7 @@ const caseDetailFunc = async (item: TableDataItem) => {
         }
         const encodeId = encode(item.id.toString());
         const encodeIsUpload = encode(isUpload.toString());
-        const url = `${window.location.origin}/fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`
+        const url = `${window.location.origin}${urls.APP_BASE_URL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`
         window.open(url, '_blank')
         // await router.push({
         //   path: "/fileModules",
