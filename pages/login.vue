@@ -79,6 +79,8 @@ const rsaPublicKey =
   "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCSwX2rvj452a8JP6RcssoqPmQH5lXgVM4TZE/RsGiO\n" +
   "wk0waLhCAMA4Q/vnoy88nsl6QPyTC/kG8JedHjFnjcwcN1Z7cORY1MkruO5urGfNMXeMnvGTb969\n" +
   "PYRiOYvyvzHJgjB/IVDOD8HFhhfeT9tncBo/a8ceinXWkfvMBbsH1QIDAQAB";
+
+const router = useRouter()
 const loginFunc = async () => {
   let formData = new FormData();
   if (user.value.name && user.value.password) {
@@ -96,7 +98,7 @@ const loginFunc = async () => {
           type: "error",
         });
       } else {
-        navigateTo("/mainDashboard");
+        router.push("/mainDashboard");
         sessionStorage.setItem("userName", user.value.name);
         sessionStorage.setItem("token", response.data.data);
       }

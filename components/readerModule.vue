@@ -70,10 +70,12 @@
 </template>
 
 <script lang="ts" setup>
+import { useEncryption } from "~/utils/encryption";
 import { useSnackbar, useApis } from "#imports";
 import type { OcrDataItem } from "~/types/ocrData";
 const { showSnackbar } = useSnackbar();
 const { editOcrResult, getOcrDataByStep } = useApis();
+const {decode, encode} = useEncryption()
 interface props {
   ocrContent: string;
   summaryContent: string;
@@ -99,8 +101,9 @@ watch(
     summaryDisable.value = true;
   }
 );
+
 const route = useRoute();
-const caseId = route.query.id as string;
+const caseId = decode(route.query.id as string);
 const copyText = (text: string) => {
   try {
     navigator.clipboard.writeText(text);

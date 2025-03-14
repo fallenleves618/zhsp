@@ -176,12 +176,19 @@ type moduleItem = {
   name: string;
   icon: string;
 };
+import { useEncryption } from '~/utils/encryption';
+const {encode, decode} = useEncryption()
+// const route = useRoute();
 const route = useRoute();
+// const queryIsUpload = ref(decode(route.query.isUpload as string))
 const isToUpload = ref<boolean>(false);
 watch(
   () => route.query.isUpload,
   (newVal) => {
-    isToUpload.value = Boolean(Number(newVal));
+    console.log('queerIsUpload', newVal)
+    const isUpload = decode(newVal as string)
+    console.log('isUpload', isUpload)
+    isToUpload.value = Boolean(Number(isUpload));
   }
 );
 const activeBtn = ref<number>(0);
@@ -279,15 +286,19 @@ const onDrop = (event: DragEvent) => {
     ];
   }
 };
-const caseId = route.query.id?.toString() as string;
-// console.log("caseId", caseId);
+const caseId =  decode(route.query.id as string);
+// const caseId = route.query.id as string;
+console.log('caseId', caseId);
+// const decodeCaseId = decode(caseId);
+// console.log('decodeCaseId', decodeCaseId)
 const uploadFilesFunc = async () => {
   if (fileList.value.length) {
     const formData = new FormData();
     fileList.value.forEach((file) => {
       formData.append("files", file);
     });
-    formData.append("case_id", caseId);
+    // const decodeCaseId = decode(caseId);
+    formData.append("case_id",caseId);
     isUpload.value = true;
     try {
       controller.value = new AbortController();

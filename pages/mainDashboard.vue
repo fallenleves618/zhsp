@@ -249,8 +249,10 @@
 
 <script setup lang="ts">
 import { format, getTime } from "date-fns";
-import { is } from "date-fns/locale";
+import { useEncryption } from "~/utils/encryption";
+import urls from 'public/config.json'
 
+const {encode, decode} = useEncryption()
 const { getDashboardList, getProgress, editCaseInfo, deleteCase } = useApis();
 const { showSnackbar } = useSnackbar();
 const { updateStatus, setProgersssUpdateStatus } = useUpdateStatus();
@@ -522,7 +524,7 @@ const polling = async () => {
   });
 
   await Promise.all(promise);
-  console.log("Promise", pollingItems.value);
+  console.log("Promise caseList", pollingItems.value);
   setTimeout(polling, 60000);
 };
 // 轮询进度状态管理
@@ -576,13 +578,17 @@ const caseDetailFunc = async (item: TableDataItem) => {
         if (result.status_code === 666) {
           isUpload = 1;
         }
-        router.push({
-          path: "/fileModules",
-          query: {
-            id: item.id,
-            isUpload,
-          },
-        });
+        const encodeId = encode(item.id.toString());
+        const encodeIsUpload = encode(isUpload.toString());
+        const url = `${window.location.origin}${urls.APP_BASE_URL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`
+        window.open(url, '_blank')
+        // await router.push({
+        //   path: "/fileModules",
+        //   query: {
+        //     id: encodeId,
+        //     isUpload: encodeIsUpload,
+        //   },
+        // });
       }
     }
   } catch (e) {
@@ -613,7 +619,7 @@ const caseDeleteFunc = async (item: TableDataItem) => {
       message: `案卷${item.case_number}删除成功`,
       type: "success",
     });
-    queryForCasesFunc();
+    await queryForCasesFunc();
   } catch (e) {
     console.error("mainDashboard.vue: deleteCase", e);
     showSnackbar({
@@ -666,7 +672,7 @@ const caseEditFunc = async (item: TableDataItem) => {
       type: "success",
     });
 
-    queryForCasesFunc();
+    await queryForCasesFunc();
   } catch (e) {
     console.error("mainDashboard.vue: editCaseInfo", e);
     showSnackbar({

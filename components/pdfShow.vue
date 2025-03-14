@@ -74,12 +74,13 @@ import { useApis } from "#imports";
 // @ts-ignore
 import { getDocument, type PDFPageProxy } from "pdfjs-dist";
 import { useSnackbar } from "#imports";
-
+import { useEncryption } from "~/utils/encryption";
+const {encode, decode} = useEncryption()
 const { showSnackbar } = useSnackbar();
 const { evidenceLists } = useEvidenceLists();
 const menuShow = ref<boolean>(false);
 const route = useRoute();
-const caseId = route.query.id;
+const caseId = decode(route.query.id as string);
 
 interface Props {
   ocrData: OcrDataItem[] | undefined;
@@ -140,8 +141,10 @@ watch(
     getOcrPdf();
   }
 );
+const abortController = new AbortController();
 const runtimeConfig = useRuntimeConfig();
 const getOcrPdf = async () => {
+  const {signal} = abortController;
   try {
     if (caseId) {
       const batchSize = 15; // 每次加载15页
@@ -152,53 +155,100 @@ const getOcrPdf = async () => {
         batchStart <= props.totalPages;
         batchStart += batchSize
       ) {
+        if (signal.aborted) {
+          break;
+        }
         const batchEnd = Math.min(batchStart + batchSize - 1, props.totalPages);
         let renderTasks = [];
         for (let i = batchStart; i <= batchEnd; i++) {
+          if (signal.aborted) {
+            break;
+          }
           const pdf = await getDocument({
             url: `${runtimeConfig.public.commonAlgorithmEndUrl}/run-all/get-file?id=${caseId}&step=1.1&file_key=file_names&file_name=${i}.pdf`,
             cMapUrl: `${runtimeConfig.app.baseURL}pdfjs/cmaps/`,
             useSystemFonts: false,
           }).promise;
           canvasIds.value.push(i.toString());
-          const renderTask = (async () => {
-            let page: PDFPageProxy | null = await pdf.getPage(1);
-            const containerWidth = pdfOutContainerRef.value?.clientWidth;
-            const viewportPDF = page.getViewport({ scale: 1 });
-            // console.log(containerWidth);
-            if (containerWidth) {
-              const scale = (containerWidth - 10) / viewportPDF.width;
-              const viewport = page.getViewport({ scale });
-              const canvas = document.getElementById(
-                i.toString()
-              ) as HTMLCanvasElement;
-              if (canvas) {
-                canvas.width = viewport.width;
-                canvas.height = viewport.height;
-                let context = canvas.getContext("2d");
-                if (context) {
-                  await page.render({ canvasContext: context, viewport })
-                    .promise;
-                }
-                context = null;
-                page.cleanup();
-              }
-            }
-          })();
+          const renderTask = renderPdfPage(pdf, i, signal)
+          // const renderTask = (async () => {
+          //   let page: PDFPageProxy | null = await pdf.getPage(1);
+          //   const containerWidth = pdfOutContainerRef.value?.clientWidth;
+          //   const viewportPDF = page.getViewport({ scale: 1 });
+          //   // console.log(containerWidth);
+          //   if (containerWidth) {
+          //     const scale = (containerWidth - 10) / viewportPDF.width;
+          //     const viewport = page.getViewport({ scale });
+          //     const canvas = document.getElementById(
+          //       i.toString()
+          //     ) as HTMLCanvasElement;
+          //     if (canvas) {
+          //       canvas.width = viewport.width;
+          //       canvas.height = viewport.height;
+          //       let context = canvas.getContext("2d");
+          //       if (context) {
+          //         await page.render({ canvasContext: context, viewport })
+          //           .promise;
+          //       }
+          //       context = null;
+          //       page.cleanup();
+          //     }
+          //   }
+          // })();
           renderTasks.push(renderTask);
         }
         await Promise.all(renderTasks);
         renderTasks = [];
-        if (batchEnd < props.totalPages) {
+        if (batchEnd < props.totalPages && !signal.aborted) {
           await new Promise((resolve) => setTimeout(resolve, delayTime));
         }
       }
     }
-  } catch (e) {
-    console.error("pdfShow.vue: getFile", e);
+  } catch (e:any) {
+    if (e.name === "AbortError`") {
+      console.log('pdf loading aborted')
+    }
+    else {
+    console.error("getOcrPdf.vue: getFile", e);
+    }
+  } finally {
+    abortController.abort()
   }
 };
 
+
+
+const renderPdfPage = async (pdf:PDFDocumentProxy, pageNumber:number, signal:AbortSignal) => {
+  try {
+    if (signal.aborted) {
+      return;
+    }
+    const page = await pdf.getPage(1);
+    const containerWidth = pdfOutContainerRef.value?.clientWidth;
+    const viewportPDF = page.getViewport({ scale: 1 });
+
+    if (containerWidth) {
+      const scale = (containerWidth - 10) / viewportPDF.width;
+      const viewport = page.getViewport({ scale });
+      const canvas = document.getElementById(pageNumber.toString()) as HTMLCanvasElement;
+
+      if (canvas) {
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const context = canvas.getContext("2d");
+
+        if (context) {
+          await page.render({ canvasContext: context, viewport }).promise;
+        }
+
+        page.cleanup();
+      }
+    }
+  } finally {
+    // 销毁 pdf 对象以释放内存
+    pdf.destroy();
+  }
+};
 // const renderPDF = async (arrayBuffer: ArrayBuffer) => {
 //   try {
 //     const pdf = await getDocument({
@@ -284,6 +334,7 @@ const pdfOutContainerRef = ref<HTMLDivElement>();
 
 // @ts-ignore
 import  debounce  from 'lodash.debounce'
+import type { PDFDocumentProxy } from "pdfjs-dist/types/src/display/api";
 // 根据滚动获取当前显示的页
 const getCurrentPage = () => {
   let left = 0;
@@ -319,7 +370,7 @@ const getCurrentPage = () => {
 };
 const debounceGetCurrentPage = debounce(() => {
   getCurrentPage()
-  console.log('test')
+  // console.log('test')
 }, 200)
 
 // 设置激活目录
@@ -392,9 +443,27 @@ watch(
   }
   // { deep: true }
 );
+const cleanupPDF = () => {
+abortController.abort()
+canvasIds.value.forEach((id) => {
+    const canvas = document.getElementById(id) as HTMLCanvasElement;
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.remove(); // 彻底移除 Canvas
+    }
+  });
+
+  canvasIds.value = [];
+}
 onMounted(() => {
   // getOcrPdf();
 });
+onUnmounted(() => {
+  cleanupPDF()
+
+  // console.log('teststststs')
+})
 </script>
 <style scoped lang="scss">
 .pdfShow-container {

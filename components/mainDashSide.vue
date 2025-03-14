@@ -215,15 +215,17 @@
   </div>
 </template>
 <script setup lang="ts">
+import { useEncryption } from "~/utils/encryption";
 import { useSnackbar } from "~/composables/useSnackbar";
 import { useApis, useUpdateStatus } from "#imports";
+import urls from 'public/config.json'
 const showUpload = ref<boolean>(false);
 const isUpload = ref<boolean>(false);
 const { getProgress } = useApis();
 const { showSnackbar } = useSnackbar();
 const { uploadFile, uploadFileByNum } = useApis();
 const { recenttLists } = useRecentLists(); // 最近访问
-
+const {decode, encode} = useEncryption()
 const controller = ref<AbortController | null>(null);
 
 const showUploadDialog = () => {
@@ -348,12 +350,20 @@ const getCurrentCase = async (item: RecentListItem) => {
         });
       }
       if (result.jump_is_ok) {
-        router.push({
-          path: "/fileModules",
-          query: {
-            id: item.id,
-          },
-        });
+        // await router.push({
+        //   path: "/fileModules",
+        //   query: {
+        //     id: encode(item.id.toString()),
+        //   },
+        // });
+        let isUpload = 0
+        if (result.status_code === 666) {
+          isUpload = 1;
+        }
+        const encodeId = encode(item.id.toString())
+        const encodeIsUpload = encode(isUpload.toString())
+        const url = `${window.location.origin}${urls.APP_BASE_URL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`
+        window.open(url, '_blank')
       }
     }
   } catch (e) {

@@ -20,7 +20,7 @@
               v-model="tab"
               style="overflow: visible"
             >
-              <v-tab value="case-report">类案审查报告</v-tab>
+              <v-tab value="case-report">案件审查报告</v-tab>
               <v-tab value="prosecution">起诉书</v-tab>
               <v-tab value="sentencing">量刑意见书</v-tab>
 
@@ -78,7 +78,7 @@
                 <v-row dense>
                   <v-col cols="1" md="6">
                     <v-text-field
-                      label="类案名称"
+                      label="案件名称"
                       :readonly="!isChanging"
                       variant="outlined"
                       density="compact"
@@ -90,7 +90,7 @@
                 <v-row dense>
                   <v-col cols="1" md="6">
                     <v-text-field
-                      label="类案编号"
+                      label="案件编号"
                       :readonly="!isChanging"
                       variant="outlined"
                       density="compact"
@@ -113,11 +113,11 @@
                 </v-row>
                 <v-row v-for="item in data.data[0]?.body" :key="item.subtitle">
                   <v-col>
+                    <span class="item-subtitle">{{ item.subtitle }}</span>
                     <v-textarea
                       class="input-style"
                       bg-color="rgb(242, 245, 253)"
-                      :rows="inputRows"
-                      :label="item.subtitle"
+                      auto-grow
                       :readonly="!isChanging"
                       variant="outlined"
                       density="compact"
@@ -130,11 +130,11 @@
               <v-tabs-window-item value="prosecution" style="margin-top: 2%">
                 <v-row v-for="item in data.data[1]?.body" :key="item.subtitle">
                   <v-col>
+                    <span class="item-subtitle">{{ item.subtitle }}</span>
                     <v-textarea
                       bg-color="rgb(242, 245, 253)"
                       class="input-style"
-                      :rows="inputRows"
-                      :label="item.subtitle"
+                      auto-grow
                       :readonly="!isChanging"
                       variant="outlined"
                       density="compact"
@@ -147,11 +147,11 @@
               <v-tabs-window-item value="sentencing" style="margin-top: 2%">
                 <v-row v-for="item in data.data[2]?.body" :key="item.subtitle">
                   <v-col>
+                    <span class="item-subtitle">{{ item.subtitle }}</span>
                     <v-textarea
                       bg-color="rgb(242, 245, 253)"
                       class="input-style"
-                      :rows="inputRows"
-                      :label="item.subtitle"
+                      auto-grow
                       :readonly="!isChanging"
                       variant="outlined"
                       density="compact"
@@ -177,9 +177,11 @@
 </template>
 
 <script lang="ts" setup>
+import { useEncryption } from '~/utils/encryption';
 const { showSnackbar } = useSnackbar();
 const route = useRoute();
 
+const {decode, encode} = useEncryption()
 const inputRows = ref<number>(10);
 const isChanging = ref<Boolean>(false);
 const tab = ref();
@@ -223,6 +225,7 @@ const cancle = () => {
   });
 };
 
+const queryId = decode(route.query.id as string)
 const submit = async () => {
   try {
     showSnackbar({
@@ -230,7 +233,7 @@ const submit = async () => {
       message: "修改可能需要一定的时间，请耐心等待",
     });
     const _response = await editOcrResult(
-      String(route.query.id),
+      queryId,
       "5.1",
       data.value
     );
@@ -253,14 +256,14 @@ const submit = async () => {
   } catch (error) {
     showSnackbar({
       type: "error",
-      message: "未知错误，请重试",
+      message: "文书修改失败",
     });
   }
 };
 
 const getName = async () => {
   try {
-    const _response = await getFileName(String(route.query.id), "final");
+    const _response = await getFileName(queryId, "final");
     if (_response.data) {
       const _result = _response.data;
       fileName.value = _result.data;
@@ -282,7 +285,7 @@ const download = async (index: number) => {
     const _name = data.value.data[index].file_name.split(".")[0];
     console.log("_name");
     const _response = await getFile(
-      String(route.query.id),
+      queryId,
       "final",
       _name,
       fileName.value[_name][0],
@@ -298,7 +301,7 @@ const download = async (index: number) => {
         return;
       }
 
-      console.log(_result);
+      // console.log(_result);
       const _url = URL.createObjectURL(_result);
       const _a = document.createElement("a");
       _a.href = _url;
@@ -320,7 +323,7 @@ const download = async (index: number) => {
   }
 };
 onMounted(() => {
-  getInstrument(Number(route.query.id), "5.1");
+  getInstrument(Number(queryId), "5.1");
 });
 </script>
 <style scoped lang="scss">
@@ -365,6 +368,11 @@ onMounted(() => {
         }
       }
     }
+  }
+  .item-subtitle {
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin: 2rem 1rem;
   }
   .input-style {
     white-space: pre-line; /* 处理 \n 为换行 */
