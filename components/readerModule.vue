@@ -104,15 +104,50 @@ watch(
 
 const route = useRoute();
 const caseId = decode(route.query.id as string);
+// const copyText = (text: string) => {
+//   try {
+//     navigator.clipboard.writeText(text);
+//     showSnackbar({
+//       message: "复制成功",
+//       type: "success",
+//     });
+//   } catch (e) {
+//     console.error("readerModule.vue: copyText", e);
+//   }
+// };
 const copyText = (text: string) => {
   try {
-    navigator.clipboard.writeText(text);
-    showSnackbar({
-      message: "复制成功",
-      type: "success",
-    });
+      // console.log('test',navigator.clipboard)
+      // navigator.clipboard.writeText(text)
+    // 创建一个临时的 textarea 元素
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    document.body.appendChild(textarea);
+
+    // 选中文本并执行复制
+    textarea.select();
+    const success = document.execCommand("copy");
+
+    // 移除临时元素
+    document.body.removeChild(textarea);
+
+    // 根据复制结果显示消息
+    if (success) {
+      console.log('Text copied to clipboard');
+      showSnackbar({
+        message: "复制成功",
+        type: "success",
+      });
+    } else {
+      throw new Error("Failed to copy text");
+    }
   } catch (e) {
-    console.error("readerModule.vue: copyText", e);
+    console.error("analyzeModule.vue: copyText", e);
+      showSnackbar({
+        message: "复制失败，请手动复制",
+        type: "error",
+      });
+
   }
 };
 const startModify = () => {
