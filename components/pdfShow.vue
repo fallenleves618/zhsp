@@ -54,6 +54,7 @@
       <div class="pdf-out">
         <div class="pdf-in">
           <div ref="pdfOutContainerRef" class="pdf-out-container">
+            <div></div>
             <!-- 每一页的渲染占位符 -->
             <div
               v-for="renderId in totalPages"
@@ -82,9 +83,10 @@
 import type { OcrDataItem, ContentType } from "~/types/ocrData";
 import { useEncryption } from "~/utils/encryption";
 const { encode, decode } = useEncryption();
-// const { showSnackbar } = useSnackbar();
+const { showSnackbar } = useSnackbar();
 import { useRenderPdf } from "~/composables/useRenderPdf";
-
+// @ts-ignore
+import debounce from "lodash.debounce";
 const { evidenceLists } = useEvidenceLists();
 const menuShow = ref<boolean>(false);
 const route = useRoute();
@@ -106,32 +108,33 @@ const totalPages = toRef(props, "totalPages");
 const startPage = ref<number>(0); // 默认分析最开始是数组第一个
 const runtimeConfig = useRuntimeConfig();
 const pdfOutContainerRef = ref<HTMLDivElement>();
-
+// const currentPage = ref<number>(0);
 const { currentPage, pageHeights, scrollTo } = useRenderPdf({
   caseId: String(caseId),
   totalPages: totalPages,
   runtimeConfig: runtimeConfig,
   containerRef: pdfOutContainerRef,
 });
+// const scrollTo = (pageId: number) => {};
 
 // 设置激活目录
-const setActiveMenu = (pageId: number) => {
+const setActiveMenu = debounce((pageId: number) => {
   props.ocrData?.forEach((ocrDataItem) => {
     const find = ocrDataItem.content.find((item) => {
       return item["起始页"] <= pageId && item["结束页"] >= pageId;
     });
-    console.log("setActiveMenu", find);
     if (find) {
+      console.log("setActiveMenu", find["起始页"]);
       defaultActived.value = [find["起始页"]];
       return;
     }
   });
-};
+}, 200);
 
 watch(
   () => currentPage.value,
   (newVal) => {
-    console.log("currentPage", newVal);
+    // console.log("currentPage", newVal);
     setActiveMenu(newVal);
   }
 );
@@ -184,6 +187,7 @@ watch(
 );
 onMounted(() => {
   setActiveMenu(0);
+  // console.log( props.totalPages);
 });
 </script>
 <style scoped lang="scss">

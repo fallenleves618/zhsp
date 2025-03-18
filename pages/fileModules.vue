@@ -29,14 +29,14 @@ import type { OcrDataItem } from "~/types/ocrData";
 import { useApis } from "#imports";
 import { useEncryption } from "~/utils/encryption";
 const { showModuleIndex } = useModuleShow();
-const {encode, decode} = useEncryption()
+const { encode, decode } = useEncryption();
 const { getOcrDataByStep } = useApis();
 const route = useRoute();
-const caseId =decode(route.query.id as string);
+const caseId = decode(route.query.id as string);
 // const caseId = route.query.caseId as string;
 const ocrDataGet = ref<OcrDataItem[]>();
 
-const totalPages = ref<number>(0);
+const totalPages = ref<number>(1);
 const ocrContent = ref<string>("");
 const positionContent = ref<string>("");
 const summaryContent = ref<string>("");
@@ -46,7 +46,8 @@ const getOcrDataFunc = async () => {
     const response = await getOcrDataByStep(Number(caseId), "1.1");
     ocrDataGet.value = response.data.data.ocr_data;
     if (ocrDataGet.value?.length) {
-      totalPages.value = ocrDataGet.value[ocrDataGet.value?.length - 1].结束页;
+      totalPages.value =
+        ocrDataGet.value[ocrDataGet.value?.length - 1].结束页 + 1;
     }
     ocrDataGet.value?.forEach((ocrDataItem) => {
       ocrDataItem.content.forEach((contentItem) => {

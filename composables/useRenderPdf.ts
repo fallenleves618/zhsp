@@ -38,7 +38,7 @@ export function useRenderPdf(options: RenderPdfOptions) {
     new Array(totalPages.value).fill(false)
   ); // 判断页面是否渲染
   const pageHeights = ref<Array<number>>([0]);
-  const currentPage = ref<number>(0);
+  const currentPage = ref<number>(1);
   const { showSnackbar } = useSnackbar();
 
   // 获取单页PDF文档
@@ -58,6 +58,7 @@ export function useRenderPdf(options: RenderPdfOptions) {
 
   // 渲染单个页面
   const renderPage = async (pageNum: number) => {
+    // console.log("beginRenderPage", pageNum);
     if (isPageRendered.value[pageNum]) return;
     try {
       isPageRendered.value[pageNum] = true;
@@ -70,6 +71,7 @@ export function useRenderPdf(options: RenderPdfOptions) {
       const canvas = document.getElementById(
         `canvas-${pageNum.toString()}`
       ) as HTMLCanvasElement;
+      // console.log("canvas", canvas);
       if (!canvas) return;
 
       // 获取该 pdf 页面的缩放视图
@@ -91,7 +93,7 @@ export function useRenderPdf(options: RenderPdfOptions) {
       // 释放资源
       page.cleanup();
       pdf.destroy();
-      console.log("finish Renge", pageNum);
+      // console.log("finish Renge", pageNum);
     } catch (error) {
       console.error(`Error rendering page ${pageNum}:`, error);
     }
@@ -122,6 +124,7 @@ export function useRenderPdf(options: RenderPdfOptions) {
   const handlePageIntersection = debounce(
     (pageNum: number) => {
       console.log("handlePageIntersection:", pageNum);
+      console.log("totalPages", totalPages.value);
       // 更新当前页
       currentPage.value = pageNum;
       const newPageVisibility = Array(totalPages.value).fill(false);
@@ -196,7 +199,7 @@ const useIntersectionObserver = (options: {
       console.warn("containerRef.value为空");
       return;
     }
-    console.log("observer", observer.value);
+    // console.log("observer", observer.value);
 
     if (observer.value) {
       observer.value.disconnect();
@@ -218,7 +221,7 @@ const useIntersectionObserver = (options: {
       {
         root: containerRef.value,
         rootMargin: "0px",
-        threshold: 0.8,
+        threshold: 0.4,
       }
     );
 
