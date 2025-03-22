@@ -17,6 +17,7 @@ export const useApis = () => {
     "relevanceLegalSearchUrl"
   );
   const similarCaseSearchUrl = createAxiosInstance("similarCaseSearchUrl");
+  console.log("runtimePublic", useRuntimeConfig().public);
   // 获取案卷列表
   const getDashboardList = (data: object): Promise<AxiosResponse> => {
     return backEndUrl.get("/case/", {

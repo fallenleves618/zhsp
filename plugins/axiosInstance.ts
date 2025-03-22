@@ -1,6 +1,7 @@
 import { useRuntimeConfig, defineNuxtPlugin } from "#app";
 import axios from "axios";
 import type {
+  Axios,
   AxiosInstance,
   AxiosResponse,
   InternalAxiosRequestConfig,
@@ -26,7 +27,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     const runtimeConfig = useRuntimeConfig();
     const instance = axios.create({
-      baseURL: runtimeConfig.public[name],
+      baseURL: runtimeConfig.public[name] as string,
       headers: {
         "Content-Type": "application/json",
       },

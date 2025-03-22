@@ -250,9 +250,9 @@
 <script setup lang="ts">
 import { format, getTime } from "date-fns";
 import { useEncryption } from "~/utils/encryption";
-import urls from 'public/config.json'
+// import urls from 'public/config.json'
 
-const {encode, decode} = useEncryption()
+const { encode, decode } = useEncryption();
 const { getDashboardList, getProgress, editCaseInfo, deleteCase } = useApis();
 const { showSnackbar } = useSnackbar();
 const { updateStatus, setProgersssUpdateStatus } = useUpdateStatus();
@@ -551,6 +551,7 @@ const { addRecentList } = useRecentLists();
 // 案卷详情按钮
 const caseDetailLoading = ref<boolean>(false);
 const router = useRouter();
+const runtime = useRuntimeConfig();
 const caseDetailFunc = async (item: TableDataItem) => {
   caseDetailLoading.value = true;
   try {
@@ -580,8 +581,10 @@ const caseDetailFunc = async (item: TableDataItem) => {
         }
         const encodeId = encode(item.id.toString());
         const encodeIsUpload = encode(isUpload.toString());
-        const url = `${window.location.origin}${urls.APP_BASE_URL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`
-        window.open(url, '_blank')
+        const url = `${window.location.origin}${runtime.public.appBaseURL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`;
+        // const url = `${window.location.origin}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`;
+        console.log("mainDashboard", url);
+        window.open(url, "_blank");
         // await router.push({
         //   path: "/fileModules",
         //   query: {
