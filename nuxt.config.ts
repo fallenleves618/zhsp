@@ -1,12 +1,12 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 // import fs from "fs";
 // import path from "path";
-import urls from "./public/config.json";
+// import urls from "./public/config.json";
 export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devServer: {
-    host: '0.0.0.0',
-    port: 3000
+    host: "0.0.0.0",
+    port: 3000,
   },
   devtools: { enabled: true },
   ssr: false,
@@ -20,12 +20,13 @@ export default defineNuxtConfig({
   // },
   runtimeConfig: {
     public: {
-      backEndUrl: urls.BACKEND_URL,
-      commonAlgorithmEndUrl: urls.COMMON_ALGORITHM_URL,
-      uploadByNumUrl: urls.UPLOAD_BY_NUM_URL,
-      similarCaseSearchUrl: urls.SIMILAR_CASE_SEARCH_URL,
-      relevanceLegalSearchUrl: urls.RELEVANCE_LEGAL_SEARCH_URL,
-
+      backEndUrl: process.env.NUXT_PUBLIC_BACK_END_URL,
+      commonAlgorithmEndUrl: process.env.NUXT_PUBLIC_COMMON_ALGORITHM_END_URL,
+      uploadByNumUrl: process.env.NUXT_PUBLIC_UPLOAD_BY_NUM_URL,
+      similarCaseSearchUrl: process.env.NUXT_PUBLIC_SIMILAR_CASE_SEARCH_URL,
+      relevanceLegalSearchUrl:
+        process.env.NUXT_PUBLIC_RELEVANCE_LEGAL_SEARCH_URL,
+      appBaseURL: process.env.NUXT_PUBLIC_APP_BASE_URL,
       // pdfWorkerSrc: "/_nuxt/node_modules/pdfjs-dist/build/pdf.worker.min.js",
     },
   },
@@ -55,6 +56,6 @@ export default defineNuxtConfig({
       name: "page",
       mode: "default",
     },
-    baseURL: `${urls.APP_BASE_URL}`,
+    baseURL: process.env.NUXT_PUBLIC_APP_BASE_URL,
   },
 });

@@ -218,14 +218,14 @@
 import { useEncryption } from "~/utils/encryption";
 import { useSnackbar } from "~/composables/useSnackbar";
 import { useApis, useUpdateStatus } from "#imports";
-import urls from 'public/config.json'
+// import urls from 'public/config.json'
 const showUpload = ref<boolean>(false);
 const isUpload = ref<boolean>(false);
 const { getProgress } = useApis();
 const { showSnackbar } = useSnackbar();
 const { uploadFile, uploadFileByNum } = useApis();
 const { recenttLists } = useRecentLists(); // 最近访问
-const {decode, encode} = useEncryption()
+const { decode, encode } = useEncryption();
 const controller = ref<AbortController | null>(null);
 
 const showUploadDialog = () => {
@@ -332,6 +332,7 @@ const cancelUploadFiles = () => {
 
 const router = useRouter();
 const RecentCardLoading = ref<boolean>(false);
+const runtime = useRuntimeConfig();
 const getCurrentCase = async (item: RecentListItem) => {
   RecentCardLoading.value = true;
   try {
@@ -356,14 +357,16 @@ const getCurrentCase = async (item: RecentListItem) => {
         //     id: encode(item.id.toString()),
         //   },
         // });
-        let isUpload = 0
+        let isUpload = 0;
         if (result.status_code === 666) {
           isUpload = 1;
         }
-        const encodeId = encode(item.id.toString())
-        const encodeIsUpload = encode(isUpload.toString())
-        const url = `${window.location.origin}${urls.APP_BASE_URL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`
-        window.open(url, '_blank')
+        const encodeId = encode(item.id.toString());
+        const encodeIsUpload = encode(isUpload.toString());
+        const url = `${window.location.origin}${runtime.public.appBaseURL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`;
+        // const url = `${window.location.origin}/fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`;
+        console.log("mainDashSide", url);
+        window.open(url, "_blank");
       }
     }
   } catch (e) {

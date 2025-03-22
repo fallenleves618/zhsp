@@ -75,7 +75,7 @@ const { showSnackbar } = useSnackbar();
 const showPassword = ref<boolean>(false);
 const loginLoading = ref<boolean>(false);
 
-const router = useRouter()
+const router = useRouter();
 const loginFunc = async () => {
   let formData = new FormData();
   if (user.value.name && user.value.password) {
@@ -90,7 +90,7 @@ const loginFunc = async () => {
           type: "error",
         });
       } else {
-        router.push("/mainDashboard");
+        router.push("mainDashboard");
         sessionStorage.setItem("userName", user.value.name);
         sessionStorage.setItem("token", response.data.token);
       }
