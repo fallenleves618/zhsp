@@ -12,7 +12,7 @@ module.exports = {
       env: {
         HOST: "0.0.0.0",
         PORT: 3033,
-
+        NUXT_PUBLIC_UNIFIED_LOGIN_URL: "http://test",
         NUXT_PUBLIC_BACK_END_URL: "http://106.55.149.245/procuration/api",
         NUXT_PUBLIC_COMMON_ALGORITHM_END_URL: "http://47.120.59.59:9003",
         NUXT_PUBLIC_UPLOAD_BY_NUM_URL: "http://143.150.82.218:8082",

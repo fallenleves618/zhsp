@@ -20,6 +20,7 @@ export default defineNuxtConfig({
   // },
   runtimeConfig: {
     public: {
+      unifiedLoginUrl: process.env.NUXT_PUBLIC_UNIFIED_LOGIN_URL,
       backEndUrl: process.env.NUXT_PUBLIC_BACK_END_URL,
       commonAlgorithmEndUrl: process.env.NUXT_PUBLIC_COMMON_ALGORITHM_END_URL,
       uploadByNumUrl: process.env.NUXT_PUBLIC_UPLOAD_BY_NUM_URL,
