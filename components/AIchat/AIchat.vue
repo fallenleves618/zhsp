@@ -126,12 +126,12 @@ import type { EventSourceMessage } from "@microsoft/fetch-event-source";
 // @ts-ignore
 import { marked } from "marked";
 import { useEncryption } from "~/utils/encryption";
-const {encode, decode} = useEncryption()
+const { encode, decode } = useEncryption();
 const { setEvidenceLists } = useEvidenceLists();
 const { showSnackbar } = useSnackbar();
 const router = useRouter();
 const route = useRoute();
-const queryId = decode(route.query.id as string)
+const queryId = decode(route.query.id as string);
 // 小图标拖拽配置相关
 const dragIcon = reactive({
   left: 60,
@@ -239,6 +239,17 @@ const handleClose = () => {
 };
 // ------------- 对接SSE接口 ---------------
 //------------初始化SSE,若能用到,就把挂载前的函数起用--------------
+
+import { useRuntimeConfig } from "#app";
+import { fetchEventSource } from "@microsoft/fetch-event-source";
+// interface EventSourceOptions {
+//   body: FormData;
+//   signal?: AbortSignal;
+//   onOpen?: (response: Response) => void;
+//   onMessage: (event: EventSourceMessage) => void;
+//   onClose?: () => void;
+//   onError?: (error: any) => void;
+// }
 const initSSE = () => {
   if (!window.EventSource) {
     showSnackbar({
@@ -278,9 +289,14 @@ const submitSSE = () => {
     type: 3,
   });
   //   chatContext.historyRecord.push({ "user": chatContext.prompt });
-  const _formData = new FormData();
-  _formData.append("prompt", chatContext.prompt);
-  _formData.append("case_id", queryId);
+  // const _formData = new FormData();
+  // _formData.append("prompt", chatContext.prompt);
+  // _formData.append("case_id", queryId);
+  const body = {
+    prompt: chatContext.prompt,
+    caseId: queryId,
+  };
+  const _bodyJson = JSON.stringify(body);
 
   chatContext.prompt = "";
   const _controller = new AbortController();
@@ -288,15 +304,35 @@ const submitSSE = () => {
   //创建空白的assistant,接受chat的返回消息
   let _ans = { text: "", type: 4 };
   chatContext.messages.push(_ans);
-  scrollToBottom();
-  let _url = isQuery.value ? "query" : "ask";
+  let chatType = isQuery.value ? "query" : "ask";
 
-  const { ChatStart } = useEventSource();
-  const _options = {
-    body: _formData,
+  const runtime = useRuntimeConfig();
+  const commomBase = "/procuration/api/case";
+  const url = runtime.public.backEndUrl + `${commomBase}/chat/` + chatType;
+
+  // if (!(_formData instanceof FormData)) {
+  //   throw new Error("请求体必须是 FormData 类型");
+  // }
+  fetchEventSource(url, {
+    method: "POST",
+    headers: {
+      Authorization: sessionStorage.getItem("token") ?? "",
+      accept: "text/event-stream",
+      "Content-Type": "application/json", // 必须设置
+    },
+    openWhenHidden: true,
     signal: _controller.signal,
-    onOpen: (response: Response) => {},
-    onMessage: (event: EventSourceMessage) => {
+    body: _bodyJson,
+    onopen: async (response) => {
+      if (response.status >= 400) {
+        throw new Error(`Server error:${response.status}`);
+      }
+      const contentType = response.headers.get("content-type");
+      if (!contentType?.includes(`text/event-stream`)) {
+        throw new Error("Invalid content-type,expected text/event-stream");
+      }
+    },
+    onmessage: (event: EventSourceMessage) => {
       // console.log("这个是开始对话的信息", JSON.parse(event.data));
       //这里处理信息
       isLoadingSSE.value = true;
@@ -321,7 +357,7 @@ const submitSSE = () => {
       //   scrollToBottom();
       // });
     },
-    onClose: () => {
+    onclose: () => {
       // waitChat.value = false;
       _controller.abort();
       setEvidenceLists(doc_title.value);
@@ -329,14 +365,70 @@ const submitSSE = () => {
       isLoadingSSE.value = false;
       chatContext.prompt = "";
     },
-    onError: (error: any) => {
+    onerror: (error: any) => {
       showSnackbar({
         type: "error",
         message: "与服务器连接失败，请稍后重试",
       });
+      _controller.abort();
+      setEvidenceLists(doc_title.value);
+      chatContext.eventSoure = null;
+      isLoadingSSE.value = false;
+      chatContext.prompt = "";
+      throw new Error("与服务器连接失败", error);
     },
-  };
-  ChatStart(_url as "ask" | "query", _options);
+  });
+  // const { ChatStart } = useEventSource();
+  // const _options = {
+  //   body: _formData,
+  //   signal: _controller.signal,
+  //   onOpen: (response: Response) => {},
+  //   onMessage: (event: EventSourceMessage) => {
+  //     // console.log("这个是开始对话的信息", JSON.parse(event.data));
+  //     //这里处理信息
+  //     isLoadingSSE.value = true;
+  //     const _data = JSON.parse(event.data);
+
+  //     //说明不是第一次对话
+  //     if (chatContext.messages.length > 2) {
+  //       for (let reference of _data.references) {
+  //         let _stepPage = reference.doc_title.split("-")[0];
+  //         let newItem = { start_page: Number(_stepPage) };
+
+  //         let _exists = doc_title.value.some(
+  //           (item: EvidenceListItem) => item.start_page === Number(_stepPage)
+  //         );
+  //         if (!_exists) doc_title.value.push(newItem);
+  //       }
+  //       // store.commit("SET_POSITIONS",doc_title)
+  //     }
+  //     chatContext.messages[chatContext.messages.length - 1].text +=
+  //       _data.response;
+  //     // nextTick(() => {
+  //     //   scrollToBottom();
+  //     // });
+  //   },
+  //   onClose: () => {
+  //     // waitChat.value = false;
+  //     _controller.abort();
+  //     setEvidenceLists(doc_title.value);
+  //     chatContext.eventSoure = null;
+  //     isLoadingSSE.value = false;
+  //     chatContext.prompt = "";
+  //   },
+  //   onError: (error: any) => {
+  //     showSnackbar({
+  //       type: "error",
+  //       message: "与服务器连接失败，请稍后重试",
+  //     });
+  //     _controller.abort();
+  //     setEvidenceLists(doc_title.value);
+  //     chatContext.eventSoure = null;
+  //     isLoadingSSE.value = false;
+  //     chatContext.prompt = "";
+  //   },
+  // };
+  // ChatStart(_url as "ask" | "query", _options);
 };
 //控制滚动
 const scrollToBottom = () => {

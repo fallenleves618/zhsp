@@ -79,12 +79,16 @@ const router = useRouter();
 const loginFunc = async () => {
   let formData = new FormData();
   if (user.value.name && user.value.password) {
-    formData.append("username", user.value.name);
-    formData.append("password", user.value.password);
+    // formData.append("username", user.value.name);
+    // formData.append("password", user.value.password);
+    const UserData = {
+      username: user.value.name,
+      password: user.value.password,
+    };
     loginLoading.value = true;
     try {
-      const response = await loginByAccount(formData);
-      if (!response.data.token) {
+      const response = await loginByAccount(UserData);
+      if (!response.data.success) {
         showSnackbar({
           message: "账户或密码错误",
           type: "error",
@@ -92,7 +96,7 @@ const loginFunc = async () => {
       } else {
         router.push("mainDashboard");
         sessionStorage.setItem("userName", user.value.name);
-        sessionStorage.setItem("token", response.data.token);
+        sessionStorage.setItem("token", response.data.data.token);
       }
     } catch (e) {
       console.error("login.vue: loginByAccount", e);

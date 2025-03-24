@@ -93,8 +93,8 @@
         >
           <!-- v-model:page="queryData.page" -->
           <!-- v-model:items-per-page="queryData.size" -->
-          <template #item.case_number="{ item }">
-            {{ item.case_number }}
+          <template #item.caseNumber="{ item }">
+            {{ item.caseNumber }}
             <!-- 进度条 -->
             <v-progress-linear
               height="10%"
@@ -132,7 +132,7 @@
                       <v-text-field
                         :loading="editLoading"
                         :disabled="editLoading"
-                        v-model="copyInfo.case_number"
+                        v-model="copyInfo.caseNumber"
                         width="80%"
                         density="compact"
                         variant="outlined"
@@ -142,7 +142,7 @@
                       <v-text-field
                         :loading="editLoading"
                         :disabled="editLoading"
-                        v-model="copyInfo.case_reason"
+                        v-model="copyInfo.caseReason"
                         width="80%"
                         density="compact"
                         variant="outlined"
@@ -153,7 +153,7 @@
                         color="primary"
                         :loading="editLoading"
                         :disabled="editLoading"
-                        v-model="copyInfo.case_suspect"
+                        v-model="copyInfo.caseSuspect"
                         width="80%"
                         density="compact"
                         variant="outlined"
@@ -200,7 +200,7 @@
                     <template #title>
                       确认删除案卷
                       <span>
-                        {{ item.case_number }}
+                        {{ item.caseNumber }}
                       </span>
                       ?
                     </template>
@@ -307,23 +307,23 @@ type TableHeader = {
 const tableHeaders: TableHeader[] = [
   {
     title: "案卷编号",
-    key: "case_number",
+    key: "caseNumber",
     align: "center",
     width: "20%",
   },
   {
     title: "案卷名称",
-    key: "case_reason",
+    key: "caseReason",
     align: "center",
   },
   {
     title: "嫌疑人",
-    key: "case_suspect",
+    key: "caseSuspect",
     align: "center",
   },
   {
     title: "录入时间",
-    key: "created_at",
+    key: "createdAt",
     align: "center",
   },
   {
@@ -335,11 +335,11 @@ const tableHeaders: TableHeader[] = [
 ];
 type TableDataItem = {
   id: number;
-  case_number: string | null;
-  case_reason: string | null;
-  case_suspect: string | null;
-  case_user: number;
-  created_at: string;
+  caseNumber: string | null;
+  caseReason: string | null;
+  caseSuspect: string | null;
+  caseUser: number;
+  createdAt: string;
   deleted: boolean;
 
   currentSteps: string | null;
@@ -399,10 +399,12 @@ const checkQuery = () => {
 // 获取tableData数据
 const queryForCasesFunc = async (newPage?: number) => {
   if (dateRange.value.length > 1) {
-    queryData.value.date_begin = Math.floor(
-      getTime(formattedStartDate()) / 1000
-    );
-    queryData.value.date_end = Math.floor(getTime(formattedEndDate()) / 1000);
+    // queryData.value.date_begin = Math.floor(
+    //   getTime(formattedStartDate()) / 1000
+    // );
+    queryData.value.date_begin = Math.floor(getTime(formattedStartDate()));
+    // queryData.value.date_end = Math.floor(getTime(formattedEndDate()) / 1000);
+    queryData.value.date_end = Math.floor(getTime(formattedEndDate()));
   }
   try {
     queryLoading.value = true;
@@ -412,8 +414,8 @@ const queryForCasesFunc = async (newPage?: number) => {
     const response = await getDashboardList(queryData.value);
     if (response.data.records) {
       tableDatas.value = response.data.records.map((item: TableDataItem) => {
-        const itemDate = new Date(item.created_at);
-        item.created_at = format(itemDate, "yyyy-MM-dd HH:mm");
+        const itemDate = new Date(item.createdAt);
+        item.createdAt = format(itemDate, "yyyy-MM-dd HH:mm");
         return {
           ...item,
           currentSteps: "", // 当前步骤名称
@@ -518,6 +520,7 @@ const polling = async () => {
           item.successed = false;
           item.progress = item.subProgress;
         }
+        console.log("item", item);
       }
       // console.log(response.data);
     }
@@ -596,7 +599,7 @@ const caseDetailFunc = async (item: TableDataItem) => {
     }
   } catch (e) {
     showSnackbar({
-      message: `获取案卷${item.case_number}详情失败`,
+      message: `获取案卷${item.caseNumber}详情失败`,
       type: "error",
     });
     console.log("mainDashboard.vue: getProgerss", e);
@@ -604,9 +607,9 @@ const caseDetailFunc = async (item: TableDataItem) => {
   // 添加近期处理
   const recentItem = {
     id: item.id,
-    case_number: item.case_number,
-    case_suspect: item.case_suspect,
-    case_reason: item.case_reason,
+    case_number: item.caseNumber,
+    case_suspect: item.caseSuspect,
+    case_reason: item.caseReason,
   };
   addRecentList(recentItem);
   caseDetailLoading.value = false;
@@ -619,14 +622,14 @@ const caseDeleteFunc = async (item: TableDataItem) => {
     deleteLoading.value = true;
     await deleteCase(item.id);
     showSnackbar({
-      message: `案卷${item.case_number}删除成功`,
+      message: `案卷${item.caseNumber}删除成功`,
       type: "success",
     });
     await queryForCasesFunc();
   } catch (e) {
     console.error("mainDashboard.vue: deleteCase", e);
     showSnackbar({
-      message: `案卷 ${item.case_number} 删除失败`,
+      message: `案卷 ${item.caseNumber} 删除失败`,
       type: "error",
     });
   }
@@ -635,43 +638,43 @@ const caseDeleteFunc = async (item: TableDataItem) => {
 
 const editLoading = ref<boolean>(false);
 const copyInfo = ref<{
-  case_id: number;
-  case_number: string | null;
-  case_reason: string | null;
-  case_suspect: string | null;
+  caseId: number;
+  caseNumber: string | null;
+  caseReason: string | null;
+  caseSuspect: string | null;
 }>({
-  case_id: 0,
-  case_number: null,
-  case_reason: null,
-  case_suspect: null,
+  caseId: 0,
+  caseNumber: null,
+  caseReason: null,
+  caseSuspect: null,
 });
 // 保留item的副本
 const editCaseEnter = (item: TableDataItem) => {
-  copyInfo.value.case_id = item.id;
-  copyInfo.value.case_number = item.case_number;
-  copyInfo.value.case_reason = item.case_reason;
-  copyInfo.value.case_suspect = item.case_suspect;
+  copyInfo.value.caseId = item.id;
+  copyInfo.value.caseNumber = item.caseNumber;
+  copyInfo.value.caseReason = item.caseReason;
+  copyInfo.value.caseSuspect = item.caseSuspect;
 };
 
 // 案卷编辑按钮
 const caseEditFunc = async (item: TableDataItem) => {
   if (
-    copyInfo.value.case_number === item.case_number &&
-    copyInfo.value.case_reason === item.case_reason &&
-    copyInfo.value.case_suspect === item.case_suspect
+    copyInfo.value.caseNumber === item.caseNumber &&
+    copyInfo.value.caseReason === item.caseReason &&
+    copyInfo.value.caseSuspect === item.caseSuspect
   ) {
     return;
   }
   const editData = {
-    case_number: copyInfo.value.case_number,
-    case_reason: copyInfo.value.case_reason,
-    case_suspect: copyInfo.value.case_suspect,
+    case_number: copyInfo.value.caseNumber,
+    case_reason: copyInfo.value.caseReason,
+    case_suspect: copyInfo.value.caseSuspect,
   };
   try {
     editLoading.value = true;
-    await editCaseInfo(copyInfo.value.case_id, editData);
+    await editCaseInfo(copyInfo.value.caseId, editData);
     showSnackbar({
-      message: `案卷${copyInfo.value.case_number}修改成功`,
+      message: `案卷${copyInfo.value.caseNumber}修改成功`,
       type: "success",
     });
 
