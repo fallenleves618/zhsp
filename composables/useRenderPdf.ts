@@ -123,8 +123,8 @@ export function useRenderPdf(options: RenderPdfOptions) {
   // 处理页面插入
   const handlePageIntersection = debounce(
     (pageNum: number) => {
-      console.log("handlePageIntersection:", pageNum);
-      console.log("totalPages", totalPages.value);
+      // console.log("handlePageIntersection:", pageNum);
+      // console.log("totalPages", totalPages.value);
       // 更新当前页
       currentPage.value = pageNum;
       const newPageVisibility = Array(totalPages.value).fill(false);
@@ -162,11 +162,11 @@ export function useRenderPdf(options: RenderPdfOptions) {
   // 初始化渲染
   const initRender = async () => {
     // 渲染第一页
-    console.log("initRender:", 0);
+    // console.log("initRender:", 0);
     await renderPage(0);
     // 获取第一页高度作为占位符
     const initHeight = pageHeights.value[0];
-    console.log("initHeight:", initHeight);
+    // console.log("initHeight:", initHeight);
     pageHeights.value = Array(totalPages.value).fill(initHeight);
   };
 

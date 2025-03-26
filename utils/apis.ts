@@ -16,7 +16,7 @@ export const useApis = () => {
     "relevanceLegalSearchUrl"
   );
   const similarCaseSearchUrl = createAxiosInstance("similarCaseSearchUrl");
-  console.log("runtimePublic", useRuntimeConfig().public);
+  // console.log("runtimePublic", useRuntimeConfig().public);
 
   const commomBase = "/procuration/api/case";
 

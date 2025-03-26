@@ -520,14 +520,14 @@ const polling = async () => {
           item.successed = false;
           item.progress = item.subProgress;
         }
-        console.log("item", item);
+        // console.log("item", item);
       }
       // console.log(response.data);
     }
   });
 
   await Promise.all(promise);
-  console.log("Promise caseList", pollingItems.value);
+  // console.log("Promise caseList", pollingItems.value);
   setTimeout(polling, 60000);
 };
 // 轮询进度状态管理

@@ -124,7 +124,7 @@ const setActiveMenu = debounce((pageId: number) => {
       return item["起始页"] <= pageId && item["结束页"] >= pageId;
     });
     if (find) {
-      console.log("setActiveMenu", find["起始页"]);
+      // console.log("setActiveMenu", find["起始页"]);
       defaultActived.value = [find["起始页"]];
       return;
     }
@@ -160,7 +160,7 @@ const scrollToRight = () => {
 watch(
   () => defaultActived.value,
   (newVal) => {
-    console.log("defaultActive", newVal);
+    // console.log("defaultActive", newVal);
     emit("updateMenuItem", newVal[0]);
   }
 );
