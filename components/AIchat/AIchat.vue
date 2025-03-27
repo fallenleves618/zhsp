@@ -126,12 +126,12 @@ import type { EventSourceMessage } from "@microsoft/fetch-event-source";
 // @ts-ignore
 import { marked } from "marked";
 import { useEncryption } from "~/utils/encryption";
-const {encode, decode} = useEncryption()
+const { encode, decode } = useEncryption();
 const { setEvidenceLists } = useEvidenceLists();
 const { showSnackbar } = useSnackbar();
 const router = useRouter();
 const route = useRoute();
-const queryId = decode(route.query.id as string)
+const queryId = decode(route.query.id as string);
 // 小图标拖拽配置相关
 const dragIcon = reactive({
   left: 60,
@@ -334,6 +334,7 @@ const submitSSE = () => {
         type: "error",
         message: "与服务器连接失败，请稍后重试",
       });
+      throw new Error("与服务器连接失败，请稍后重试", error);
     },
   };
   ChatStart(_url as "ask" | "query", _options);

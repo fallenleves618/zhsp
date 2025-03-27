@@ -514,9 +514,10 @@ const polling = async () => {
             ? progress_denominator
             : progress_numerator + 1;
         item.subProgress = (subProgressGet / progress_denominator) * 100;
-        if (result.status_code === 500) {
+        if (result.status_code === 500 || result.status_code === 666) {
           item.successed = false;
           item.progress = item.subProgress;
+          item.currentSteps = result.error_message;
         }
       }
       // console.log(response.data);
