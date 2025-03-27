@@ -481,7 +481,11 @@ watch(
 // 轮询实际内容
 const polling = async () => {
   const allFinished = pollingItems.value.every((item) => {
-    return item.status_code === 200 || item.status_code === 500;
+    return (
+      item.status_code === 200 ||
+      item.status_code === 500 ||
+      item.status_code === 666
+    );
   });
   if (allFinished) {
     return;
@@ -516,9 +520,10 @@ const polling = async () => {
             ? progress_denominator
             : progress_numerator + 1;
         item.subProgress = (subProgressGet / progress_denominator) * 100;
-        if (result.status_code === 500) {
+        if (result.status_code === 500 || result.status_code === 666) {
           item.successed = false;
           item.progress = item.subProgress;
+          item.currentSteps = result.error_message;
         }
         // console.log("item", item);
       }
