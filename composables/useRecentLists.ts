@@ -24,6 +24,13 @@ export const useRecentLists = () => {
       }
     }
   }
+  const deleteRecentList = (item: RecentListItem) => {
+    const filterArray = recenttLists.value.filter(
+      (itemIn) => itemIn.id !== item.id
+    );
+    recenttLists.value = filterArray;
+    storeRecentList();
+  };
   const storeRecentList = () => {
     if (!import.meta.server) {
       const userName = sessionStorage.getItem("userName");
@@ -46,6 +53,7 @@ export const useRecentLists = () => {
 
   return {
     recenttLists,
+    deleteRecentList,
     addRecentList,
   };
 };
