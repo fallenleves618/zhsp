@@ -514,9 +514,10 @@ const polling = async () => {
             ? progress_denominator
             : progress_numerator + 1;
         item.subProgress = (subProgressGet / progress_denominator) * 100;
-        if (result.status_code === 500) {
+        if (result.status_code === 500 || result.status_code === 666) {
           item.successed = false;
           item.progress = item.subProgress;
+          item.currentSteps = result.error_message;
         }
       }
       // console.log(response.data);
@@ -547,7 +548,7 @@ const pollingFinished = async () => {
   }
 };
 
-const { addRecentList } = useRecentLists();
+const { addRecentList, deleteRecentList } = useRecentLists();
 // 案卷详情按钮
 const caseDetailLoading = ref<boolean>(false);
 const router = useRouter();
@@ -622,6 +623,13 @@ const caseDeleteFunc = async (item: TableDataItem) => {
       message: `案卷${item.case_number}删除成功`,
       type: "success",
     });
+    const recentItem = {
+      id: item.id,
+      case_number: item.case_number,
+      case_suspect: item.case_suspect,
+      case_reason: item.case_reason,
+    };
+    deleteRecentList(recentItem);
     await queryForCasesFunc();
   } catch (e) {
     console.error("mainDashboard.vue: deleteCase", e);
