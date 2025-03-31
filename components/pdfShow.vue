@@ -54,7 +54,6 @@
       <div class="pdf-out">
         <div class="pdf-in">
           <div ref="pdfOutContainerRef" class="pdf-out-container">
-            <div></div>
             <!-- 每一页的渲染占位符 -->
             <div
               v-for="renderId in totalPages"
