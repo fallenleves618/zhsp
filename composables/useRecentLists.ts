@@ -55,5 +55,6 @@ export const useRecentLists = () => {
     recenttLists,
     deleteRecentList,
     addRecentList,
+    deleteRecentList,
   };
 };

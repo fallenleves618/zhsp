@@ -630,11 +630,12 @@ const caseDeleteFunc = async (item: TableDataItem) => {
       message: `案卷${item.caseNumber}删除成功`,
       type: "success",
     });
+
     const recentItem = {
       id: item.id,
-      case_number: item.case_number,
-      case_suspect: item.case_suspect,
-      case_reason: item.case_reason,
+      case_number: item.caseNumber,
+      case_suspect: item.caseSuspect,
+      case_reason: item.caseReason,
     };
     deleteRecentList(recentItem);
     await queryForCasesFunc();
