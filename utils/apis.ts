@@ -58,6 +58,11 @@ export const useApis = () => {
     });
   };
 
+  // 测试用图片验证码
+  const getVerificationCode = () => {
+    return backEndUrl.get("/account/getVerificationCode");
+  };
+
   // 根据caseId和步骤获取结果
   const getOcrDataByStep = (
     caseId: number,
@@ -166,6 +171,7 @@ export const useApis = () => {
     uploadFile,
     uploadContinue,
     loginByAccount,
+    getVerificationCode,
     getOcrDataByStep,
     getProgress,
     editOcrResult,

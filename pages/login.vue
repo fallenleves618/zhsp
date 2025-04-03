@@ -17,6 +17,7 @@
           <div class="welcome-title">欢迎使用智能检察系统</div>
           <div>
             <v-text-field
+              hide-details
               color="secondary"
               v-model="user.name"
               :loading="loginLoading"
@@ -28,6 +29,7 @@
           </div>
           <div>
             <v-text-field
+              hide-details
               @keydown.enter="loginFunc"
               color="secondary"
               v-model="user.password"
@@ -45,6 +47,32 @@
                   @click="showPassword = !showPassword"
                 />
               </template>
+            </v-text-field>
+          </div>
+          <div style="width: 100%">
+            <div style="display: flex; height: 20%; margin-bottom: 10px">
+              <v-img
+                alt="验证码图片"
+                position="left"
+                @click="getCode"
+                :src="imageSrc"
+              >
+              </v-img>
+              <span style="margin-left: 10px"
+                >{{ remainTimes }}秒后自动刷新</span
+              >
+            </div>
+            <v-text-field
+              width="50%"
+              hide-details
+              color="secondary"
+              v-model="codeInput"
+              :loading="loginLoading"
+              :disabled="loginLoading"
+              density="compact"
+              label="验证码"
+              variant="outlined"
+            >
             </v-text-field>
           </div>
           <div>
@@ -65,7 +93,7 @@
 <script setup lang="ts">
 import { useSnackbar } from "~/composables/useSnackbar";
 
-const { loginByAccount } = useApis();
+const { loginByAccount, getVerificationCode } = useApis();
 
 const user = ref<{ name: string; password: string }>({
   name: "",
@@ -78,22 +106,40 @@ const loginLoading = ref<boolean>(false);
 const router = useRouter();
 const loginFunc = async () => {
   let formData = new FormData();
-  if (user.value.name && user.value.password) {
+  if (
+    user.value.name &&
+    user.value.password &&
+    codeInput.value &&
+    keyGet.value
+  ) {
     // formData.append("username", user.value.name);
     // formData.append("password", user.value.password);
     const UserData = {
       username: user.value.name,
       password: user.value.password,
+      key: keyGet.value,
+      code: codeInput.value,
     };
     loginLoading.value = true;
     try {
       const response = await loginByAccount(UserData);
       if (!response.data.success) {
-        showSnackbar({
-          message: "账户或密码错误",
-          type: "error",
-        });
+        if (response.data.code === 9999) {
+          showSnackbar({
+            message: "验证码错误",
+            type: "error",
+          });
+        } else {
+          showSnackbar({
+            message: "账户或密码错误",
+            type: "error",
+          });
+        }
       } else {
+        showSnackbar({
+          message: "登录成功",
+          type: "success",
+        });
         router.push("mainDashboard");
         sessionStorage.setItem("userName", user.value.name);
         sessionStorage.setItem("token", response.data.data.token);
@@ -108,9 +154,49 @@ const loginFunc = async () => {
     }
     user.value.name = "";
     user.value.password = "";
+    codeInput.value = "";
     loginLoading.value = false;
   }
 };
+
+const imageSrc = ref<string>("#");
+const keyGet = ref<string>("");
+const codeInput = ref<string>("");
+const counter = ref<NodeJS.Timeout | number | null>(null);
+const getCode = async () => {
+  try {
+    const response = await getVerificationCode();
+    imageSrc.value = response.data.data.image;
+    keyGet.value = response.data.data.key;
+    // console.log("getcode", response.data);
+    // console.log("imageSrc", imageSrc.value);
+    // console.log("codeKey", keyGet.value);
+    restCounter();
+  } catch (e) {
+    console.error("login.vue:  getVerificationCode", e);
+  }
+};
+
+const remainTimes = ref<number>(60);
+const restCounter = () => {
+  if (counter) {
+    clearInterval(counter.value as number);
+  }
+
+  remainTimes.value = 60;
+
+  counter.value = setInterval(() => {
+    remainTimes.value--;
+    if (remainTimes.value <= 0) {
+      clearInterval(counter.value as number);
+      getCode();
+    }
+  }, 1000);
+};
+
+onMounted(() => {
+  getCode();
+});
 </script>
 
 <style lang="scss" scoped>
