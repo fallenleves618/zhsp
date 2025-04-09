@@ -98,6 +98,10 @@ const loginFunc = async () => {
           type: "error",
         });
       } else {
+        showSnackbar({
+          message: "登录成功",
+          type: "success",
+        });
         router.push("mainDashboard");
         sessionStorage.setItem("userName", user.value.name);
         sessionStorage.setItem("token", response.data.data);
@@ -111,9 +115,15 @@ const loginFunc = async () => {
     }
     user.value.name = "";
     user.value.password = "";
+    codeInput.value = "";
     loginLoading.value = false;
   }
 };
+
+const imageSrc = ref<string>("#");
+const codeInput = ref<string>("");
+
+const remainTimes = ref<number>(60);
 </script>
 
 <style lang="scss" scoped>

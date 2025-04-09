@@ -1,0 +1,18 @@
+services:
+  lbook-nuxt3-old:
+    build: ./lbook-nuxt3-old
+    ports:
+      - 8089:3033
+    volumes:
+      - ./lbook-nuxt3-old/.output:/app/.output
+      - ./lbook-nuxt3-old/ecosystem.config.cjs:/app/ecosystem.config.cjs
+      - ./lbook-nuxt3-old/logs:/app/logs
+
+  lbook-nuxt3-new:
+    build: ./lbook-nuxt3-new
+    ports:
+      - 8090:3033
+    volumes:
+      - ./lbook-nuxt3-new/.output:/app/.output
+      - ./lbook-nuxt3-new/ecosystem.config.cjs:/app/ecosystem.config.cjs
+      - ./lbook-nuxt3-new/logs:/app/logs

@@ -15,11 +15,12 @@ interface EventSourceOptions {
 
 export const useEventSource = () => {
   const runtime = useRuntimeConfig();
+  const commomBase = "/procuration/api/case";
   const ChatStart = (
     chatType: "ask" | "query",
     options: EventSourceOptions
   ) => {
-    const url = runtime.public.backEndUrl + "/case/chat/" + chatType;
+    const url = runtime.public.backEndUrl + `${commomBase}/chat/` + chatType;
     const { body, signal, onOpen, onMessage, onClose, onError } = options;
 
     if (!(body instanceof FormData)) {

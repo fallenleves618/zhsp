@@ -182,15 +182,6 @@ const { encode, decode } = useEncryption();
 const route = useRoute();
 const queryIsUpload = ref(decode(route.query.isUpload as string));
 const isToUpload = ref<boolean>(Boolean(Number(queryIsUpload.value)));
-// watch(
-//   () => route.query.isUpload,
-//   (newVal) => {
-//     console.log("queerIsUpload", newVal);
-//     const isUpload = decode(newVal as string);
-//     console.log("isUpload", isUpload);
-//     isToUpload.value = Boolean(Number(isUpload));
-//   }
-// );
 const activeBtn = ref<number>(0);
 const modulesList = ref<moduleItem[]>([
   {

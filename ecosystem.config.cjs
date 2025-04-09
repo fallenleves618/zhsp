@@ -18,7 +18,7 @@ module.exports = {
         NUXT_PUBLIC_UPLOAD_BY_NUM_URL: "http://143.150.82.218:8082",
         NUXT_PUBLIC_RELEVANCE_LEGAL_SEARCH_URL: "http://47.113.151.240:8080",
         NUXT_PUBLIC_SIMILAR_CASE_SEARCH_URL: "http://47.120.59.59:9002",
-        NUXT_PUBLIC_APP_BASE_URL: "/",
+        NUXT_PUBLIC_APP_BASE_URL: "/nuxtNew/",
       },
       log_date_format: "YYYY-MM-DD HH:mm X",
       out_file: "logs/out.log",

@@ -17,20 +17,22 @@ export const useApis = () => {
     "relevanceLegalSearchUrl"
   );
   const similarCaseSearchUrl = createAxiosInstance("similarCaseSearchUrl");
-  console.log("runtimePublic", useRuntimeConfig().public);
+  // console.log("runtimePublic", useRuntimeConfig().public);
+
+  const commomBase = "/procuration/api/case";
+
   // 获取案卷列表
   const getDashboardList = (data: object): Promise<AxiosResponse> => {
-    return backEndUrl.get("/case/", {
+    return backEndUrl.get(`${commomBase}`, {
       params: data,
     });
   };
-
   // 通用上传文件及OCR启动
   const uploadFile = (
     data: object,
     signal: AbortSignal
   ): Promise<AxiosResponse> => {
-    return backEndUrl.post("/case/ocr-start", data, {
+    return backEndUrl.post(`${commomBase}/ocr-start`, data, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -43,7 +45,7 @@ export const useApis = () => {
     data: object,
     signal: AbortSignal
   ): Promise<AxiosResponse> => {
-    return backEndUrl.post("/case/continue", data, {
+    return backEndUrl.post(`${commomBase}/continue`, data, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -67,12 +69,17 @@ export const useApis = () => {
     });
   };
 
+  // 测试用图片验证码
+  const getVerificationCode = () => {
+    return backEndUrl.get("/account/getVerificationCode");
+  };
+
   // 根据caseId和步骤获取结果
   const getOcrDataByStep = (
     caseId: number,
     step: string
   ): Promise<AxiosResponse> => {
-    return backEndUrl.get(`/case/ocr-result/${caseId}`, {
+    return backEndUrl.get(`${commomBase}/ocr-result/${caseId}`, {
       params: {
         step,
       },
@@ -85,12 +92,15 @@ export const useApis = () => {
     step: string,
     data: object
   ): Promise<AxiosResponse> => {
-    return backEndUrl.post(`/case/ocr-result/${caseId}?step=${step}`, data);
+    return backEndUrl.post(
+      `${commomBase}/ocr-result/${caseId}?step=${step}`,
+      data
+    );
   };
 
   // 获取进度条
   const getProgress = (case_id: number) => {
-    return backEndUrl.get("case/get-progress", {
+    return backEndUrl.get(`${commomBase}/get-progress`, {
       params: {
         case_id,
       },
@@ -102,12 +112,12 @@ export const useApis = () => {
     caseId: number,
     data: object
   ): Promise<AxiosResponse> => {
-    return backEndUrl.put(`/case/${caseId}/`, data);
+    return backEndUrl.put(`${commomBase}/${caseId}/`, data);
   };
 
   // 删除案卷
   const deleteCase = (caseId: number): Promise<AxiosResponse> => {
-    return backEndUrl.delete(`/case/delete/${caseId}`);
+    return backEndUrl.delete(`${commomBase}/delete/${caseId}`);
   };
 
   // 根据部门受案号上传案卷
@@ -122,7 +132,7 @@ export const useApis = () => {
     caseId: string,
     type: number
   ): Promise<AxiosResponse> => {
-    return backEndUrl.get(`/case/chat-history/${caseId}?type=${type}`);
+    return backEndUrl.get(`${commomBase}/chat-history/${caseId}?type=${type}`);
   };
 
   // 获取文件名
@@ -172,6 +182,7 @@ export const useApis = () => {
     uploadFile,
     uploadContinue,
     loginByAccount,
+    getVerificationCode,
     getOcrDataByStep,
     getProgress,
     editOcrResult,
