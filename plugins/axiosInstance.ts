@@ -9,6 +9,7 @@ import type {
 interface BaseUrls {
   backEndUrl: string;
   commonAlgorithmEndUrl: string;
+  commonAlgorithmEndTestUrl: string;
   uploadByNumUrl: string;
   similarCaseSearchUrl: string;
   relevanceLegalSearchUrl: string;
