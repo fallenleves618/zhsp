@@ -254,6 +254,7 @@
                         :title="item.rule"
                         color="rgb(242,245,253)"
                         style="margin: 1rem auto"
+                        v-show="item.result === false"
                       >
                         <v-card-text>
                           <v-row dense>
