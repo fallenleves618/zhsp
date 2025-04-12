@@ -220,6 +220,11 @@ const modulesList = ref<moduleItem[]>([
     name: "类案检索",
     icon: "mdi-credit-card-search-outline",
   },
+  {
+    id: 8,
+    name: "AI制表",
+    icon: "mdi-table-edit",
+  },
 ]);
 
 const { getShowModuleIndex } = useModuleShow();

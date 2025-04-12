@@ -1,6 +1,7 @@
 <template>
   <div class="fileModule-container">
     <PdfShow
+      v-show="showModuleIndex !== 7"
       @updateMenuItem="updateMenuItem"
       :totalPages="totalPages"
       :ocrData="ocrDataGet"
@@ -19,6 +20,7 @@
     <InstrumentModule v-show="showModuleIndex === 4"></InstrumentModule>
     <LegalSearchOut v-show="showModuleIndex === 5"></LegalSearchOut>
     <SimilarCaseSearch v-show="showModuleIndex === 6"></SimilarCaseSearch>
+    <AIgraph v-show="showModuleIndex === 7"></AIgraph>
     <ClientOnly>
       <AIchat></AIchat>
     </ClientOnly>
