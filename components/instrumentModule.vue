@@ -448,7 +448,6 @@ import type {
   formatedData,
   formatedFileBody,
 } from "./instrumentModuleInterface";
-import { it } from "date-fns/locale";
 const { showSnackbar } = useSnackbar();
 const route = useRoute();
 
@@ -500,6 +499,12 @@ const getInstrument = async (id: number, step: string) => {
 
 const cancle = () => {
   isChanging.value = false;
+
+  formatedData.value?.forEach((item: formatedData) => {
+    item.body.forEach((bodyItem: formatedFileBody) => {
+      bodyItem.showInput = false;
+    });
+  });
   dataGet.value = JSON.parse(JSON.stringify(oldData.value));
   showSnackbar({
     type: "info",
