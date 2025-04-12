@@ -181,7 +181,7 @@ export const useApis = () => {
   ) => {
     return commonAlgorithmEndTestUrl.put("/run-all/AI-graph/maker", {
       id,
-      is_force: false,
+      is_force,
       format_list,
       graph_id,
     });
@@ -220,6 +220,14 @@ export const useApis = () => {
       query_context,
     });
   };
+
+  // 检察监督结果
+  // 参数 案件 ID
+  const aiCheckResult = (id: string) => {
+    return commonAlgorithmEndTestUrl.get("/run-all/check/check_result", {
+      params: { id },
+    });
+  };
   return {
     getDashboardList,
     uploadFile,
@@ -241,5 +249,6 @@ export const useApis = () => {
     aigraphList,
     aigraphResult,
     aiRewrite,
+    aiCheckResult,
   };
 };
