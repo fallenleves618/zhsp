@@ -198,26 +198,18 @@
                             density="compact"
                           ></v-textarea>
                         </v-col>
-                        <v-col cols="1">
+                        <v-col cols="3">
                           <v-row>
                             <v-col>
                               <v-btn
                                 @click="handleCancelRewrite(item)"
-                                variant="text"
-                                size="defalut"
-                                density="comfortable"
-                                icon="mdi-cancel"
+                                color="secondary"
                               >
+                                还原
                               </v-btn>
                             </v-col>
                             <v-col>
-                              <v-btn
-                                @click="handleRewrite(item)"
-                                variant="text"
-                                size="defalut"
-                                density="comfortable"
-                                icon="mdi-sync"
-                              ></v-btn>
+                              <v-btn @click="handleRewrite(item)"> 重写 </v-btn>
                             </v-col>
                           </v-row>
                         </v-col>
@@ -279,26 +271,18 @@
                             density="compact"
                           ></v-textarea>
                         </v-col>
-                        <v-col cols="1">
+                        <v-col cols="3">
                           <v-row>
                             <v-col>
                               <v-btn
                                 @click="handleCancelRewrite(item)"
-                                variant="text"
-                                size="defalut"
-                                density="comfortable"
-                                icon="mdi-cancel"
+                                color="secondary"
                               >
+                                还原
                               </v-btn>
                             </v-col>
                             <v-col>
-                              <v-btn
-                                @click="handleRewrite(item)"
-                                variant="text"
-                                size="defalut"
-                                density="comfortable"
-                                icon="mdi-sync"
-                              ></v-btn>
+                              <v-btn @click="handleRewrite(item)"> 重写</v-btn>
                             </v-col>
                           </v-row>
                         </v-col>
@@ -379,26 +363,18 @@
                             density="compact"
                           ></v-textarea>
                         </v-col>
-                        <v-col cols="1">
+                        <v-col cols="3">
                           <v-row>
                             <v-col>
                               <v-btn
                                 @click="handleCancelRewrite(item)"
-                                variant="text"
-                                size="defalut"
-                                density="comfortable"
-                                icon="mdi-cancel"
+                                color="secondary"
                               >
+                                还原
                               </v-btn>
                             </v-col>
                             <v-col>
-                              <v-btn
-                                @click="handleRewrite(item)"
-                                variant="text"
-                                size="defalut"
-                                density="comfortable"
-                                icon="mdi-sync"
-                              ></v-btn>
+                              <v-btn @click="handleRewrite(item)">重写</v-btn>
                             </v-col>
                           </v-row>
                         </v-col>
