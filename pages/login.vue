@@ -17,6 +17,7 @@
           <div class="welcome-title">欢迎使用智能检察系统</div>
           <div>
             <v-text-field
+              hide-details
               color="secondary"
               v-model="user.name"
               :loading="loginLoading"
@@ -28,6 +29,7 @@
           </div>
           <div>
             <v-text-field
+              hide-details
               @keydown.enter="loginFunc"
               color="secondary"
               v-model="user.password"
@@ -67,7 +69,6 @@ import { useSnackbar } from "~/composables/useSnackbar";
 //@ts-ignore
 import JSEncrypt from "jsencrypt/bin/jsencrypt.min.js";
 const { loginByAccount } = useApis();
-
 const user = ref<{ name: string; password: string }>({
   name: "",
   password: "",
@@ -115,15 +116,9 @@ const loginFunc = async () => {
     }
     user.value.name = "";
     user.value.password = "";
-    codeInput.value = "";
     loginLoading.value = false;
   }
 };
-
-const imageSrc = ref<string>("#");
-const codeInput = ref<string>("");
-
-const remainTimes = ref<number>(60);
 </script>
 
 <style lang="scss" scoped>

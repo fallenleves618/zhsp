@@ -20,6 +20,7 @@
                 >{{ key }}
               </v-tab>
               <v-tab value="量刑分析">量刑分析</v-tab>
+              <v-tab value="检察监督">检察监督</v-tab>
             </v-tabs>
           </div>
           <v-divider></v-divider>
@@ -241,6 +242,55 @@
                   </v-tabs-window>
                 </div>
               </v-tabs-window-item>
+              <v-tabs-window-item class="override-tab-item" value="检察监督">
+                <v-expansion-panels class="override-panels" variant="popout">
+                  <!-- <v-expansion-panel class="override-panel" title="监督规则">
+                  </v-expansion-panel> -->
+                  <v-expansion-panel class="override-panel" title="监督结果">
+                    <v-expansion-panel-text>
+                      <v-card
+                        v-for="(item, index) in oversightResults"
+                        :key="index"
+                        :title="item.rule"
+                        color="rgb(242,245,253)"
+                        style="margin: 1rem auto"
+                      >
+                        <v-card-text>
+                          <v-row dense>
+                            <v-col cols="6">
+                              涉及材料位置:
+                              <v-chip color="secondary">
+                                {{ item.pages }}
+                              </v-chip>
+                            </v-col>
+                            <v-col cols="6">
+                              是否通过监督:
+                              <v-chip color="secondary">
+                                {{ item.result ? "是" : "否" }}
+                              </v-chip>
+                            </v-col>
+                          </v-row>
+                        </v-card-text>
+                        <v-card-text>
+                          <v-row dense>
+                            <v-col cols="12">详细分析说明: </v-col>
+                            <v-col>
+                              <v-textarea
+                                readonly
+                                variant="outlined"
+                                auto-grow
+                                color="secondary"
+                                v-model="item.analysis_result"
+                              >
+                              </v-textarea>
+                            </v-col>
+                          </v-row>
+                        </v-card-text>
+                      </v-card>
+                    </v-expansion-panel-text>
+                  </v-expansion-panel>
+                </v-expansion-panels>
+              </v-tabs-window-item>
             </v-tabs-window>
           </v-card-text>
         </div>
@@ -258,9 +308,10 @@ import type {
 
 import { useSnackbar } from "#imports";
 import { useEncryption } from "~/utils/encryption";
-const {encode, decode} = useEncryption()
+import type { OversightResultItem } from "./analyzeModuleInterface";
+const { encode, decode } = useEncryption();
 const route = useRoute();
-const queryId = decode(route.query.id as string)
+const queryId = decode(route.query.id as string);
 const { showSnackbar } = useSnackbar();
 const cards = ref();
 const tabs = ref();
@@ -313,7 +364,7 @@ const dataSentencing = ref<DataSentencing | null>();
 // ],
 // }
 
-const { getOcrDataByStep } = useApis();
+const { getOcrDataByStep, aiCheckResult } = useApis();
 const { setEvidenceLists } = useEvidenceLists();
 const getAnalyzeResult = async () => {
   try {
@@ -327,10 +378,7 @@ const getAnalyzeResult = async () => {
 };
 const getSentencingAnalyze = async () => {
   try {
-    const responseSentencing = await getOcrDataByStep(
-      Number(queryId),
-      "6.1"
-    );
+    const responseSentencing = await getOcrDataByStep(Number(queryId), "6.1");
     if (responseSentencing.data.data) {
       if (
         responseSentencing.data.status_code === 201 ||
@@ -391,11 +439,45 @@ const selectSuspect = (item: string) => {
   }
 };
 
+const oversightResults = ref<OversightResultItem[]>([
+  {
+    rule: "对犯罪嫌疑人以外的人适用传唤",
+    result: true,
+    analysis_result: "暂无",
+    pages: "0-0",
+  },
+  {
+    rule: "证据是否链条完整",
+    result: false,
+    analysis_result:
+      "该条法律适用于嫌疑人的行为。根据案件情况，该条法律适用于嫌疑人的行为。根据案件情况，该条",
+    pages: "0-0",
+  },
+]);
+
+const getAICheckResult = async () => {
+  try {
+    if (queryId) {
+      const response = await aiCheckResult(queryId);
+      console.log("aiCheckResult", response.data);
+      if (response.data && response.data.status_code === 200) {
+        oversightResults.value = response.data.data;
+      } else {
+        showSnackbar({
+          message: response.data.message,
+          type: "error",
+        });
+      }
+    }
+  } catch (e) {
+    console.error("analyzeModule.vue: aiCheckResult", e);
+  }
+};
 // 复制功能
 const copyText = (text: string) => {
   try {
-      // console.log('test',navigator.clipboard)
-      // navigator.clipboard.writeText(text)
+    // console.log('test',navigator.clipboard)
+    // navigator.clipboard.writeText(text)
     // 创建一个临时的 textarea 元素
     const textarea = document.createElement("textarea");
     textarea.value = text;
@@ -410,7 +492,7 @@ const copyText = (text: string) => {
 
     // 根据复制结果显示消息
     if (success) {
-      console.log('Text copied to clipboard');
+      console.log("Text copied to clipboard");
       showSnackbar({
         message: "复制成功",
         type: "success",
@@ -420,16 +502,16 @@ const copyText = (text: string) => {
     }
   } catch (e) {
     console.error("analyzeModule.vue: copyText", e);
-      showSnackbar({
-        message: "复制失败，请手动复制",
-        type: "error",
-      });
-
+    showSnackbar({
+      message: "复制失败，请手动复制",
+      type: "error",
+    });
   }
 };
 onMounted(() => {
   getAnalyzeResult();
   getSentencingAnalyze();
+  getAICheckResult();
 });
 </script>
 <style scoped lang="scss">
@@ -579,6 +661,15 @@ onMounted(() => {
 
         .sub-tab-card {
           margin: 5% auto;
+        }
+      }
+    }
+    .override-tab-item {
+      overflow: auto;
+      .override-panels {
+        margin-top: 1rem;
+        .override-panel {
+          margin-bottom: 1rem;
         }
       }
     }

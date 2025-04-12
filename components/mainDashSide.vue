@@ -182,6 +182,17 @@
             ></v-file-input>
           </div>
         </div>
+        <v-card-text class="d-flex justify-center">
+          <div v-show="showDelayOption">
+            <p>文件数量超过50, 是否延迟到夜间开始分析</p>
+            <p>晚上开始处理, 明天早上就可以分析完毕</p>
+            <v-checkbox
+              v-model="delay"
+              color="secondary"
+              label="延迟分析"
+            ></v-checkbox>
+          </div>
+        </v-card-text>
 
         <v-card-actions class="d-flex justify-center">
           <v-btn
@@ -243,10 +254,17 @@ const triggerUpload = () => {
   fileInput.value?.click();
 };
 
+const delay = ref<boolean>(false);
+const showDelayOption = ref<boolean>(false);
 // 处理文件选择
 const handleFileChange = () => {
   if (files.value) {
     fileList.value = [...fileList.value, ...files.value];
+  }
+  if (files.value?.length && files.value.length >= 50) {
+    showDelayOption.value = true;
+  } else {
+    showDelayOption.value = false;
   }
 };
 
@@ -279,6 +297,7 @@ const uploadFilesFunc = async () => {
     fileList.value.forEach((file) => {
       formData.append("files", file);
     });
+    formData.append("delay", String(Number(delay.value)));
     isUpload.value = true;
     try {
       controller.value = new AbortController();
@@ -306,6 +325,11 @@ const uploadFilesFunc = async () => {
           duration: 2000,
         });
         console.error("mainDashSide.vue: uploadFiles", e.name);
+      } else if (e.message === "请求超时，请稍后再试") {
+        showSnackbar({
+          message: e.message,
+          type: "error",
+        });
       } else {
         showSnackbar({
           message: "案卷上传失败",

@@ -10,15 +10,15 @@ html {
   font-size: 16px;
 }
 
-body, #__nuxt {
+body,
+#__nuxt {
   min-width: 1100px;
   height: 100%;
   font-family: AlibbaPuHuiTi;
 }
 
-
-
-ul, ol {
+ul,
+ol {
   list-style: none;
 }
 
@@ -48,6 +48,7 @@ img {
 ::-webkit-scrollbar-thumb {
   background: #888; /* 滑块的背景颜色 */
   border-radius: 4px; /* 滑块的圆角 */
+  min-height: 40px;
 }
 
 /* 设置滚动条滑块在悬停时的样式 */

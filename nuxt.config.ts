@@ -23,6 +23,8 @@ export default defineNuxtConfig({
       unifiedLoginUrl: process.env.NUXT_PUBLIC_UNIFIED_LOGIN_URL,
       backEndUrl: process.env.NUXT_PUBLIC_BACK_END_URL,
       commonAlgorithmEndUrl: process.env.NUXT_PUBLIC_COMMON_ALGORITHM_END_URL,
+      commonAlgorithmEndTestUrl:
+        process.env.NUXT_PUBLIC_COMMON_ALGORITHM_END_TEST_URL,
       uploadByNumUrl: process.env.NUXT_PUBLIC_UPLOAD_BY_NUM_URL,
       similarCaseSearchUrl: process.env.NUXT_PUBLIC_SIMILAR_CASE_SEARCH_URL,
       relevanceLegalSearchUrl:

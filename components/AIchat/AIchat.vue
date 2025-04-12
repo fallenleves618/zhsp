@@ -370,7 +370,12 @@ const submitSSE = () => {
         type: "error",
         message: "与服务器连接失败，请稍后重试",
       });
-      throw new Error("与服务器连接失败，请稍后重试", error);
+      _controller.abort();
+      setEvidenceLists(doc_title.value);
+      chatContext.eventSoure = null;
+      isLoadingSSE.value = false;
+      chatContext.prompt = "";
+      throw new Error("与服务器连接失败", error);
     },
   });
   // const { ChatStart } = useEventSource();
