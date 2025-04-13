@@ -449,6 +449,7 @@ import type {
   formatedFileBody,
 } from "./instrumentModuleInterface";
 import { it } from "date-fns/locale";
+import { compileScript } from "vue/compiler-sfc";
 const { showSnackbar } = useSnackbar();
 const route = useRoute();
 
@@ -461,7 +462,7 @@ const { getOcrDataByStep, editOcrResult, getFileName, getFile, aiRewrite } =
 const dataGet = ref<dataGet>();
 const formatedData = ref<formatedData[]>();
 const oldData = ref<dataGet>();
-const fileName = ref([]);
+const fileName = ref<Record<string, any>>({});
 
 const getInstrument = async (id: number, step: string) => {
   try {
@@ -601,12 +602,15 @@ const getName = async () => {
       const _result = _response.data;
       fileName.value = _result.data;
     }
-  } catch (error) {}
+    console.log("fileName", fileName.value);
+  } catch (error) {
+    console.error("instrumentModule.vue: getName", error);
+  }
 };
 const download = async (index: number) => {
-  if (fileName.value.length === 0) {
+  if (!fileName.value) {
     await getName();
-    if (fileName.value.length === 0) {
+    if (!fileName) {
       showSnackbar({
         type: "error",
         message: "下载失败，请重试",
@@ -616,14 +620,17 @@ const download = async (index: number) => {
   }
   try {
     const _name = dataGet.value?.data[index].file_name.split(".")[0];
+    // console.log("_name", _name);
     if (_name) {
+      // console.log("fila ", fileName.value[_name][0]);
       const _response = await getFile(
         queryId,
         "final",
         _name,
-        fileName.value[Number(_name)][0],
+        fileName.value[_name][0],
         "blob"
       );
+      console.log("_response", _response);
       if (_response.data) {
         const _result = _response.data;
         if (_response.status !== 200) {
@@ -656,6 +663,7 @@ const download = async (index: number) => {
       }
     }
   } catch (error) {
+    console.error("instrumentModule.vue: download", error);
     showSnackbar({
       type: "error",
       message: "文书下载失败",
@@ -663,6 +671,7 @@ const download = async (index: number) => {
   }
 };
 onMounted(() => {
+  getName();
   getInstrument(Number(queryId), "5.1");
 });
 </script>
