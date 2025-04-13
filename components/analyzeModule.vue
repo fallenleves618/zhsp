@@ -441,19 +441,19 @@ const selectSuspect = (item: string) => {
 };
 
 const oversightResults = ref<OversightResultItem[]>([
-  {
-    rule: "对犯罪嫌疑人以外的人适用传唤",
-    result: true,
-    analysis_result: "暂无",
-    pages: "0-0",
-  },
-  {
-    rule: "证据是否链条完整",
-    result: false,
-    analysis_result:
-      "该条法律适用于嫌疑人的行为。根据案件情况，该条法律适用于嫌疑人的行为。根据案件情况，该条",
-    pages: "0-0",
-  },
+  // {
+  //   rule: "对犯罪嫌疑人以外的人适用传唤",
+  //   result: true,
+  //   analysis_result: "暂无",
+  //   pages: "0-0",
+  // },
+  // {
+  //   rule: "证据是否链条完整",
+  //   result: false,
+  //   analysis_result:
+  //     "该条法律适用于嫌疑人的行为。根据案件情况，该条法律适用于嫌疑人的行为。根据案件情况，该条",
+  //   pages: "0-0",
+  // },
 ]);
 
 const getAICheckResult = async () => {
