@@ -22,7 +22,8 @@
     <SimilarCaseSearch v-show="showModuleIndex === 6"></SimilarCaseSearch>
     <AIgraph v-show="showModuleIndex === 7"></AIgraph>
     <ClientOnly>
-      <AIchat></AIchat>
+      <!-- <AIchat></AIchat> -->
+      <AIchatNew></AIchatNew>
     </ClientOnly>
   </div>
 </template>
