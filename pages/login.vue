@@ -126,12 +126,7 @@ const loginFunc = async () => {
       if (!response.data.success) {
         if (response.data.code === 9999) {
           showSnackbar({
-            message: "验证码错误",
-            type: "error",
-          });
-        } else {
-          showSnackbar({
-            message: "账户或密码错误",
+            message: `${response.data.msg}`,
             type: "error",
           });
         }
