@@ -26,7 +26,7 @@
     <v-virtual-scroll ref="listRef" :items="messagesGet">
       <template #default="{ item }">
         <div
-          v-if="item.type === 2"
+          v-if="item.type % 2 === 1"
           style="display: flex; flex-direction: row-reverse; padding: 0.5rem"
         >
           <v-avatar
@@ -44,7 +44,7 @@
             </v-card-text>
           </v-card>
         </div>
-        <div v-if="item.type === 1" style="display: flex; padding: 0.5rem">
+        <div v-if="item.type % 2 === 0" style="display: flex; padding: 0.5rem">
           <v-avatar
             image="@/assets/images/chat/chat.png"
             size="x-large"
@@ -127,7 +127,7 @@ const { showSnackbar } = useSnackbar();
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import type { EventSourceMessage } from "@microsoft/fetch-event-source";
 import { VueWinBox } from "vue-winbox";
-import type { Message, Context } from "./AIchatInterface";
+import type { Message, Context, MessageElement } from "./AIchatInterface";
 const { encode, decode } = useEncryption();
 const route = useRoute();
 const queryId = decode(route.query.id as string);
@@ -186,6 +186,18 @@ const getHistory = async (type: number) => {
     console.log("history", response.data);
     if (response.data) {
       const _data = response.data;
+      _data.forEach((element: MessageElement) => {
+        console.log("element", element);
+        const message = {
+          text: element.text,
+          type: 1,
+          loading: false,
+        };
+        if (element.type % 2 === 0) {
+          message.type = 2;
+        }
+        messagesGet.value.push(message);
+      });
       // scrollToBottom();
     } //
   } catch (e) {
@@ -210,12 +222,12 @@ const submitSSE = () => {
   if (Context.value.prompt && Context.value.caseId) {
     messagesGet.value.push({
       text: Context.value.prompt,
-      type: 2,
+      type: 1,
       loading: false,
     });
     messagesGet.value.push({
       text: "",
-      type: 1,
+      type: 2,
       loading: true,
     });
     isLoadingSSE.value = true;
@@ -300,13 +312,13 @@ const dragIcon = reactive({
 const winboxRef = ref();
 const messagesGet = ref<Message[]>([
   {
-    text: "你好",
-    type: 1,
+    text: "我是小机器人,你好",
+    type: 2,
     loading: false,
   },
   {
     text: "你好呀",
-    type: 2,
+    type: 1,
     loading: false,
   },
 ]);

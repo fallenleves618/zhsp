@@ -31,3 +31,12 @@ export interface Context {
   //提问内容
   prompt: string;
 }
+
+export interface MessageElement {
+  id: number;
+  text: string;
+  type: number;
+  createdAt: string;
+  caseId: number;
+  references: [];
+}
