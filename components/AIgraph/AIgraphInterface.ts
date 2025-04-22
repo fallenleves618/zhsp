@@ -5,3 +5,8 @@ export interface TableHeader {
   sortable?: boolean;
   width?: string;
 }
+
+export interface GraphDataType {
+  title: string;
+  content: string;
+}

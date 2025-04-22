@@ -1,6 +1,6 @@
 <template>
   <div ref="AIgraphContainer" class="AIgraph-container">
-    <v-card width="100%">
+    <v-card color="rgb(242, 245, 253)" width="100%">
       <v-app-bar absolute height="4%" elevation="1">
         <template #prepend>
           <v-app-bar-nav-icon
@@ -114,45 +114,42 @@
           <v-list-item
             v-for="(index, item) in listItems"
             :key="item"
+            :value="item"
             @click="getAIGraphById(item)"
           >
             <template #title> {{ item }} </template>
           </v-list-item>
         </v-list>
       </v-navigation-drawer>
-      <v-card-item style="margin-top: 5%">
-        <!-- <v-data-table></v-data-table> -->
-        <div
-          style="height: auto; overflow-wrap: break-word"
-          v-html="parseMarkdown(markdownGraph)"
-        ></div>
+      <v-card-item :title="defaultActived[0]" style="margin-top: 5%">
+        <v-table>
+          <tbody>
+            <tr v-for="item in graphData" :key="item.title">
+              <td>{{ item.title }}</td>
+              <td>{{ item.content }}</td>
+            </tr>
+          </tbody>
+        </v-table>
       </v-card-item>
     </v-card>
   </div>
 </template>
 
 <script lang="ts" setup>
-import type { TableHeader } from "./AIgraphInterface";
 import { marked } from "marked";
+import type { GraphDataType } from "./AIgraphInterface";
 const { showSnackbar } = useSnackbar();
 const { aiGraphMaker, aigraphList, aigraphResult } = useApis();
 const { decode } = useEncryption();
 const route = useRoute();
 const caseId = decode(route.query.id as string);
-const headers: TableHeader[] = [
-  {
-    title: "表格名称",
-    key: "",
-  },
-];
 
 const AIgraphContainer = ref<HTMLDivElement | null>(null);
 const menuWidth = ref<number>(700);
 const menuIsShow = ref<boolean>(false);
 const listItems = ref<object>({});
 
-const markdownGraph = ref<string>("");
-const defaultOptions = ["嫌疑人", "日期", "编号", "关系", "类型"];
+const defaultOptions = ["嫌疑人姓名", "日期", "编号", "案件类型"];
 const getAIGraphLists = async () => {
   try {
     const response = await aigraphList(caseId);
@@ -172,14 +169,21 @@ const getAIGraphLists = async () => {
   }
 };
 
-const defaultActived = ref<string>("");
+const defaultActived = ref<string[]>([]);
+const markdownGraph = ref<string>("");
+const graphData = ref<GraphDataType[]>();
 const getAIGraphById = async (id: string) => {
   try {
-    defaultActived.value = id;
+    defaultActived.value = [id];
+    console.log("defaultActived", defaultActived.value);
     const response = await aigraphResult(caseId, id);
     if (response.data.status_code === 200) {
-      console.log("AIGraph", response.data.data.markdown);
+      console.log("AIGraph", response.data.data.dict);
       markdownGraph.value = response.data.data.markdown;
+      graphData.value = response.data.data.dict;
+    } else {
+      markdownGraph.value = "";
+      graphData.value = [];
     }
   } catch (e) {
     console.error("AIgraph.vue: aigraphResult", e);
@@ -210,7 +214,8 @@ const AddAIGraph = async () => {
       console.log("aiGraphMaker", response.data);
       markdownGraph.value = response.data.data.markdown;
       await getAIGraphLists();
-      defaultActived.value = newGraphId.value;
+      defaultActived.value = [newGraphId.value];
+      console.log("defa ", defaultActived.value);
     } catch (e) {
       console.error("AIgraph.vue: ", e);
     }
