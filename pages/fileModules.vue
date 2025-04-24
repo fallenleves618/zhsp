@@ -101,9 +101,16 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.case-title {
+  font-size: 1.25rem;
+  font-weight: 400;
+  display: flex;
+  gap: 3rem;
+  margin: 0 1rem;
+}
 .fileModule-container {
   width: 100%;
-  height: 94%;
+  height: 92%;
   display: flex;
   justify-content: center;
   gap: 0.5%;

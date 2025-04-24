@@ -21,7 +21,20 @@
                   {{ currentPath }}
                 </strong>
               </p>
+              <span
+                >案卷名称:
+                <strong>
+                  {{ caseName }}
+                </strong>
+              </span>
+              <span
+                >嫌疑人:
+                <strong>
+                  {{ caseSuspect }}
+                </strong>
+              </span>
             </div>
+
             <div class="user-container">
               <v-menu>
                 <template v-slot:activator="{ props }">
@@ -61,8 +74,14 @@ const route = useRoute();
 const router = useRouter();
 const snackbarRef = provideSnackbar();
 
+const caseName = route.query.caseName as string;
+const caseSuspect = route.query.caseSuspect as string;
 const isLogin = ref<boolean>(false);
 const currentPath = ref<string | undefined>("");
+
+useHead({
+  titleTemplate: () => (caseName ? `${caseName}` : "案卷详情"),
+});
 
 const checkLogin = () => {
   // console.log('route.path',route.path);
@@ -149,7 +168,7 @@ watch(
         .route-style {
           display: flex;
           align-items: center;
-          gap: 1rem;
+          gap: 4rem;
           margin: 0.75rem;
 
           .icon-style {
