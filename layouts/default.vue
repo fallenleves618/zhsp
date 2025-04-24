@@ -21,6 +21,18 @@
                   {{ currentPath }}
                 </strong>
               </p>
+              <span
+                >案卷名称:
+                <strong>
+                  {{ caseName }}
+                </strong>
+              </span>
+              <span
+                >嫌疑人:
+                <strong>
+                  {{ caseSuspect }}
+                </strong>
+              </span>
             </div>
             <div class="user-container">
               <v-menu>
@@ -61,6 +73,12 @@ const route = useRoute();
 const router = useRouter();
 const snackbarRef = provideSnackbar();
 
+const caseName = route.query.caseName as string;
+const caseSuspect = route.query.caseSuspect as string;
+
+useHead({
+  titleTemplate: () => (caseName ? `${caseName}` : "案卷详情"),
+});
 const isLogin = ref<boolean>(false);
 const currentPath = ref<string | undefined>("");
 
