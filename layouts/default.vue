@@ -58,6 +58,9 @@
             </div>
           </div>
           <NuxtPage />
+            <div style="margin-top: 0.5rem;">
+          深度合成服务算法备案号：网信算备440105758312001250015号
+            </div>
         </div>
       </div>
     </v-app>
@@ -80,7 +83,7 @@ const isLogin = ref<boolean>(false);
 const currentPath = ref<string | undefined>("");
 
 useHead({
-  titleTemplate: () => (caseName ? `${caseName}` : "案卷详情"),
+  titleTemplate: () => (caseName ? `${caseName}` : "案卷"),
 });
 
 const checkLogin = () => {
@@ -158,7 +161,7 @@ watch(
 
     .main-container {
       width: 100%;
-      height: 100vh;
+      height: 97vh;
 
       .top-container {
         @include flex-center-between;
