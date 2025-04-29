@@ -232,6 +232,149 @@
                 </template>
               </v-dialog>
             </v-btn>
+                        <v-btn
+              variant="text"
+              @click="showUploadDialog()"
+              :active="showUpload"
+              :ripple="false"
+              rounded="lg"
+              >断点续传</v-btn
+            >
+            <v-dialog width="35%" height="70%" v-model="showUpload" opacity="0">
+              <v-card :loading="isUpload">
+                <!-- <template #title> 抱歉, 阅读识别失败</template> -->
+                <template #append>
+                  <v-icon @click="showUploadDialog">mdi-close</v-icon>
+                </template>
+
+                <div
+                  style="
+                    position: relative;
+                    width: 90%;
+                    margin: 0 auto;
+                    height: 70%;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: start;
+                    background-color: #f9fafc;
+                    border-radius: 5px;
+                    border: 1px solid #e6e7eb;
+                  "
+                  :style="{
+                    cursor: isUpload ? 'not-allowed' : 'default',
+                    pointerEvents: isUpload ? 'none' : 'auto',
+                  }"
+                >
+                  <p style="color: #999999; margin-top: 0.5rem">
+                    只能上传doc/docx文件或PDF文件, 可上多个文件
+                  </p>
+                  <!-- 预览已上传的文件 -->
+                  <div
+                    style="
+                      width: 95%;
+                      display: flex;
+                      gap: 0.25rem;
+                      flex-wrap: wrap;
+                      overflow: auto;
+                      height: 40%;
+                    "
+                  >
+                    <v-chip
+                      v-for="(file, index) in fileList"
+                      :key="file.name"
+                      closable
+                      @click:close="removeFile(index)"
+                    >
+                      {{ file.name }}
+                    </v-chip>
+                  </div>
+                  <!-- 拖拽上传区域 -->
+                  <div
+                    style="
+                      position: absolute;
+                      height: 45%;
+                      width: 95%;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      background-color: #ffff;
+                      border-radius: 5px;
+                      border: 1px solid #e6e7eb;
+                      bottom: 0.75rem;
+                    "
+                  >
+                    <div
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                      "
+                      @click="triggerUpload"
+                      @dragover.prevent="onDragOver"
+                      @dragleave="onDragLeave"
+                      @drop.prevent="onDrop"
+                    >
+                      <v-icon size="60" color="secondary"
+                        >mdi-cloud-upload</v-icon
+                      >
+                      <p style="color: #999999">点击图标或拖拽文件到这里上传</p>
+                      <p style="color: #000000">
+                        上传的文件中找不到起诉意见书/提请批准逮捕书
+                      </p>
+                      <p>请在此补充上传文书或包含该文书的案卷</p>
+                      <p>或退出后重新全部上传</p>
+                      <p style="color: #000000">
+                        （文件中需要含有起诉意见书或提请批准逮捕书）
+                      </p>
+                    </div>
+
+                    <!-- 隐藏的 v-file-input -->
+                    <v-file-input
+                      ref="fileInput"
+                      v-model="files"
+                      accept=".doc,.docx,.pdf"
+                      multiple
+                      style="display: none"
+                      @update:model-value="handleFileChange"
+                    ></v-file-input>
+                  </div>
+                </div>
+
+                <v-card-actions class="d-flex justify-center">
+                  <v-btn
+                    :ripple="false"
+                    :style="
+                      !showUpload
+                        ? 'background-color: #66B7FD; color: white;'
+                        : ''
+                    "
+                    @click="cancelUploadFiles"
+                    width="30%"
+                    size="large"
+                    variant="outlined"
+                    rounded="lg"
+                    >终止上传</v-btn
+                  >
+                  <v-btn
+                    @click="uploadFilesFunc(item)"
+                    :loading="isUpload"
+                    :ripple="false"
+                    width="30%"
+                    size="large"
+                    variant="outlined"
+                    rounded="lg"
+                    :style="
+                      !showUpload
+                        ? 'background-color: #66B7FD; color: white;'
+                        : ''
+                    "
+                    >添加</v-btn
+                  >
+                </v-card-actions>
+              </v-card>
+            </v-dialog>
           </template>
         </v-data-table>
         <v-divider></v-divider>
@@ -240,7 +383,7 @@
           v-model="queryData.page"
           :length="totalPages"
           :total-visible="10"
-        >
+        >gg
         </v-pagination>
       </client-only>
     </v-card>
@@ -253,7 +396,7 @@ import { useEncryption } from "~/utils/encryption";
 // import urls from 'public/config.json'
 
 const { encode, decode } = useEncryption();
-const { getDashboardList, getProgress, editCaseInfo, deleteCase } = useApis();
+const { getDashboardList, getProgress, editCaseInfo, deleteCase,uploadContinue } = useApis();
 const { showSnackbar } = useSnackbar();
 const { updateStatus, setProgersssUpdateStatus } = useUpdateStatus();
 const queryLoading = ref<boolean>(false);
@@ -703,6 +846,113 @@ const caseEditFunc = async (item: TableDataItem) => {
   editLoading.value = false;
 };
 
+// 续传
+
+const isUpload = ref<boolean>(false);
+const showUpload = ref<boolean>(false);
+const showUploadDialog = () => {
+  showUpload.value = !showUpload.value;
+};
+
+const files = ref<File[] | null>(null);
+const fileInput = ref<InstanceType<typeof HTMLInputElement> | null>(null);
+const fileList = ref<File[]>([]);
+const isDragging = ref<boolean>(false);
+
+// 触发 v-file-input
+const triggerUpload = () => {
+  fileInput.value?.click();
+};
+
+// 处理文件选择
+const handleFileChange = () => {
+  if (files.value) {
+    fileList.value = [...fileList.value, ...files.value];
+  }
+};
+
+// 移除文件
+const removeFile = (index: number) => {
+  fileList.value.splice(index, 1);
+};
+
+// 拖拽文件事件
+const onDragOver = () => {
+  isDragging.value = true;
+};
+const onDragLeave = () => {
+  isDragging.value = false;
+};
+const onDrop = (event: DragEvent) => {
+  isDragging.value = false;
+  if (event.dataTransfer?.files) {
+    fileList.value = [
+      ...fileList.value,
+      ...Array.from(event.dataTransfer.files),
+    ];
+  }
+};
+const controller = ref<AbortController | null>(null);
+// const caseId = route.query.id as string;
+// const decodeCaseId = decode(caseId);
+// console.log('decodeCaseId', decodeCaseId)
+const uploadFilesFunc = async (item: TableDataItem) => {
+  if (fileList.value.length) {
+    const formData = new FormData();
+    fileList.value.forEach((file) => {
+      formData.append("files", file);
+    });
+    // const decodeCaseId = decode(caseId);
+    formData.append("case_id", item.id.toString());
+    isUpload.value = true;
+    try {
+      controller.value = new AbortController();
+      const signal = controller.value.signal;
+      const response = await uploadContinue(formData, signal);
+      if (response?.data?.case_id) {
+        showSnackbar({
+          message: `文件补充上传成功`,
+          type: "success",
+          duration: 2000,
+        });
+      } else {
+        showSnackbar({
+          message: "文件补充上传成功, 正在排队",
+          type: "success",
+          duration: 2000,
+        });
+      }
+    } catch (e: any) {
+      if (e.name === "CanceledError") {
+        showSnackbar({
+          message: "文件补充上传取消",
+          type: "info",
+          duration: 2000,
+        });
+        console.error("mainDashSide.vue: uploadContinue", e.name);
+      } else {
+        showSnackbar({
+          message: "文件补充上传失败",
+          type: "error",
+          duration: 2000,
+        });
+        console.error("mainDashSide.vue: uploadContinue", e);
+      }
+    }
+    isUpload.value = false;
+    fileList.value = [];
+    files.value = null;
+    fileInput.value = null;
+    controller.value = null;
+  }
+};
+
+const cancelUploadFiles = () => {
+  if (!controller.value) {
+    return;
+  }
+  controller.value.abort();
+};
 onMounted(() => {
   queryForCasesFunc();
 });
