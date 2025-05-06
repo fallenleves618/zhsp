@@ -382,7 +382,7 @@
           v-model="queryData.page"
           :length="totalPages"
           :total-visible="10"
-          >
+        >
         </v-pagination>
       </client-only>
     </v-card>
@@ -738,7 +738,8 @@ const caseDetailFunc = async (item: TableDataItem) => {
         const encodeId = encode(item.id.toString());
         const encodeIsUpload = encode(isUpload.toString());
         // const url = `${window.location.origin}${runtime.public.appBaseURL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`;
-        const url = `${window.location.origin}${runtime.public.appBaseURL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}&caseName=${item.caseReason}&caseSuspect=${item.caseSuspect}`;
+        // const url = `${window.location.origin}${runtime.public.appBaseURL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}&caseName=${item.caseReason}&caseSuspect=${item.caseSuspect}`;
+        const url = `${window.location.origin}/fileModules?id=${encodeId}&isUpload=${encodeIsUpload}&caseName=${item.caseReason}&caseSuspect=${item.caseSuspect}`;
         // const url = `${window.location.origin}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`;
         console.log("mainDashboard", url);
         window.open(url, "_blank");
