@@ -21,13 +21,14 @@
                   {{ currentPath }}
                 </strong>
               </p>
-              <span
+              <span v-show="caseName"
                 >案卷名称:
                 <strong>
                   {{ caseName }}
                 </strong>
               </span>
               <span
+              v-show="caseSuspect"
                 >嫌疑人:
                 <strong>
                   {{ caseSuspect }}
