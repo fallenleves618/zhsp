@@ -8,17 +8,17 @@ import type { dataGet } from "~/components/instrumentModuleInterface";
 export const useApis = () => {
   const { $createAxiosInstance } = useNuxtApp();
   const createAxiosInstance = $createAxiosInstance as (
-    name: string
+    name: string,
   ) => AxiosInstance;
   const backEndUrl = createAxiosInstance("backEndUrl");
   const uploadByNumUrl = createAxiosInstance("uploadByNumUrl");
   const unifiedLoginUrl = createAxiosInstance("unifiedLoginUrl");
   const commonAlgorithmEndUrl = createAxiosInstance("commonAlgorithmEndUrl");
   const commonAlgorithmEndTestUrl = createAxiosInstance(
-    "commonAlgorithmEndTestUrl"
+    "commonAlgorithmEndTestUrl",
   );
   const relevanceLegalSearchUrl = createAxiosInstance(
-    "relevanceLegalSearchUrl"
+    "relevanceLegalSearchUrl",
   );
   const similarCaseSearchUrl = createAxiosInstance("similarCaseSearchUrl");
   // console.log("runtimePublic", useRuntimeConfig().public);
@@ -34,7 +34,7 @@ export const useApis = () => {
   // 通用上传文件及OCR启动
   const uploadFile = (
     data: object,
-    signal: AbortSignal
+    signal: AbortSignal,
   ): Promise<AxiosResponse> => {
     return backEndUrl.post(`${commomBase}/ocr-start`, data, {
       headers: {
@@ -47,7 +47,7 @@ export const useApis = () => {
   // 补充上传
   const uploadContinue = (
     data: object,
-    signal: AbortSignal
+    signal: AbortSignal,
   ): Promise<AxiosResponse> => {
     return backEndUrl.post(`${commomBase}/continue`, data, {
       headers: {
@@ -73,6 +73,11 @@ export const useApis = () => {
     });
   };
 
+  // 安阳登录
+  const loginAY = (data: LoginAYParams): Promise<AxiosResponse> => {
+    return unifiedLoginUrl.post("/account/userLogin", data);
+  };
+
   // 测试用图片验证码
   const getVerificationCode = () => {
     return backEndUrl.get("/account/getVerificationCode");
@@ -81,7 +86,7 @@ export const useApis = () => {
   // 根据caseId和步骤获取结果
   const getOcrDataByStep = (
     caseId: number,
-    step: string
+    step: string,
   ): Promise<AxiosResponse> => {
     return backEndUrl.get(`${commomBase}/ocr-result/${caseId}`, {
       params: {
@@ -94,11 +99,11 @@ export const useApis = () => {
   const editOcrResult = (
     caseId: string,
     step: string,
-    data: dataGet
+    data: dataGet,
   ): Promise<AxiosResponse> => {
     return backEndUrl.post(
       `${commomBase}/ocr-result/${caseId}?step=${step}`,
-      data
+      data,
     );
   };
 
@@ -114,7 +119,7 @@ export const useApis = () => {
   // 编辑案卷名称及案号等信息
   const editCaseInfo = (
     caseId: number,
-    data: object
+    data: object,
   ): Promise<AxiosResponse> => {
     return backEndUrl.put(`${commomBase}/${caseId}/`, data);
   };
@@ -134,7 +139,7 @@ export const useApis = () => {
   // 获取chat的历史对话记录
   const getChatHistory = (
     caseId: string,
-    type: number
+    type: number,
   ): Promise<AxiosResponse> => {
     return backEndUrl.get(`${commomBase}/chat-history/${caseId}?type=${type}`);
   };
@@ -155,7 +160,7 @@ export const useApis = () => {
     step: string,
     file_key: string,
     file_name: string,
-    responseType: AxiosRequestConfig["responseType"]
+    responseType: AxiosRequestConfig["responseType"],
   ) => {
     return commonAlgorithmEndUrl.get("/run-all/get-file", {
       responseType,
@@ -188,7 +193,7 @@ export const useApis = () => {
     id: string,
     is_force: boolean,
     format_list: string[],
-    graph_id: string
+    graph_id: string,
   ) => {
     return commonAlgorithmEndTestUrl.put("/run-all/AI-graph/maker", {
       id,
@@ -221,7 +226,7 @@ export const useApis = () => {
     original_context: string,
     edit_opinion: string,
     // is_connect_evidence: boolean,
-    query_context?: string
+    query_context?: string,
   ) => {
     return commonAlgorithmEndTestUrl.post("/run-all/AI-rewrite", {
       id,
@@ -244,6 +249,7 @@ export const useApis = () => {
     uploadFile,
     uploadContinue,
     loginByAccount,
+    loginAY,
     getVerificationCode,
     getOcrDataByStep,
     getProgress,
