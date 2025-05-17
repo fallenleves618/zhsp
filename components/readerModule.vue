@@ -71,11 +71,12 @@
 
 <script lang="ts" setup>
 import { useEncryption } from "~/utils/encryption";
-import { useSnackbar, useApis } from "#imports";
+import { useApis } from "#imports";
+const { $toast } = useNuxtApp();
 import type { OcrDataItem } from "~/types/ocrData";
 const { showSnackbar } = useSnackbar();
 const { editOcrResult, getOcrDataByStep } = useApis();
-const {decode, encode} = useEncryption()
+const { decode, encode } = useEncryption();
 interface props {
   ocrContent: string;
   summaryContent: string;
@@ -92,14 +93,14 @@ watch(
     ocrContentGet.value = newVal;
     ocrContentGet.value = ocrContentGet.value.replaceAll("<br>", "\n");
     ocrContentCopy.value = ocrContentGet.value;
-  }
+  },
 );
 
 watch(
   () => props.summaryContent,
   () => {
     summaryDisable.value = true;
-  }
+  },
 );
 
 const route = useRoute();
@@ -117,8 +118,8 @@ const caseId = decode(route.query.id as string);
 // };
 const copyText = (text: string) => {
   try {
-      // console.log('test',navigator.clipboard)
-      // navigator.clipboard.writeText(text)
+    // console.log('test',navigator.clipboard)
+    // navigator.clipboard.writeText(text)
     // 创建一个临时的 textarea 元素
     const textarea = document.createElement("textarea");
     textarea.value = text;
@@ -133,7 +134,7 @@ const copyText = (text: string) => {
 
     // 根据复制结果显示消息
     if (success) {
-      console.log('Text copied to clipboard');
+      console.log("Text copied to clipboard");
       showSnackbar({
         message: "复制成功",
         type: "success",
@@ -143,11 +144,10 @@ const copyText = (text: string) => {
     }
   } catch (e) {
     console.error("analyzeModule.vue: copyText", e);
-      showSnackbar({
-        message: "复制失败，请手动复制",
-        type: "error",
-      });
-
+    showSnackbar({
+      message: "复制失败，请手动复制",
+      type: "error",
+    });
   }
 };
 const startModify = () => {

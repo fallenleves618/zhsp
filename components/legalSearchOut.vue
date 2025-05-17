@@ -68,22 +68,29 @@ const results = ref<
 >([]);
 const inputData = ref<string>("");
 const searchLoading = ref<boolean>(false);
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 
 const { searchLaws } = useApis();
 
 const search = async () => {
   searchLoading.value = true;
   try {
-    showSnackbar({
-      type: "success",
-      message: "法律搜索中......",
+    // showSnackbar({
+    //   type: "success",
+    //   message: "法律搜索中......",
+    // });
+    $toast.success("法律搜索中......", {
+      autoClose: 2000,
     });
     const _response = await searchLaws(inputData.value as string, 20);
     if (_response.status !== 200) {
-      showSnackbar({
-        type: "error",
-        message: "法律搜索失败",
+      // showSnackbar({
+      //   type: "error",
+      //   message: "法律搜索失败",
+      // });
+      $toast.error("法律搜索失败", {
+        autoClose: 2000,
       });
       return;
     }
@@ -91,9 +98,12 @@ const search = async () => {
     results.value.push(..._response.data.result);
   } catch (error) {
     console.error("legalSearchOut.vue: searchLaws", error);
-    showSnackbar({
-      type: "error",
-      message: "法律搜索失败",
+    // showSnackbar({
+    //   type: "error",
+    //   message: "法律搜索失败",
+    // });
+    $toast.error("法律搜索失败", {
+      autoClose: 2000,
     });
   }
   searchLoading.value = false;

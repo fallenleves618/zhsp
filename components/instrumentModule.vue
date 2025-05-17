@@ -424,7 +424,8 @@ import type {
   formatedData,
   formatedFileBody,
 } from "./instrumentModuleInterface";
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 const route = useRoute();
 
 const { decode, encode } = useEncryption();
@@ -444,10 +445,11 @@ const getInstrument = async (id: number, step: string) => {
     if (_response.data) {
       const _result = _response.data;
       if (_result.status_code !== 200) {
-        showSnackbar({
-          type: "error",
-          message: "文书获取失败",
-        });
+        // showSnackbar({
+        //   type: "error",
+        //   message: "文书获取失败",
+        // });
+        $toast.error("文书获取失败");
         return;
       }
       dataGet.value = _result;
@@ -466,10 +468,11 @@ const getInstrument = async (id: number, step: string) => {
     }
   } catch (error) {
     console.error("instrumentMoudle.vue: 5.1", error);
-    showSnackbar({
-      type: "error",
-      message: "获取文书出错",
-    });
+    // showSnackbar({
+    //   type: "error",
+    //   message: "获取文书出错",
+    // });
+    $toast.error("获取文书出错");
   }
 };
 
@@ -482,17 +485,23 @@ const cancle = () => {
     });
   });
   dataGet.value = JSON.parse(JSON.stringify(oldData.value));
-  showSnackbar({
-    type: "info",
-    message: "已取消修改",
+  // showSnackbar({
+  //   type: "info",
+  //   message: "已取消修改",
+  // });
+  $toast.info("已取消修改", {
+    autoClose: 2000,
   });
 };
 
 const handleShowChange = (item?: formatedFileBody) => {
   if (!isChanging.value) {
-    showSnackbar({
-      message: "进入文书修改",
-      type: "info",
+    // showSnackbar({
+    //   message: "进入文书修改",
+    //   type: "info",
+    // });
+    $toast.info("进入文书修改", {
+      autoClose: 2000,
     });
   }
   isChanging.value = true;
@@ -508,7 +517,7 @@ const handleRewrite = async (item: formatedFileBody) => {
       const response = await aiRewrite(
         queryId,
         item.content,
-        item.edit_opinion
+        item.edit_opinion,
       );
       if (response.data) {
         item.newContent = response.data["修改后内容"];
@@ -528,10 +537,11 @@ const handleCancelRewrite = (item: formatedFileBody) => {
 const queryId = decode(route.query.id as string);
 const submit = async () => {
   try {
-    showSnackbar({
-      type: "warning",
-      message: "修改可能需要一定的时间，请耐心等待",
-    });
+    // showSnackbar({
+    //   type: "warning",
+    //   message: "修改可能需要一定的时间，请耐心等待",
+    // });
+    $toast.warning("修改可能需要一定的时间，请耐心等待");
     if (dataGet.value) {
       formatedData.value?.forEach((item: formatedData) => {
         item.body.forEach((bodyItem: formatedFileBody) => {
@@ -552,26 +562,29 @@ const submit = async () => {
         if (_response.data) {
           const _result = _response.data;
           if (_result.status_code !== 200) {
-            showSnackbar({
-              type: "error",
-              message: "修改失败，请重新提交",
-            });
+            // showSnackbar({
+            //   type: "error",
+            //   message: "修改失败，请重新提交",
+            // });
+            $toast.error("修改失败，请重新提交");
             return;
           }
-          showSnackbar({
-            type: "success",
-            message: "修改成功!",
-          });
+          // showSnackbar({
+          //   type: "success",
+          //   message: "修改成功!",
+          // });
+          $toast.success("修改成功!");
           oldData.value = JSON.parse(JSON.stringify(dataGet.value));
           isChanging.value = false;
         }
       }
     }
   } catch (error) {
-    showSnackbar({
-      type: "error",
-      message: "文书修改失败",
-    });
+    // showSnackbar({
+    //   type: "error",
+    //   message: "文书修改失败",
+    // });
+    $toast.error("文书修改失败");
   }
 };
 
@@ -591,10 +604,11 @@ const download = async (index: number) => {
   if (!fileName.value) {
     await getName();
     if (!fileName.value) {
-      showSnackbar({
-        type: "error",
-        message: "下载失败，请重试",
-      });
+      // showSnackbar({
+      //   type: "error",
+      //   message: "下载失败，请重试",
+      // });
+      $toast.error("下载失败，请重试");
       return;
     }
   }
@@ -606,15 +620,16 @@ const download = async (index: number) => {
         "final",
         _name,
         fileName.value[_name][0],
-        "blob"
+        "blob",
       );
       if (_response.data) {
         const _result = _response.data;
         if (_response.status !== 200) {
-          showSnackbar({
-            type: "error",
-            message: "下载失败，请重试",
-          });
+          // showSnackbar({
+          //   type: "error",
+          //   message: "下载失败，请重试",
+          // });
+          $toast.error("下载失败，请重试");
           return;
         }
 
@@ -633,17 +648,19 @@ const download = async (index: number) => {
 
         URL.revokeObjectURL(_url);
 
-        showSnackbar({
-          type: "success",
-          message: "文件开始下载",
-        });
+        // showSnackbar({
+        //   type: "success",
+        //   message: "文件开始下载",
+        // });
+        $toast.success("文件开始下载");
       }
     }
   } catch (error) {
-    showSnackbar({
-      type: "error",
-      message: "文书下载失败",
-    });
+    // showSnackbar({
+    //   type: "error",
+    //   message: "文书下载失败",
+    // });
+    $toast.error("文书下载失败");
   }
 };
 onMounted(() => {
@@ -684,9 +701,9 @@ onMounted(() => {
           overflow-y: auto;
           // background-color: white;
 
-          .text-window {
-            // margin: 2%;
-          }
+          /* .text-window { */
+          // margin: 2%;
+          /* } */
           .case-report-container {
             padding-top: 1rem;
           }

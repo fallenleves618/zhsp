@@ -169,7 +169,8 @@
   </div>
 </template>
 <script setup lang="ts">
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 const { uploadContinue } = useApis();
 type moduleItem = {
   id: number;
@@ -296,32 +297,36 @@ const uploadFilesFunc = async () => {
       const signal = controller.value.signal;
       const response = await uploadContinue(formData, signal);
       if (response?.data?.case_id) {
-        showSnackbar({
-          message: `文件补充上传成功`,
-          type: "success",
-          duration: 2000,
-        });
+        // showSnackbar({
+        //   message: `文件补充上传成功`,
+        //   type: "success",
+        //   duration: 2000,
+        // });
+        $toast.success("文件补充上传成功");
       } else {
-        showSnackbar({
-          message: "文件补充上传成功, 正在排队",
-          type: "success",
-          duration: 2000,
-        });
+        // showSnackbar({
+        //   message: "文件补充上传成功, 正在排队",
+        //   type: "success",
+        //   duration: 2000,
+        // });
+        $toast.success("文件补充上传成功, 正在排队");
       }
     } catch (e: any) {
       if (e.name === "CanceledError") {
-        showSnackbar({
-          message: "文件补充上传取消",
-          type: "info",
-          duration: 2000,
-        });
+        // showSnackbar({
+        //   message: "文件补充上传取消",
+        //   type: "info",
+        //   duration: 2000,
+        // });
+        $toast.error("文件补充上传取消");
         console.error("mainDashSide.vue: uploadContinue", e.name);
       } else {
-        showSnackbar({
-          message: "文件补充上传失败",
-          type: "error",
-          duration: 2000,
-        });
+        // showSnackbar({
+        //   message: "文件补充上传失败",
+        //   type: "error",
+        //   duration: 2000,
+        // });
+        $toast.error("文件补充上传失败");
         console.error("mainDashSide.vue: uploadContinue", e);
       }
     }

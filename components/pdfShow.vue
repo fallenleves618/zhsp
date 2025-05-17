@@ -82,7 +82,8 @@
 import type { OcrDataItem, ContentType } from "~/types/ocrData";
 import { useEncryption } from "~/utils/encryption";
 const { encode, decode } = useEncryption();
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 import { useRenderPdf } from "~/composables/useRenderPdf";
 // @ts-ignore
 import debounce from "lodash.debounce";
@@ -135,7 +136,7 @@ watch(
   (newVal) => {
     // console.log("currentPage", newVal);
     setActiveMenu(newVal);
-  }
+  },
 );
 
 //跳转左边和右边
@@ -161,7 +162,7 @@ watch(
   (newVal) => {
     // console.log("defaultActive", newVal);
     emit("updateMenuItem", newVal[0]);
-  }
+  },
 );
 // 调整抽屉目录的宽度
 watch(
@@ -170,7 +171,7 @@ watch(
     if (newVal) {
       navigationWidth.value = newVal * 0.8;
     }
-  }
+  },
 );
 //监听仓库里的evidence
 watch(
@@ -182,7 +183,7 @@ watch(
     if (lastEvidence?.start_page) {
       scrollTo(lastEvidence.start_page);
     }
-  }
+  },
 );
 onMounted(() => {
   setActiveMenu(0);

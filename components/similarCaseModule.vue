@@ -99,10 +99,11 @@
 <script lang="ts" setup>
 import type { laws, cases } from "~/types/similarData";
 import { useEncryption } from "~/utils/encryption";
-const {decode, encode} = useEncryption()
+const { decode, encode } = useEncryption();
 const route = useRoute();
 const router = useRouter();
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 
 const laws = ref<laws[]>([]);
 const cases = ref<cases[]>([]);
@@ -122,19 +123,21 @@ const getLaws = async (id: number) => {
     if (_response.data) {
       const _result = _response.data;
       if (_result.status_code !== 200) {
-        showSnackbar({
-          type: "error",
-          message: "相关法律加载失败",
-        });
+        // showSnackbar({
+        //   type: "error",
+        //   message: "相关法律加载失败",
+        // });
+        $toast.error("相关法律加载失败");
         return;
       }
       laws.value = _result.data;
     }
   } catch (error) {
-    showSnackbar({
-      type: "error",
-      message: "相关法律加载失败",
-    });
+    // showSnackbar({
+    //   type: "error",
+    //   message: "相关法律加载失败",
+    // });
+    $toast.error("相关法律加载失败");
   }
 };
 
@@ -144,22 +147,24 @@ const getCases = async (id: number) => {
     if (_response.data) {
       const _result = _response.data;
       if (_result.status_code !== 200) {
-        showSnackbar({
-          type: "error",
-          message: "类案推送加载失败",
-        });
+        // showSnackbar({
+        //   type: "error",
+        //   message: "类案推送加载失败",
+        // });
+        $toast.error("类案推送加载失败");
         return;
       }
       cases.value = _result.data;
     }
   } catch (error) {
-    showSnackbar({
-      type: "error",
-      message: "类案推送加载失败",
-    });
+    // showSnackbar({
+    //   type: "error",
+    //   message: "类案推送加载失败",
+    // });
+    $toast.error("类案推送加载失败");
   }
 };
-const queryId = decode(route.query.id as string)
+const queryId = decode(route.query.id as string);
 onMounted(() => {
   getLaws(Number(queryId));
   getCases(Number(queryId));

@@ -307,13 +307,14 @@ import type {
   LawType,
 } from "~/types/ananlyzeModule";
 
-import { useSnackbar } from "#imports";
+// import { useSnackbar } from "#imports";
+const { $toast } = useNuxtApp();
 import { useEncryption } from "~/utils/encryption";
 import type { OversightResultItem } from "./analyzeModuleInterface";
 const { encode, decode } = useEncryption();
 const route = useRoute();
 const queryId = decode(route.query.id as string);
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
 const cards = ref();
 const tabs = ref();
 const datas = ref();
@@ -464,10 +465,11 @@ const getAICheckResult = async () => {
       if (response.data && response.data.status_code === 200) {
         oversightResults.value = response.data.data;
       } else {
-        showSnackbar({
-          message: response.data.message,
-          type: "error",
-        });
+        // showSnackbar({
+        //   message: response.data.message,
+        //   type: "error",
+        // });
+        $toast.error(response.data.message);
       }
     }
   } catch (e) {
@@ -494,19 +496,21 @@ const copyText = (text: string) => {
     // 根据复制结果显示消息
     if (success) {
       console.log("Text copied to clipboard");
-      showSnackbar({
-        message: "复制成功",
-        type: "success",
-      });
+      // showSnackbar({
+      //   message: "复制成功",
+      //   type: "success",
+      // });
+      $toast.success("复制成功");
     } else {
       throw new Error("Failed to copy text");
     }
   } catch (e) {
     console.error("analyzeModule.vue: copyText", e);
-    showSnackbar({
-      message: "复制失败，请手动复制",
-      type: "error",
-    });
+    // showSnackbar({
+    //   message: "复制失败，请手动复制",
+    //   type: "error",
+    // });
+    $toast.error("复制失败，请手动复制");
   }
 };
 onMounted(() => {

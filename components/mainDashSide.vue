@@ -227,13 +227,14 @@
 </template>
 <script setup lang="ts">
 import { useEncryption } from "~/utils/encryption";
-import { useSnackbar } from "~/composables/useSnackbar";
+// import { useSnackbar } from "~/composables/useSnackbar";
 import { useApis, useUpdateStatus } from "#imports";
 // import urls from 'public/config.json'
 const showUpload = ref<boolean>(false);
 const isUpload = ref<boolean>(false);
 const { getProgress } = useApis();
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 const { uploadFile, uploadFileByNum } = useApis();
 const { recenttLists } = useRecentLists(); // 最近访问
 const { decode, encode } = useEncryption();
@@ -304,38 +305,45 @@ const uploadFilesFunc = async () => {
       const signal = controller.value.signal;
       const response = await uploadFile(formData, signal);
       if (response?.data?.case_id) {
-        showSnackbar({
-          message: `案卷${response.data["案件编号"]}上传成功, 案卷分析已启动`,
-          type: "success",
-          duration: 2000,
-        });
+        // showSnackbar({
+        //   message: `案卷${response.data["案件编号"]}上传成功, 案卷分析已启动`,
+        //   type: "success",
+        //   duration: 2000,
+        // });
+        $toast.success(
+          `案卷${response.data["案件编号"]}上传成功, 案卷分析已启动`,
+        );
       } else {
-        showSnackbar({
-          message: "案卷上传成功, 正在排队",
-          type: "success",
-          duration: 2000,
-        });
+        // showSnackbar({
+        //   message: "案卷上传成功, 正在排队",
+        //   type: "success",
+        //   duration: 2000,
+        // });
+        $toast.success("案卷上传成功, 正在排队");
       }
       setProgersssUpdateStatus(true);
     } catch (e: any) {
       if (e.name === "CanceledError") {
-        showSnackbar({
-          message: "案卷上传取消",
-          type: "info",
-          duration: 2000,
-        });
+        // showSnackbar({
+        //   message: "案卷上传取消",
+        //   type: "info",
+        //   duration: 2000,
+        // });
+        $toast.info("案卷上传取消");
         console.error("mainDashSide.vue: uploadFiles", e.name);
       } else if (e.message === "请求超时，请稍后再试") {
-        showSnackbar({
-          message: e.message,
-          type: "error",
-        });
+        // showSnackbar({
+        //   message: e.message,
+        //   type: "error",
+        // });
+        $toast.error(e.message);
       } else {
-        showSnackbar({
-          message: "案卷上传失败",
-          type: "error",
-          duration: 2000,
-        });
+        // showSnackbar({
+        //   message: "案卷上传失败",
+        //   type: "error",
+        //   duration: 2000,
+        // });
+        $toast.error("案卷上传失败");
         console.error("mainDashSide.vue: uploadFiles", e);
       }
     }
@@ -364,15 +372,17 @@ const getCurrentCase = async (item: RecentListItem) => {
     if (response.data) {
       const result = response.data;
       if (result.status_code === 500) {
-        showSnackbar({
-          message: result?.error_message,
-          type: "error",
-        });
+        // showSnackbar({
+        //   message: result?.error_message,
+        //   type: "error",
+        // });
+        $toast.error(result?.error_message);
       } else if (result.status_code === 505) {
-        showSnackbar({
-          message: result.error_message,
-          type: "info",
-        });
+        // showSnackbar({
+        //   message: result.error_message,
+        //   type: "info",
+        // });
+        $toast.info(result?.error_message);
       }
       if (result.jump_is_ok) {
         // await router.push({
@@ -394,10 +404,11 @@ const getCurrentCase = async (item: RecentListItem) => {
       }
     }
   } catch (e) {
-    showSnackbar({
-      message: `获取案卷${item.case_number}详情失败`,
-      type: "error",
-    });
+    // showSnackbar({
+    //   message: `获取案卷${item.case_number}详情失败`,
+    //   type: "error",
+    // });
+    $toast.error(`获取案卷${item.case_number}详情失败`);
     console.log("mainDashboard.vue: getProgerss", e);
   }
   RecentCardLoading.value = false;
@@ -413,17 +424,19 @@ const uploadByNumFunc = async () => {
     uploadNumLoading.value = true;
     const response = await uploadFileByNum(uploadNum.value);
     if (response.data) {
-      showSnackbar({
-        message: "按受案号上传成功",
-        type: "success",
-      });
+      // showSnackbar({
+      //   message: "按受案号上传成功",
+      //   type: "success",
+      // });
+      $toast.success("按受案号上传成功");
     }
   } catch (e) {
     console.error("mainDashboard.vue: upladByNumFunc", e);
-    showSnackbar({
-      message: "按受案号上传失败",
-      type: "error",
-    });
+    // showSnackbar({
+    //   message: "按受案号上传失败",
+    //   type: "error",
+    // });
+    $toast.error("按受案号上传失败");
   }
   uploadNumLoading.value = false;
   uploadNum.value = "";
