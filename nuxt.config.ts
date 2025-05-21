@@ -2,6 +2,7 @@
 // import fs from "fs";
 // import path from "path";
 // import urls from "./public/config.json";
+import legacy from "@vitejs/plugin-legacy";
 export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devServer: {
@@ -47,6 +48,16 @@ export default defineNuxtConfig({
         },
       },
     },
+    plugins: [
+      legacy({
+        targets: ["chrome 86"], // 指定目标浏览器
+        modernPolyfills: true, // 为现代浏览器也提供必要的polyfill
+        additionalLegacyPolyfills: ["regenerator-runtime/runtime"], // 额外需要的polyfill
+      }),
+    ],
+  },
+  build: {
+    transpile: ["core-js"], // 确保core-js被转译
   },
 
   modules: ["vuetify-nuxt-module"],

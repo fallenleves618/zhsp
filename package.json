@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@microsoft/fetch-event-source": "^2.0.1",
+    "@vitejs/plugin-legacy": "^6.1.1",
     "axios": "^1.7.9",
     "buffer": "^6.0.3",
     "date-fns": "^4.1.0",

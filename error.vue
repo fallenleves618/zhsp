@@ -12,6 +12,7 @@ const handleError = () => clearError({ redirect: "/login" });
     <p class="error-content">
       请点击下方按钮清除错误，如果依旧不行，请联系管理员
     </p>
+    <p>{{ error }}</p>
     <!-- <button class="error-btn" @click="handleError">清除错误</button> -->
     <v-btn class="error-btn" @click="handleError">清除错误</v-btn>
   </div>
