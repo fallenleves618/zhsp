@@ -20,7 +20,7 @@
                 >{{ key }}
               </v-tab>
               <v-tab value="量刑分析">量刑分析</v-tab>
-              <v-tab value="检察监督">检察监督</v-tab>
+              <!-- <v-tab value="检察监督">检察监督</v-tab> -->
             </v-tabs>
           </div>
           <v-divider></v-divider>
@@ -242,10 +242,8 @@
                   </v-tabs-window>
                 </div>
               </v-tabs-window-item>
-              <v-tabs-window-item class="override-tab-item" value="检察监督">
+              <!-- <v-tabs-window-item class="override-tab-item" value="检察监督">
                 <v-expansion-panels class="override-panels" variant="popout">
-                  <!-- <v-expansion-panel class="override-panel" title="监督规则">
-                  </v-expansion-panel> -->
                   <v-expansion-panel class="override-panel" title="监督结果">
                     <v-expansion-panel-text>
                       <v-card
@@ -291,7 +289,7 @@
                     </v-expansion-panel-text>
                   </v-expansion-panel>
                 </v-expansion-panels>
-              </v-tabs-window-item>
+              </v-tabs-window-item> -->
             </v-tabs-window>
           </v-card-text>
         </div>
