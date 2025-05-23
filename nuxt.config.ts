@@ -50,7 +50,7 @@ export default defineNuxtConfig({
     },
     plugins: [
       legacy({
-        targets: ["chrome 86"], // 指定目标浏览器
+        targets: ["chrome <= 86"], // 指定目标浏览器
         modernPolyfills: true, // 为现代浏览器也提供必要的polyfill
         additionalLegacyPolyfills: ["regenerator-runtime/runtime"], // 额外需要的polyfill
       }),
