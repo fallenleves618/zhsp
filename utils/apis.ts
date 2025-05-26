@@ -1,10 +1,6 @@
-import type {
-  Axios,
-  AxiosInstance,
-  AxiosRequestConfig,
-  AxiosResponse,
-} from "axios";
+import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
 import type { dataGet } from "~/components/instrumentModuleInterface";
+import type { LoginAYParams } from "~/utils/apisTypes";
 export const useApis = () => {
   const { $createAxiosInstance } = useNuxtApp();
   const createAxiosInstance = $createAxiosInstance as (
