@@ -197,6 +197,7 @@
         <v-card-actions class="d-flex justify-center">
           <v-btn
             :ripple="false"
+            style="margin-bottom: 20px"
             :style="
               !showUpload ? 'background-color: #66B7FD; color: white;' : ''
             "
@@ -211,6 +212,7 @@
             @click="uploadFilesFunc"
             :loading="isUpload"
             :ripple="false"
+            style="margin-bottom: 20px"
             width="30%"
             size="large"
             variant="outlined"
@@ -218,7 +220,7 @@
             :style="
               !showUpload ? 'background-color: #66B7FD; color: white;' : ''
             "
-            >添加</v-btn
+            >开始上传</v-btn
           >
         </v-card-actions>
       </v-card>

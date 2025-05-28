@@ -6,7 +6,11 @@
         <div v-if="isLogin" class="sidebar-container">
           <mainSidebar />
         </div>
-        <div class="main-container">
+        <div
+          ref="mainContainerRef"
+          class="main-container"
+          :class="{ 'main-addition': !isLogin }"
+        >
           <div v-if="isLogin" class="top-container">
             <div class="route-style">
               <!-- <v-btn variant="text" size="large" @click="goBackFunc">
@@ -58,7 +62,7 @@
             </div>
           </div>
           <NuxtPage />
-          <div style="margin-top: 8px">
+          <div style="margin-top: 0px">
             深度合成服务算法备案号：网信算备440105758312001250015号
           </div>
         </div>
@@ -78,14 +82,14 @@ const { setProgersssUpdateStatus } = useUpdateStatus();
 const route = useRoute();
 const router = useRouter();
 const snackbarRef = provideSnackbar();
-
+const mainContainerRef = ref();
 const caseName = route.query.caseName as string;
 const caseSuspect = route.query.caseSuspect as string;
 const isLogin = ref<boolean>(false);
 const currentPath = ref<string | undefined>("");
 
 useHead({
-  titleTemplate: () => (caseName ? `${caseName}` : "案卷"),
+  titleTemplate: () => (caseName ? `${caseName}` : "智慧检察辅助系统"),
 });
 
 const checkLogin = () => {
@@ -177,11 +181,11 @@ watch(
       top: 0;
       right: 0;
       bottom: 1.5rem;
-      /* max-height: 97.5vh; */
+      /* height: 96vh; */
 
       .top-container {
         @include flex-center-between;
-        height: 5%;
+        height: 2.5rem;
         font-weight: 400;
 
         .route-style {
@@ -208,6 +212,9 @@ watch(
           } */
         }
       }
+    }
+    .main-addition {
+      left: 0;
     }
   }
 }

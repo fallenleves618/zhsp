@@ -363,13 +363,13 @@ const loginFunc = async () => {
         width: 85%;
         display: flex;
         flex-direction: column;
-        gap: 6%;
+        gap: 1.5rem;
       }
       .title-container {
         display: flex;
         align-items: center;
         .title-img {
-          width: 7%;
+          width: 2rem;
           margin-right: 0.5rem;
         }
         .title-word {

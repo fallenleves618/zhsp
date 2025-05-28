@@ -244,10 +244,9 @@
                     <div
                       style="
                         position: relative;
-                        min-height: 600px;
+                        min-height: 300px;
                         width: 90%;
                         margin: 0 auto;
-                        height: 70%;
                         display: flex;
                         flex-direction: column;
                         align-items: center;
@@ -267,12 +266,12 @@
                       <!-- 预览已上传的文件 -->
                       <div
                         style="
+                          min-height: 200px;
                           width: 95%;
                           display: flex;
                           gap: 0.25rem;
                           flex-wrap: wrap;
                           overflow: auto;
-                          height: 40%;
                         "
                       >
                         <v-chip
@@ -288,7 +287,6 @@
                       <div
                         style="
                           position: absolute;
-                          height: 45%;
                           width: 95%;
                           display: flex;
                           align-items: center;
@@ -342,6 +340,7 @@
                     <v-card-actions class="d-flex justify-center">
                       <v-btn
                         :ripple="false"
+                        style="margin-bottom: 20px"
                         :style="
                           !showUpload
                             ? 'background-color: #66B7FD; color: white;'
@@ -358,6 +357,7 @@
                         @click="uploadFilesFunc(item)"
                         :loading="isUpload"
                         :ripple="false"
+                        style="margin-bottom: 20px"
                         width="30%"
                         size="large"
                         variant="outlined"
@@ -367,7 +367,7 @@
                             ? 'background-color: #66B7FD; color: white;'
                             : ''
                         "
-                        >添加</v-btn
+                        >开始上传</v-btn
                       >
                     </v-card-actions>
                   </v-card>
