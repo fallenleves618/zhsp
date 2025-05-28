@@ -224,7 +224,7 @@ onMounted(() => {
   }
 
   .tab-style {
-    margin-left: 0.5rem;
+    margin-left: 8px;
   }
 }
 </style>

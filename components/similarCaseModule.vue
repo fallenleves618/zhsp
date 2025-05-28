@@ -190,9 +190,9 @@ $border-radius: 10px; // 所有的border-radius，除非非常特殊
   }
 
   .virtual {
-    border-radius: 0.5rem;
+    border-radius: 8px;
     width: 95%;
-    margin: 1rem auto;
+    margin: 16px auto;
     display: flex;
     font-size: 1rem;
     flex-grow: 1;
@@ -212,7 +212,7 @@ $border-radius: 10px; // 所有的border-radius，除非非常特殊
     :deep(.v-virtual-scroll__container) {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 16px;
       // margin-right: 10px;
 
       .items {
@@ -244,6 +244,7 @@ $border-radius: 10px; // 所有的border-radius，除非非常特殊
       padding: 25px;
       height: 100%;
 
+      overflow: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;

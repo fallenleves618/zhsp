@@ -21,19 +21,20 @@
                   {{ currentPath }}
                 </strong>
               </p>
-              <span
+              <span v-show="caseName"
                 >案卷名称:
                 <strong>
                   {{ caseName }}
                 </strong>
               </span>
-              <span
+              <span v-show="caseSuspect"
                 >嫌疑人:
                 <strong>
                   {{ caseSuspect }}
                 </strong>
               </span>
             </div>
+
             <div class="user-container">
               <v-menu>
                 <template v-slot:activator="{ props }">
@@ -57,7 +58,7 @@
             </div>
           </div>
           <NuxtPage />
-          <div style="margin-top: 0.5rem">
+          <div style="margin-top: 8px">
             深度合成服务算法备案号：网信算备440105758312001250015号
           </div>
         </div>
@@ -67,6 +68,8 @@
 </template>
 
 <script lang="ts" setup>
+import { useZoomScale } from "~/composables/useZoomScale";
+const { setRootFontSize } = useZoomScale();
 import SnackbarProvider from "~/components/snackbarProvider.vue";
 import mainSidebar from "~/components/mainSidebar.vue";
 import { provideSnackbar } from "~/composables/useSnackbar";
@@ -78,12 +81,12 @@ const snackbarRef = provideSnackbar();
 
 const caseName = route.query.caseName as string;
 const caseSuspect = route.query.caseSuspect as string;
-
-useHead({
-  titleTemplate: () => (caseName ? `${caseName}` : "案卷详情"),
-});
 const isLogin = ref<boolean>(false);
 const currentPath = ref<string | undefined>("");
+
+useHead({
+  titleTemplate: () => (caseName ? `${caseName}` : "案卷"),
+});
 
 const checkLogin = () => {
   // console.log('route.path',route.path);
@@ -129,13 +132,21 @@ const checkCurrentPath = () => {
 onMounted(() => {
   checkLogin();
   currentPath.value = checkCurrentPath();
+  // 初始设置
+  setRootFontSize();
+
+  // 监听窗口变化
+  window.addEventListener("resize", setRootFontSize);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", setRootFontSize);
 });
 watch(
   () => route.path,
   () => {
     currentPath.value = checkCurrentPath();
     checkLogin();
-  }
+  },
 );
 </script>
 <style lang="scss" scoped>
@@ -144,6 +155,7 @@ watch(
   height: 100%;
 
   .app-container {
+    position: relative;
     background-image: url("~/assets/images/background.png");
     background-size: cover;
     background-position: center;
@@ -159,8 +171,13 @@ watch(
     }
 
     .main-container {
-      width: 100%;
-      height: 97vh;
+      position: absolute;
+      /* width: 100%; */
+      left: 15%;
+      top: 0;
+      right: 0;
+      bottom: 1.5rem;
+      /* max-height: 97.5vh; */
 
       .top-container {
         @include flex-center-between;
@@ -170,7 +187,7 @@ watch(
         .route-style {
           display: flex;
           align-items: center;
-          gap: 1rem;
+          gap: 4rem;
           margin: 0.75rem;
 
           .icon-style {
@@ -183,12 +200,12 @@ watch(
           display: flex;
           margin: 0.75rem;
 
-          .user-icon {
+          /* .user-icon {
             width: 2rem;
             height: 2rem;
             background-color: white;
             border-radius: 50%;
-          }
+          } */
         }
       }
     }

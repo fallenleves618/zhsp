@@ -5,7 +5,6 @@
         <v-icon>mdi-book-open-outline</v-icon>
         <span class="module-title"> 分析结果 </span></template
       >
-      <v-divider></v-divider>
       <div class="file-container">
         <div class="file-in">
           <div class="tabs-container">
@@ -14,16 +13,19 @@
               color="rgb(73,158,238)"
               slider-color="rgb(73,158,238)"
               v-model="tabs"
-              style="flex-shrink: 0"
+              style="flex-shrink: 0; max-height: 6vh"
             >
-              <v-tab v-for="(nameOut, key) in datas" :key="key" :value="key"
+              <v-tab
+                max-height="6vh"
+                v-for="(nameOut, key) in datas"
+                :key="key"
+                :value="key"
                 >{{ key }}
               </v-tab>
-              <v-tab value="量刑分析">量刑分析</v-tab>
+              <v-tab max-height="6vh" value="量刑分析">量刑分析</v-tab>
               <!-- <v-tab value="检察监督">检察监督</v-tab> -->
             </v-tabs>
           </div>
-          <v-divider></v-divider>
           <v-card-text class="card-text-container">
             <v-tabs-window class="tabs-windows" v-model="tabs">
               <v-tabs-window-item
@@ -54,7 +56,7 @@
                   >
                     <div class="listItem-out">
                       <div class="listItem-in">
-                        <div style="height: 93%; overflow: auto">
+                        <div style="height: 100%; overflow: auto">
                           <v-card
                             color="rgb(242, 245, 253)"
                             v-for="(cardItem, cardIndex) in listItem.content"
@@ -94,7 +96,7 @@
                         <v-card
                           width="95%"
                           style="
-                            margin: 0.5rem auto;
+                            margin: 8px auto;
                             background-color: rgb(242, 245, 253);
                           "
                           @click="selectLaw(item.title)"
@@ -131,7 +133,7 @@
                         <v-card
                           width="95%"
                           style="
-                            margin: 0.5rem auto;
+                            margin: 8px auto;
                             background-color: rgb(242, 245, 253);
                           "
                           @click="selectSuspect(item.title)"
@@ -251,7 +253,7 @@
                         :key="index"
                         :title="item.rule"
                         color="rgb(242,245,253)"
-                        style="margin: 1rem auto"
+                        style="margin: 16px auto"
                         v-show="item.result === false"
                       >
                         <v-card-text>
@@ -533,12 +535,13 @@ onMounted(() => {
       .file-in {
         width: 95%;
         height: 98%;
-        border-radius: 0.5rem;
+        border-radius: 8px;
         margin: auto;
-        padding: 2% 0;
+        padding: 14px 0;
         background-color: rgb(242, 245, 253);
         .tabs-container {
           width: 95%;
+          max-height: 6vh;
           margin: auto;
         }
       }
@@ -551,7 +554,7 @@ onMounted(() => {
   flex-direction: column;
   padding: 0;
   flex-grow: 1;
-  margin: 2% auto;
+  margin: 14px auto;
   width: 95%;
   height: 92%;
   background-color: white;
@@ -585,11 +588,11 @@ onMounted(() => {
             background-color: rgb(242, 245, 253);
             .listItem-in {
               background-color: white;
-              height: 100%;
+              height: 74vh;
               width: 95%;
               margin: auto;
               .content {
-                margin: 3%;
+                margin: 12px;
                 width: 90%;
                 overflow-y: auto;
               }
@@ -609,12 +612,17 @@ onMounted(() => {
 
       .select-out {
         width: 95%;
-        margin: 2% auto;
+        max-height: 8vh;
+        margin: 14px auto;
         background-color: rgb(242, 245, 253);
         .select-in {
+          /* max-height: 8vh; */
           width: 95%;
-          margin: 2% auto;
+          margin: 14px auto;
           background-color: white;
+          .setencing-select {
+            /* max-height: 8vh; */
+          }
         }
       }
 
@@ -644,7 +652,7 @@ onMounted(() => {
                 background-color: rgb(242, 245, 253);
                 .color-in {
                   width: 95%;
-                  margin: 2% auto;
+                  margin: 14px auto;
                   background-color: white;
                   overflow: auto;
                   .suspect-subtab-window-item {
@@ -652,7 +660,7 @@ onMounted(() => {
                     height: 50%;
                     .suspect-subtab-container {
                       width: 100%;
-                      height: 450px;
+                      height: 40vh;
                       overflow-y: auto;
                     }
                   }
@@ -663,16 +671,16 @@ onMounted(() => {
         }
 
         .sub-tab-card {
-          margin: 5% auto;
+          margin: 38px auto;
         }
       }
     }
     .override-tab-item {
       overflow: auto;
       .override-panels {
-        margin-top: 1rem;
+        margin-top: 14px;
         .override-panel {
-          margin-bottom: 1rem;
+          margin-bottom: 14px;
         }
       }
     }

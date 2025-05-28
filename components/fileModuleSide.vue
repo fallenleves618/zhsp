@@ -182,6 +182,7 @@ const { encode, decode } = useEncryption();
 // const route = useRoute();
 const route = useRoute();
 const queryIsUpload = ref(decode(route.query.isUpload as string));
+// console.log("queryIsUpload", queryIsUpload.value);
 const isToUpload = ref<boolean>(Boolean(Number(queryIsUpload.value)));
 const activeBtn = ref<number>(0);
 const modulesList = ref<moduleItem[]>([
@@ -220,6 +221,11 @@ const modulesList = ref<moduleItem[]>([
     name: "类案检索",
     icon: "mdi-credit-card-search-outline",
   },
+  // {
+  //   id: 8,
+  //   name: "AI制表",
+  //   icon: "mdi-table-edit",
+  // },
 ]);
 
 const { getShowModuleIndex } = useModuleShow();
@@ -350,10 +356,10 @@ const cancelUploadFiles = () => {
   width: 100%;
   height: 100%;
   @include flex-column-center-start;
-  margin-top: 2rem;
+  margin-top: 20px;
   .btn-container {
     @include flex-column-center-start;
-    gap: 1rem;
+    gap: 16px;
     width: 80%;
     .btn-style-out {
       width: 100%;

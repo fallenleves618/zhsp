@@ -9,6 +9,7 @@ const handleError = () => clearError({ redirect: "/login" });
 <template>
   <div class="error-container">
     <h2 class="error-code">{{ error?.statusCode }}</h2>
+    <!-- <h2 class="error-code">{{ error}}</h2> -->
     <p class="error-content">
       请点击下方按钮清除错误，如果依旧不行，请联系管理员
     </p>

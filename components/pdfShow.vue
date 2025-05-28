@@ -9,7 +9,7 @@
         </template>
         <template #append>
           <div v-if="evidenceLists?.length">
-            <span style="margin-left: 1rem">第{{ startPage + 1 }}处: </span>
+            <span style="margin-left: 16px">第{{ startPage + 1 }}处: </span>
             <span>共{{ evidenceLists.length }}处相关信息</span>
             <v-btn icon="mdi-arrow-left-bold" @click="scrollToLeft"> </v-btn>
             <v-btn icon="mdi-arrow-right-bold" @click="scrollToRight"> </v-btn>
@@ -63,7 +63,7 @@
                 width: 'calc(100% - 10px)',
                 height: pageHeights[renderId - 1]
                   ? `${pageHeights[renderId - 1]}px`
-                  : '90%',
+                  : '89%',
                 margin: '10px 0',
                 backgroundColor: 'white',
               }"
@@ -200,7 +200,7 @@ onMounted(() => {
     .card-item-in {
       width: 100%;
       height: 94%;
-      margin-top: 6%;
+      margin-top: 40px;
       display: flex;
       flex-direction: column;
       overflow: auto;
@@ -217,7 +217,7 @@ onMounted(() => {
         background-color: #eff1f8;
         .pdf-out-container {
           background-color: #eff1f8;
-          margin: 7% auto 0;
+          margin: 38px auto 0;
           width: 96%;
           height: 93%;
           overflow: auto;

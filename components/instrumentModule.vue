@@ -78,14 +78,14 @@
                 <div
                   style="
                     background-color: white;
-                    border-radius: 0.5rem;
-                    padding: 1rem;
+                    border-radius: 8px;
+                    padding: 16px;
                   "
                 >
                   <v-row dense>
                     <v-col cols="1" md="6">
                       <v-text-field
-                        style="margin-bottom: 1rem"
+                        style="margin-bottom: 16px"
                         label="案件名称"
                         :readonly="!isChanging"
                         variant="outlined"
@@ -106,7 +106,7 @@
                   <v-row dense>
                     <v-col cols="1" md="6">
                       <v-text-field
-                        style="margin-bottom: 1rem"
+                        style="margin-bottom: 16px"
                         label="案件编号"
                         :readonly="!isChanging"
                         variant="outlined"
@@ -127,7 +127,7 @@
                   <v-row dense>
                     <v-col cols="1" md="6">
                       <v-text-field
-                        style="margin-bottom: 1rem"
+                        style="margin-bottom: 16px"
                         label="报告日期"
                         :readonly="!isChanging"
                         variant="outlined"
@@ -149,9 +149,9 @@
                 <v-row
                   style="
                     background-color: white;
-                    border-radius: 0.5rem;
-                    padding: 1rem;
-                    margin-top: 2rem;
+                    border-radius: 8px;
+                    padding: 16px;
+                    margin-top: 20px;
                   "
                   v-for="item in formatedData[0]?.body"
                   :key="item.subtitle"
@@ -170,7 +170,7 @@
                       density="compact"
                       v-model="item.newContent"
                     ></v-textarea>
-                    <v-row dense justify="end" style="height: 2rem">
+                    <v-row dense justify="end" style="height: 32px">
                       <v-col cols="1">
                         <v-img
                           @click="handleShowChange(item)"
@@ -180,7 +180,7 @@
                         />
                       </v-col>
                     </v-row>
-                    <div v-show="item.showInput" style="margin-top: 1rem">
+                    <div v-show="item.showInput" style="margin-top: 16px">
                       <v-row align="end">
                         <v-col cols="11">
                           <v-textarea
@@ -218,13 +218,13 @@
                   </v-col>
                 </v-row>
               </v-tabs-window-item>
-              <v-tabs-window-item value="prosecution" style="margin-top: 2%">
+              <v-tabs-window-item value="prosecution" style="margin-top: 16px">
                 <v-row
                   style="
                     background-color: white;
-                    border-radius: 0.5rem;
-                    padding: 1rem;
-                    margin-bottom: 1rem;
+                    border-radius: 8px;
+                    padding: 16px;
+                    margin-bottom: 16px;
                   "
                   v-for="item in formatedData[1]?.body"
                   :key="item.subtitle"
@@ -243,7 +243,7 @@
                       density="compact"
                       v-model="item.newContent"
                     ></v-textarea>
-                    <v-row dense justify="end" style="height: 2rem">
+                    <v-row dense justify="end" style="height: 32px">
                       <v-col cols="1">
                         <v-img
                           @click="handleShowChange(item)"
@@ -253,7 +253,7 @@
                         />
                       </v-col>
                     </v-row>
-                    <div v-show="item.showInput" style="margin-top: 1rem">
+                    <div v-show="item.showInput" style="margin-top: 16px">
                       <v-row align="end">
                         <v-col cols="11">
                           <v-textarea
@@ -310,13 +310,13 @@
                   </v-col>
                 </v-row> -->
               </v-tabs-window-item>
-              <v-tabs-window-item value="sentencing" style="margin-top: 2%">
+              <v-tabs-window-item value="sentencing" style="margin-top: 16px">
                 <v-row
                   style="
                     background-color: white;
-                    border-radius: 0.5rem;
-                    padding: 1rem;
-                    margin-bottom: 1rem;
+                    border-radius: 8px;
+                    padding: 16px;
+                    margin-bottom: 16px;
                   "
                   v-for="item in formatedData[2]?.body"
                   :key="item.subtitle"
@@ -335,7 +335,7 @@
                       density="compact"
                       v-model="item.newContent"
                     ></v-textarea>
-                    <v-row dense justify="end" style="height: 2rem">
+                    <v-row dense justify="end" style="height: 32px">
                       <v-col cols="1">
                         <v-img
                           @click="handleShowChange(item)"
@@ -345,7 +345,7 @@
                         />
                       </v-col>
                     </v-row>
-                    <div v-show="item.showInput" style="margin-top: 1rem">
+                    <div v-show="item.showInput" style="margin-top: 16px">
                       <v-row align="end">
                         <v-col cols="11">
                           <v-textarea
@@ -596,6 +596,7 @@ const getName = async () => {
       fileName.value = _result.data;
       console.log("fileName", fileName.value);
     }
+    console.log("fileName", fileName.value);
   } catch (error) {
     console.error("instrumentModule.vue: getName", error);
   }
@@ -603,10 +604,10 @@ const getName = async () => {
 const download = async (index: number) => {
   if (!fileName.value) {
     await getName();
-    if (!fileName.value) {
+    if (!fileName) {
       // showSnackbar({
-      //   type: "error",
-      //   message: "下载失败，请重试",
+      //     type: "error",
+      //     message: "下载失败，请重试",
       // });
       $toast.error("下载失败，请重试");
       return;
@@ -614,7 +615,9 @@ const download = async (index: number) => {
   }
   try {
     const _name = dataGet.value?.data[index].file_name.split(".")[0];
+    // console.log("_name", _name);
     if (_name) {
+      // console.log("fila ", fileName.value[_name][0]);
       const _response = await getFile(
         queryId,
         "final",
@@ -622,6 +625,7 @@ const download = async (index: number) => {
         fileName.value[_name][0],
         "blob",
       );
+      console.log("_response", _response);
       if (_response.data) {
         const _result = _response.data;
         if (_response.status !== 200) {
@@ -685,9 +689,9 @@ onMounted(() => {
       margin: auto;
       // overflow: auto;
       background-color: rgb(242, 245, 253);
-      border-radius: 0.5rem;
+      border-radius: 8px;
       .file-in {
-        margin: 2% auto;
+        margin: 16px auto;
         height: 88%;
         .tab-container {
           width: 95%;
@@ -697,7 +701,7 @@ onMounted(() => {
           flex-grow: 1;
           height: 100%;
           width: 95%;
-          margin: 2% auto;
+          margin: 2px auto;
           overflow-y: auto;
           // background-color: white;
 
@@ -705,7 +709,7 @@ onMounted(() => {
           // margin: 2%;
           /* } */
           .case-report-container {
-            padding-top: 1rem;
+            padding-top: 16px;
           }
         }
       }
@@ -714,14 +718,14 @@ onMounted(() => {
   .item-subtitle {
     font-weight: bold;
     font-size: 1.1rem;
-    margin: 2rem 0.25rem;
+    margin: 32px 4px;
   }
   .input-style {
     white-space: pre-line; /* 处理 \n 为换行 */
     font-size: 1rem;
   }
   .btn-icon {
-    width: 3rem;
+    width: 48px;
   }
 }
 </style>

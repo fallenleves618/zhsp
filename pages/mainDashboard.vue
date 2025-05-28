@@ -730,8 +730,8 @@ const caseDetailFunc = async (item: TableDataItem) => {
         $toast.info(result.error_message);
       } else if (result.status_code === 666) {
         // showSnackbar({
-        //   message: result.error_message,
-        //   type: "warning",
+        //     message: result.error_message,
+        //     type: "warning",
         // });
         $toast.warning(result.error_message);
       }
@@ -744,6 +744,7 @@ const caseDetailFunc = async (item: TableDataItem) => {
         const encodeIsUpload = encode(isUpload.toString());
         // const url = `${window.location.origin}${runtime.public.appBaseURL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`;
         const url = `${window.location.origin}${runtime.public.appBaseURL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}&caseName=${item.caseReason}&caseSuspect=${item.caseSuspect}`;
+        // const url = `${window.location.origin}/fileModules?id=${encodeId}&isUpload=${encodeIsUpload}&caseName=${item.caseReason}&caseSuspect=${item.caseSuspect}`;
         // const url = `${window.location.origin}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`;
         console.log("mainDashboard", url);
         window.open(url, "_blank");
@@ -758,8 +759,8 @@ const caseDetailFunc = async (item: TableDataItem) => {
     }
   } catch (e) {
     // showSnackbar({
-    //   message: `获取案卷${item.caseNumber}详情失败`,
-    //   type: "error",
+    //     message: `获取案卷${item.caseNumber}详情失败`,
+    //     type: "error",
     // });
     $toast.error(`获取案卷${item.caseNumber}详情失败`);
     console.log("mainDashboard.vue: getProgerss", e);
@@ -843,19 +844,11 @@ const caseEditFunc = async (item: TableDataItem) => {
   try {
     editLoading.value = true;
     await editCaseInfo(copyInfo.value.caseId, editData);
-    // showSnackbar({
-    //   message: `案卷${copyInfo.value.caseNumber}修改成功`,
-    //   type: "success",
-    // });
     $toast.success(`案卷${copyInfo.value.caseNumber}修改成功`);
 
     await queryForCasesFunc();
   } catch (e) {
     console.error("mainDashboard.vue: editCaseInfo", e);
-    // showSnackbar({
-    //   message: "案卷修改出错，请重试",
-    //   type: "error",
-    // });
     $toast.error("案卷修改出错，请重试");
   }
   editLoading.value = false;
@@ -925,35 +918,15 @@ const uploadFilesFunc = async (item: TableDataItem) => {
       const signal = controller.value.signal;
       const response = await uploadContinue(formData, signal);
       if (response?.data?.case_id) {
-        // showSnackbar({
-        //   message: `文件补充上传成功`,
-        //   type: "success",
-        //   duration: 2000,
-        // });
         $toast.success("文件补充上传成功");
       } else {
-        // showSnackbar({
-        //   message: "文件补充上传成功, 正在排队",
-        //   type: "success",
-        //   duration: 2000,
-        // });
         $toast.success("文件补充上传成功, 正在排队");
       }
     } catch (e: any) {
       if (e.name === "CanceledError") {
-        // showSnackbar({
-        //   message: "文件补充上传取消",
-        //   type: "info",
-        //   duration: 2000,
-        // });
         $toast.info("文件补充上传取消");
         console.error("mainDashSide.vue: uploadContinue", e.name);
       } else {
-        // showSnackbar({
-        //   message: "文件补充上传失败",
-        //   type: "error",
-        //   duration: 2000,
-        // });
         $toast.error("文件补充上传失败");
         console.error("mainDashSide.vue: uploadContinue", e);
       }
@@ -1002,7 +975,8 @@ onMounted(() => {
     margin: 1% auto;
 
     .table-style {
-      height: 85%;
+      max-height: 65vh;
+      /* height: 85%; */
       font-size: 1rem;
     }
   }
