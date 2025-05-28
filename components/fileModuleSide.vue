@@ -169,7 +169,8 @@
   </div>
 </template>
 <script setup lang="ts">
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 const { uploadContinue } = useApis();
 type moduleItem = {
   id: number;
@@ -181,6 +182,10 @@ const { encode, decode } = useEncryption();
 // const route = useRoute();
 const route = useRoute();
 const queryIsUpload = ref(decode(route.query.isUpload as string));
+<<<<<<< HEAD
+=======
+// console.log("queryIsUpload", queryIsUpload.value);
+>>>>>>> dev-xk
 const isToUpload = ref<boolean>(Boolean(Number(queryIsUpload.value)));
 const activeBtn = ref<number>(0);
 const modulesList = ref<moduleItem[]>([
@@ -218,6 +223,11 @@ const modulesList = ref<moduleItem[]>([
     id: 7,
     name: "类案检索",
     icon: "mdi-credit-card-search-outline",
+  },
+  {
+    id: 8,
+    name: "AI制表",
+    icon: "mdi-table-edit",
   },
 ]);
 
@@ -296,32 +306,36 @@ const uploadFilesFunc = async () => {
       const signal = controller.value.signal;
       const response = await uploadContinue(formData, signal);
       if (response?.data?.case_id) {
-        showSnackbar({
-          message: `文件补充上传成功`,
-          type: "success",
-          duration: 2000,
-        });
+        // showSnackbar({
+        //     message: `文件补充上传成功`,
+        //     type: "success",
+        //     duration: 2000,
+        // });
+        $toast.success("文件补充上传成功");
       } else {
-        showSnackbar({
-          message: "文件补充上传成功, 正在排队",
-          type: "success",
-          duration: 2000,
-        });
+        // showSnackbar({
+        //     message: "文件补充上传成功, 正在排队",
+        //     type: "success",
+        //     duration: 2000,
+        // });
+        $toast.success("文件补充上传成功, 正在排队");
       }
     } catch (e: any) {
       if (e.name === "CanceledError") {
-        showSnackbar({
-          message: "文件补充上传取消",
-          type: "info",
-          duration: 2000,
-        });
+        // showSnackbar({
+        //     message: "文件补充上传取消",
+        //     type: "info",
+        //     duration: 2000,
+        // });
+        $toast.info("文件补充上传取消");
         console.error("mainDashSide.vue: uploadContinue", e.name);
       } else {
-        showSnackbar({
-          message: "文件补充上传失败",
-          type: "error",
-          duration: 2000,
-        });
+        // showSnackbar({
+        //     message: "文件补充上传失败",
+        //     type: "error",
+        //     duration: 2000,
+        // });
+        $toast.error("文件补充上传失败");
         console.error("mainDashSide.vue: uploadContinue", e);
       }
     }
@@ -345,10 +359,10 @@ const cancelUploadFiles = () => {
   width: 100%;
   height: 100%;
   @include flex-column-center-start;
-  margin-top: 2rem;
+  margin-top: 20px;
   .btn-container {
     @include flex-column-center-start;
-    gap: 1rem;
+    gap: 16px;
     width: 80%;
     .btn-style-out {
       width: 100%;

@@ -4,6 +4,7 @@ import type {
   AxiosRequestConfig,
   AxiosResponse,
 } from "axios";
+import type { dataGet } from "~/components/instrumentModuleInterface";
 export const useApis = () => {
   const { $createAxiosInstance } = useNuxtApp();
   const createAxiosInstance = $createAxiosInstance as (
@@ -12,6 +13,9 @@ export const useApis = () => {
   const backEndUrl = createAxiosInstance("backEndUrl");
   const uploadByNumUrl = createAxiosInstance("uploadByNumUrl");
   const commonAlgorithmEndUrl = createAxiosInstance("commonAlgorithmEndUrl");
+  const commonAlgorithmEndTestUrl = createAxiosInstance(
+    "commonAlgorithmEndTestUrl"
+  );
   const relevanceLegalSearchUrl = createAxiosInstance(
     "relevanceLegalSearchUrl"
   );
@@ -79,7 +83,7 @@ export const useApis = () => {
   const editOcrResult = (
     caseId: string,
     step: string,
-    data: object
+    data: dataGet
   ): Promise<AxiosResponse> => {
     return backEndUrl.post(
       `${commomBase}/ocr-result/${caseId}?step=${step}`,
@@ -166,6 +170,65 @@ export const useApis = () => {
     });
   };
 
+  // AI制表
+  //开始生成,输入图表要求
+
+  const aiGraphMaker = (
+    id: string,
+    is_force: boolean,
+    format_list: string[],
+    graph_id: string
+  ) => {
+    return commonAlgorithmEndTestUrl.put("/run-all/AI-graph/maker", {
+      id,
+      is_force,
+      format_list,
+      graph_id,
+    });
+  };
+
+  // 图表生成状态列表
+  const aigraphList = (id: string) => {
+    return commonAlgorithmEndTestUrl.get("/run-all/AI-graph/list", {
+      params: { id },
+    });
+  };
+
+  // 历史图表结果
+  const aigraphResult = (id: string, graph_id: string) => {
+    return commonAlgorithmEndTestUrl.get("/run-all/AI-graph/graph_result", {
+      params: {
+        id,
+        graph_id,
+      },
+    });
+  };
+
+  // AI改写证据
+  const aiRewrite = (
+    id: string,
+    original_context: string,
+    edit_opinion: string,
+    // is_connect_evidence: boolean,
+    query_context?: string
+  ) => {
+    return commonAlgorithmEndTestUrl.post("/run-all/AI-rewrite", {
+      id,
+      original_context,
+      edit_opinion,
+      is_connect_evidence: true,
+      query_context,
+    });
+  };
+
+  // 检察监督结果
+  // 参数 案件 ID
+  const aiCheckResult = (id: string) => {
+    return commonAlgorithmEndTestUrl.get("/run-all/check/check_result", {
+      params: { id },
+    });
+  };
+
   return {
     getDashboardList,
     uploadFile,
@@ -183,5 +246,10 @@ export const useApis = () => {
     getFile,
     searchLaws,
     searchSimilarCases,
+    aiGraphMaker,
+    aigraphList,
+    aigraphResult,
+    aiRewrite,
+    aiCheckResult,
   };
 };

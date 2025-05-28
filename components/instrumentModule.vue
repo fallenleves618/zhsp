@@ -4,7 +4,7 @@
       class="card-container"
       width="100%"
       height="100%"
-      v-if="data && data.data[0].body"
+      v-if="formatedData && formatedData[0].body"
     >
       <template #title>
         <v-icon>mdi-file-document-outline</v-icon>
@@ -35,7 +35,7 @@
                 </template>
                 <v-list>
                   <v-list-item
-                    v-for="(item, index) in data.data"
+                    v-for="(item, index) in formatedData"
                     :key="index"
                     :value="index"
                   >
@@ -50,12 +50,12 @@
                 :disabled="!isChanging as boolean"
                 style="height: 100%; position: absolute; right: 64px"
                 @click="submit"
-                >上传</v-btn
+                >保存</v-btn
               >
               <v-btn
                 variant="text"
                 v-if="!isChanging"
-                @click="isChanging = true"
+                @click="handleShowChange"
                 style="height: 100%; position: absolute; right: 128px"
                 >修改</v-btn
               >
@@ -75,60 +75,241 @@
                 value="case-report"
                 class="case-report-container"
               >
-                <v-row dense>
-                  <v-col cols="1" md="6">
-                    <v-text-field
-                      label="案件名称"
-                      :readonly="!isChanging"
-                      variant="outlined"
-                      density="compact"
-                      :hide-details="true"
-                      v-model="data.data[0].case_name"
-                    ></v-text-field>
-                  </v-col>
-                </v-row>
-                <v-row dense>
-                  <v-col cols="1" md="6">
-                    <v-text-field
-                      label="案件编号"
-                      :readonly="!isChanging"
-                      variant="outlined"
-                      density="compact"
-                      :hide-details="true"
-                      v-model="data.data[0].case_number"
-                    ></v-text-field>
-                  </v-col>
-                </v-row>
-                <v-row dense>
-                  <v-col cols="1" md="6">
-                    <v-text-field
-                      label="报告日期"
-                      :readonly="!isChanging"
-                      variant="outlined"
-                      density="compact"
-                      :hide-details="true"
-                      v-model="data.data[0].report_date"
-                    ></v-text-field>
-                  </v-col>
-                </v-row>
-                <v-row v-for="item in data.data[0]?.body" :key="item.subtitle">
+                <div
+                  style="
+                    background-color: white;
+                    border-radius: 8px;
+                    padding: 16px;
+                  "
+                >
+                  <v-row dense>
+                    <v-col cols="1" md="6">
+                      <v-text-field
+                        style="margin-bottom: 16px"
+                        label="案件名称"
+                        :readonly="!isChanging"
+                        variant="outlined"
+                        density="compact"
+                        :hide-details="true"
+                        v-model="formatedData[0].case_name"
+                      ></v-text-field>
+                    </v-col>
+                    <v-col>
+                      <v-img
+                        @click="handleShowChange"
+                        class="btn-icon"
+                        src="assets/images/icons/edit.svg"
+                        alt="edit-icon"
+                      />
+                    </v-col>
+                  </v-row>
+                  <v-row dense>
+                    <v-col cols="1" md="6">
+                      <v-text-field
+                        style="margin-bottom: 16px"
+                        label="案件编号"
+                        :readonly="!isChanging"
+                        variant="outlined"
+                        density="compact"
+                        :hide-details="true"
+                        v-model="formatedData[0].case_number"
+                      ></v-text-field>
+                    </v-col>
+                    <v-col>
+                      <v-img
+                        @click="handleShowChange"
+                        class="btn-icon"
+                        src="assets/images/icons/edit.svg"
+                        alt="edit-icon"
+                      />
+                    </v-col>
+                  </v-row>
+                  <v-row dense>
+                    <v-col cols="1" md="6">
+                      <v-text-field
+                        style="margin-bottom: 16px"
+                        label="报告日期"
+                        :readonly="!isChanging"
+                        variant="outlined"
+                        density="compact"
+                        :hide-details="true"
+                        v-model="formatedData[0].report_date"
+                      ></v-text-field>
+                    </v-col>
+                    <v-col>
+                      <v-img
+                        @click="handleShowChange"
+                        class="btn-icon"
+                        src="assets/images/icons/edit.svg"
+                        alt="edit-icon"
+                      />
+                    </v-col>
+                  </v-row>
+                </div>
+                <v-row
+                  style="
+                    background-color: white;
+                    border-radius: 8px;
+                    padding: 16px;
+                    margin-top: 20px;
+                  "
+                  v-for="item in formatedData[0]?.body"
+                  :key="item.subtitle"
+                >
                   <v-col>
                     <span class="item-subtitle">{{ item.subtitle }}</span>
                     <v-textarea
+                      :loading="item.isLoading"
+                      :disabled="item.isLoading"
+                      :hide-details="true"
                       class="input-style"
                       bg-color="rgb(242, 245, 253)"
                       auto-grow
                       :readonly="!isChanging"
                       variant="outlined"
                       density="compact"
-                      :hide-details="true"
-                      v-model="item.content"
+                      v-model="item.newContent"
                     ></v-textarea>
+                    <v-row dense justify="end" style="height: 32px">
+                      <v-col cols="1">
+                        <v-img
+                          @click="handleShowChange(item)"
+                          class="btn-icon"
+                          src="assets/images/icons/edit.svg"
+                          alt="edit-icon"
+                        />
+                      </v-col>
+                    </v-row>
+                    <div v-show="item.showInput" style="margin-top: 16px">
+                      <v-row align="end">
+                        <v-col cols="11">
+                          <v-textarea
+                            :disabled="item.isLoading"
+                            label="修改意见"
+                            placeholder="输入修改意见后，可以重新生成证据"
+                            v-model="item.edit_opinion"
+                            rows="4"
+                            :loading="item.isLoading"
+                            :hide-details="true"
+                            class="input-style"
+                            bg-color="rgb(243, 285, 255)"
+                            auto-grow
+                            variant="outlined"
+                            density="compact"
+                          ></v-textarea>
+                        </v-col>
+                        <v-col cols="1">
+                          <v-row>
+                            <v-col>
+                              <v-btn
+                                @click="handleCancelRewrite(item)"
+                                variant="text"
+                                size="defalut"
+                                density="comfortable"
+                                icon="mdi-cancel"
+                              >
+                              </v-btn>
+                            </v-col>
+                            <v-col>
+                              <v-btn
+                                @click="handleRewrite(item)"
+                                variant="text"
+                                size="defalut"
+                                density="comfortable"
+                                icon="mdi-sync"
+                              ></v-btn>
+                            </v-col>
+                          </v-row>
+                        </v-col>
+                      </v-row>
+                    </div>
                   </v-col>
                 </v-row>
               </v-tabs-window-item>
-              <v-tabs-window-item value="prosecution" style="margin-top: 2%">
-                <v-row v-for="item in data.data[1]?.body" :key="item.subtitle">
+              <v-tabs-window-item value="prosecution" style="margin-top: 16px">
+                <v-row
+                  style="
+                    background-color: white;
+                    border-radius: 8px;
+                    padding: 16px;
+                    margin-bottom: 16px;
+                  "
+                  v-for="item in formatedData[1]?.body"
+                  :key="item.subtitle"
+                >
+                  <v-col>
+                    <span class="item-subtitle">{{ item.subtitle }}</span>
+                    <v-textarea
+                      :loading="item.isLoading"
+                      :disabled="item.isLoading"
+                      :hide-details="true"
+                      class="input-style"
+                      bg-color="rgb(242, 245, 253)"
+                      auto-grow
+                      :readonly="!isChanging"
+                      variant="outlined"
+                      density="compact"
+                      v-model="item.newContent"
+                    ></v-textarea>
+                    <v-row dense justify="end" style="height: 32px">
+                      <v-col cols="1">
+                        <v-img
+                          @click="handleShowChange(item)"
+                          class="btn-icon"
+                          src="assets/images/icons/edit.svg"
+                          alt="edit-icon"
+                        />
+                      </v-col>
+                    </v-row>
+                    <div v-show="item.showInput" style="margin-top: 16px">
+                      <v-row align="end">
+                        <v-col cols="11">
+                          <v-textarea
+                            :disabled="item.isLoading"
+                            label="修改意见"
+                            placeholder="输入修改意见后，可以重新生成证据"
+                            v-model="item.edit_opinion"
+                            rows="4"
+                            :loading="item.isLoading"
+                            :hide-details="true"
+                            class="input-style"
+                            bg-color="rgb(243, 285, 255)"
+                            auto-grow
+                            variant="outlined"
+                            density="compact"
+                          ></v-textarea>
+                        </v-col>
+                        <v-col cols="1">
+                          <v-row>
+                            <v-col>
+                              <v-btn
+                                @click="handleCancelRewrite(item)"
+                                variant="text"
+                                size="defalut"
+                                density="comfortable"
+                                icon="mdi-cancel"
+                              >
+                              </v-btn>
+                            </v-col>
+                            <v-col>
+                              <v-btn
+                                @click="handleRewrite(item)"
+                                variant="text"
+                                size="defalut"
+                                density="comfortable"
+                                icon="mdi-sync"
+                              ></v-btn>
+                            </v-col>
+                          </v-row>
+                        </v-col>
+                      </v-row>
+                    </div>
+                  </v-col>
+                </v-row>
+                <!-- <v-row
+                  v-for="item in formatedData[2]?.body"
+                  :key="item.subtitle"
+                >
                   <v-col>
                     <span class="item-subtitle">{{ item.subtitle }}</span>
                     <v-textarea
@@ -139,13 +320,96 @@
                       variant="outlined"
                       density="compact"
                       :hide-details="true"
-                      v-model="item.content"
-                    ></v-textarea>
+                      v-model="item.newContent"
+                    >
+                    </v-textarea>
                   </v-col>
-                </v-row>
+                </v-row> -->
               </v-tabs-window-item>
-              <v-tabs-window-item value="sentencing" style="margin-top: 2%">
-                <v-row v-for="item in data.data[2]?.body" :key="item.subtitle">
+              <v-tabs-window-item value="sentencing" style="margin-top: 16px">
+                <v-row
+                  style="
+                    background-color: white;
+                    border-radius: 8px;
+                    padding: 16px;
+                    margin-bottom: 16px;
+                  "
+                  v-for="item in formatedData[2]?.body"
+                  :key="item.subtitle"
+                >
+                  <v-col>
+                    <span class="item-subtitle">{{ item.subtitle }}</span>
+                    <v-textarea
+                      :loading="item.isLoading"
+                      :disabled="item.isLoading"
+                      :hide-details="true"
+                      class="input-style"
+                      bg-color="rgb(242, 245, 253)"
+                      auto-grow
+                      :readonly="!isChanging"
+                      variant="outlined"
+                      density="compact"
+                      v-model="item.newContent"
+                    ></v-textarea>
+                    <v-row dense justify="end" style="height: 32px">
+                      <v-col cols="1">
+                        <v-img
+                          @click="handleShowChange(item)"
+                          class="btn-icon"
+                          src="assets/images/icons/edit.svg"
+                          alt="edit-icon"
+                        />
+                      </v-col>
+                    </v-row>
+                    <div v-show="item.showInput" style="margin-top: 16px">
+                      <v-row align="end">
+                        <v-col cols="11">
+                          <v-textarea
+                            :disabled="item.isLoading"
+                            label="修改意见"
+                            placeholder="输入修改意见后，可以重新生成证据"
+                            v-model="item.edit_opinion"
+                            rows="4"
+                            :loading="item.isLoading"
+                            :hide-details="true"
+                            class="input-style"
+                            bg-color="rgb(243, 285, 255)"
+                            auto-grow
+                            variant="outlined"
+                            density="compact"
+                          ></v-textarea>
+                        </v-col>
+                        <v-col cols="1">
+                          <v-row>
+                            <v-col>
+                              <v-btn
+                                @click="handleCancelRewrite(item)"
+                                variant="text"
+                                size="defalut"
+                                density="comfortable"
+                                icon="mdi-cancel"
+                              >
+                              </v-btn>
+                            </v-col>
+                            <v-col>
+                              <v-btn
+                                @click="handleRewrite(item)"
+                                variant="text"
+                                size="defalut"
+                                density="comfortable"
+                                icon="mdi-sync"
+                              ></v-btn>
+                            </v-col>
+                          </v-row>
+                        </v-col>
+                      </v-row>
+                    </div>
+                  </v-col>
+                </v-row>
+                <!-- <v-row
+                  v-for="item in formatedData[2]?.body"
+                  :key="item.subtitle"
+                >
                   <v-col>
                     <span class="item-subtitle">{{ item.subtitle }}</span>
                     <v-textarea
@@ -156,10 +420,10 @@
                       variant="outlined"
                       density="compact"
                       :hide-details="true"
-                      v-model="item.content"
+                      v-model="item.newContent"
                     ></v-textarea>
                   </v-col>
-                </v-row>
+                </v-row> -->
               </v-tabs-window-item>
             </v-tabs-window>
           </div>
@@ -177,19 +441,29 @@
 </template>
 
 <script lang="ts" setup>
-import { useEncryption } from '~/utils/encryption';
-const { showSnackbar } = useSnackbar();
+import { useEncryption } from "~/utils/encryption";
+import type {
+  dataGet,
+  fileBody,
+  formatedData,
+  formatedFileBody,
+} from "./instrumentModuleInterface";
+import { it } from "date-fns/locale";
+import { compileScript } from "vue/compiler-sfc";
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 const route = useRoute();
 
-const {decode, encode} = useEncryption()
-const inputRows = ref<number>(10);
+const { decode, encode } = useEncryption();
 const isChanging = ref<Boolean>(false);
 const tab = ref();
 
-const { getOcrDataByStep, editOcrResult, getFileName, getFile } = useApis();
-const data = ref();
-const oldData = ref();
-const fileName = ref([]);
+const { getOcrDataByStep, editOcrResult, getFileName, getFile, aiRewrite } =
+  useApis();
+const dataGet = ref<dataGet>();
+const formatedData = ref<formatedData[]>();
+const oldData = ref<dataGet>();
+const fileName = ref<Record<string, any>>({});
 
 const getInstrument = async (id: number, step: string) => {
   try {
@@ -197,67 +471,136 @@ const getInstrument = async (id: number, step: string) => {
     if (_response.data) {
       const _result = _response.data;
       if (_result.status_code !== 200) {
-        showSnackbar({
-          type: "error",
-          message: "文书获取失败",
-        });
+        // showSnackbar({
+        //     type: "error",
+        //     message: "文书获取失败",
+        // });
+        $toast.error("文书获取失败");
         return;
       }
-      data.value = _result;
+      dataGet.value = _result;
+      formatedData.value = dataGet.value?.data.map((item) => ({
+        ...item,
+        body: item.body.map((bodyItem) => ({
+          ...bodyItem,
+          newContent: bodyItem.content,
+          edit_opinion: "",
+          showInput: false,
+          isLoading: false,
+        })),
+      }));
       oldData.value = JSON.parse(JSON.stringify(_result));
-      // console.log(data.value)
+      console.log("formatedData", formatedData.value);
     }
   } catch (error) {
     console.error("instrumentMoudle.vue: 5.1", error);
-    showSnackbar({
-      type: "error",
-      message: "获取文书出错",
-    });
+    // showSnackbar({
+    //     type: "error",
+    //     message: "获取文书出错",
+    // });
+    $toast.error("获取文书出错");
   }
 };
 
 const cancle = () => {
   isChanging.value = false;
-  data.value = JSON.parse(JSON.stringify(oldData.value));
-  showSnackbar({
-    type: "info",
-    message: "已取消修改",
-  });
+  dataGet.value = JSON.parse(JSON.stringify(oldData.value));
+  // showSnackbar({
+  //     type: "info",
+  //     message: "已取消修改",
+  // });
+  $toast.info("已取消修改");
 };
 
-const queryId = decode(route.query.id as string)
+const handleShowChange = (item?: formatedFileBody) => {
+  if (!isChanging.value) {
+    // showSnackbar({
+    //     message: "进入文书修改",
+    //     type: "info",
+    // });
+    $toast.info("进入文书修改");
+  }
+  isChanging.value = true;
+  if (item) {
+    item.showInput = !item.showInput;
+  }
+};
+
+const handleRewrite = async (item: formatedFileBody) => {
+  try {
+    if (item.edit_opinion) {
+      item.isLoading = true;
+      const response = await aiRewrite(
+        queryId,
+        item.content,
+        item.edit_opinion,
+      );
+      if (response.data) {
+        item.newContent = response.data["修改后内容"];
+      }
+      console.log(response.data);
+    }
+  } catch (e) {
+    console.error("instrumentModule.vue: aiRewrite", e);
+  }
+  item.isLoading = false;
+};
+const handleCancelRewrite = (item: formatedFileBody) => {
+  item.newContent = item.content;
+  item.edit_opinion = "";
+};
+
+const queryId = decode(route.query.id as string);
 const submit = async () => {
   try {
-    showSnackbar({
-      type: "warning",
-      message: "修改可能需要一定的时间，请耐心等待",
-    });
-    const _response = await editOcrResult(
-      queryId,
-      "5.1",
-      data.value
-    );
-    if (_response.data) {
-      const _result = _response.data;
-      if (_result.status_code !== 200) {
-        showSnackbar({
-          type: "error",
-          message: "修改失败，请重新提交",
+    // showSnackbar({
+    //     type: "warning",
+    //     message: "修改可能需要一定的时间，请耐心等待",
+    // });
+    $toast.warning("修改可能需要一定的时间，请耐心等待");
+    if (dataGet.value) {
+      formatedData.value?.forEach((item: formatedData) => {
+        item.body.forEach((bodyItem: formatedFileBody) => {
+          bodyItem.showInput = false;
         });
-        return;
-      }
-      showSnackbar({
-        type: "success",
-        message: "修改成功!",
       });
-      oldData.value = JSON.parse(JSON.stringify(data.value));
-      isChanging.value = false;
+      let dataToSave = formatedData.value?.map((item: formatedData) => ({
+        ...item,
+        body: item.body.map((bodyItem: formatedFileBody) => ({
+          subtitle: bodyItem.subtitle,
+          content: bodyItem.newContent,
+        })),
+      }));
+      console.log("dataToSave", dataToSave);
+      if (dataToSave) {
+        dataGet.value.data = dataToSave;
+        const _response = await editOcrResult(queryId, "5.1", dataGet.value);
+        if (_response.data) {
+          const _result = _response.data;
+          if (_result.status_code !== 200) {
+            // showSnackbar({
+            //     type: "error",
+            //     message: "修改失败，请重新提交",
+            // });
+            $toast.error("修改失败，请重新提交");
+            return;
+          }
+          // showSnackbar({
+          //     type: "success",
+          //     message: "修改成功!",
+          // });
+          $toast.success("修改成功");
+          oldData.value = JSON.parse(JSON.stringify(dataGet.value));
+          isChanging.value = false;
+        }
+      }
     }
   } catch (error) {
-    showSnackbar({
-      type: "error",
-      message: "文书修改失败",
-    });
+    // showSnackbar({
+    //     type: "error",
+    //     message: "文书修改失败",
+    // });
+    $toast.error("文书修改失败");
   }
 };
 
@@ -268,62 +611,81 @@ const getName = async () => {
       const _result = _response.data;
       fileName.value = _result.data;
     }
-  } catch (error) {}
+    console.log("fileName", fileName.value);
+  } catch (error) {
+    console.error("instrumentModule.vue: getName", error);
+  }
 };
 const download = async (index: number) => {
-  if (fileName.value.length === 0) {
+  if (!fileName.value) {
     await getName();
-    if (fileName.value.length === 0) {
-      showSnackbar({
-        type: "error",
-        message: "下载失败，请重试",
-      });
+    if (!fileName) {
+      // showSnackbar({
+      //     type: "error",
+      //     message: "下载失败，请重试",
+      // });
+      $toast.error("下载失败，请重试");
       return;
     }
   }
   try {
-    const _name = data.value.data[index].file_name.split(".")[0];
-    const _response = await getFile(
-      queryId,
-      "final",
-      _name,
-      fileName.value[_name][0],
-      "blob"
-    );
-    if (_response.data) {
-      const _result = _response.data;
-      if (_response.status !== 200) {
-        showSnackbar({
-          type: "error",
-          message: "下载失败，请重试",
-        });
-        return;
+    const _name = dataGet.value?.data[index].file_name.split(".")[0];
+    // console.log("_name", _name);
+    if (_name) {
+      // console.log("fila ", fileName.value[_name][0]);
+      const _response = await getFile(
+        queryId,
+        "final",
+        _name,
+        fileName.value[_name][0],
+        "blob",
+      );
+      console.log("_response", _response);
+      if (_response.data) {
+        const _result = _response.data;
+        if (_response.status !== 200) {
+          // showSnackbar({
+          //     type: "error",
+          //     message: "下载失败，请重试",
+          // });
+          $toast.error("下载失败，请重试");
+
+          return;
+        }
+
+        // console.log(_result);
+        const _url = URL.createObjectURL(_result);
+        const _a = document.createElement("a");
+        _a.href = _url;
+        if (dataGet.value?.data[index].file_name) {
+          _a.download = dataGet.value?.data[index].file_name;
+        }
+        // console.log("_a", _a);
+        // console.log("_name", _name);
+        if (_a.download) {
+          _a.click();
+        }
+
+        URL.revokeObjectURL(_url);
+
+        // showSnackbar({
+        //     type: "success",
+        //     message: "文件开始下载",
+        // });
+        $toast.success("文件开始下载");
       }
-
-      // console.log(_result);
-      const _url = URL.createObjectURL(_result);
-      const _a = document.createElement("a");
-      _a.href = _url;
-      _a.download = data.value.data[index].file_name;
-      // console.log("_a", _a);
-      // console.log("_name", _name);
-      _a.click();
-
-      URL.revokeObjectURL(_url);
-
-      showSnackbar({
-        type: "success",
-        message: "文件开始下载",
-      });
     }
   } catch (error) {
-    showSnackbar({
-      type: "error",
-      message: "文书下载失败",
-    });
+    console.error("instrumentModule.vue: download", error);
+    // showSnackbar({
+    //     type: "error",
+    //     message: "文书下载失败",
+    // });
+    $toast.error("文书下载失败");
   }
 };
 onMounted(() => {
+  getName();
   getInstrument(Number(queryId), "5.1");
 });
 </script>
@@ -340,13 +702,13 @@ onMounted(() => {
     }
     .file-container {
       width: 95%;
-      height: 90%;
+      height: 92%;
       margin: auto;
       // overflow: auto;
       background-color: rgb(242, 245, 253);
-      border-radius: 0.5rem;
+      border-radius: 8px;
       .file-in {
-        margin: 2% auto;
+        margin: 16px auto;
         height: 88%;
         .tab-container {
           width: 95%;
@@ -356,15 +718,15 @@ onMounted(() => {
           flex-grow: 1;
           height: 100%;
           width: 95%;
-          margin: 2% auto;
+          margin: 2px auto;
           overflow-y: auto;
-          background-color: white;
+          // background-color: white;
 
-          .text-window {
-            margin: 2%;
-          }
+          /* .text-window { */
+          // margin: 2%;
+          /* } */
           .case-report-container {
-            padding-top: 1rem;
+            padding-top: 16px;
           }
         }
       }
@@ -373,11 +735,14 @@ onMounted(() => {
   .item-subtitle {
     font-weight: bold;
     font-size: 1.1rem;
-    margin: 2rem 1rem;
+    margin: 32px 4px;
   }
   .input-style {
     white-space: pre-line; /* 处理 \n 为换行 */
     font-size: 1rem;
+  }
+  .btn-icon {
+    width: 48px;
   }
 }
 </style>

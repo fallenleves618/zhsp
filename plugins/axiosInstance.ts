@@ -9,6 +9,7 @@ import type {
 interface BaseUrls {
   backEndUrl: string;
   commonAlgorithmEndUrl: string;
+  commonAlgorithmEndTestUrl: string;
   uploadByNumUrl: string;
   similarCaseSearchUrl: string;
   relevanceLegalSearchUrl: string;
@@ -52,6 +53,14 @@ export default defineNuxtPlugin((nuxtApp) => {
         return response;
       },
       (error) => {
+        if (
+          error.code === "ECONNABORTED" &&
+          error.message.includes("timeout")
+        ) {
+          // 处理超时错误
+          console.error("请求超时");
+          return Promise.reject(new Error("请求超时，请稍后再试"));
+        }
         // 抛出错误
         return Promise.reject(error);
       }

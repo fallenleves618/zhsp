@@ -1,6 +1,6 @@
 <template>
   <div class="readerModule-container">
-    <v-card width="100%" height="50%" rounded="sm">
+    <v-card width="100%" height="50%" rounded="sm" position="relative">
       <v-card-title class="card-title">
         <v-icon> mdi-text-box-outline </v-icon>
         <span class="module-title"> 文件原件内容识别 </span>
@@ -21,7 +21,7 @@
         >
       </v-card-actions>
     </v-card>
-    <v-card width="100%" height="50%" rounded="sm">
+    <v-card width="100%" height="50%" rounded="sm" position="relative">
       <v-card-title class="card-title">
         <v-icon> mdi-text-box-multiple-outline </v-icon>
         <span class="module-title"> 内容小结 </span>
@@ -31,8 +31,10 @@
       </v-card-title>
       <v-card-item ref="cardItemRef" class="card-item-text">
         <v-textarea
+          style="max-height: 30vh"
+          auto-grow
           :readonly="summaryDisable || updataLoading"
-          rows="10"
+          max-rows="10"
           variant="outlined"
           v-model="ocrContentGet"
         ></v-textarea>
@@ -75,7 +77,7 @@ import { useSnackbar, useApis } from "#imports";
 import type { OcrDataItem } from "~/types/ocrData";
 const { showSnackbar } = useSnackbar();
 const { editOcrResult, getOcrDataByStep } = useApis();
-const {decode, encode} = useEncryption()
+const { decode, encode } = useEncryption();
 interface props {
   ocrContent: string;
   summaryContent: string;
@@ -92,14 +94,14 @@ watch(
     ocrContentGet.value = newVal;
     ocrContentGet.value = ocrContentGet.value.replaceAll("<br>", "\n");
     ocrContentCopy.value = ocrContentGet.value;
-  }
+  },
 );
 
 watch(
   () => props.summaryContent,
   () => {
     summaryDisable.value = true;
-  }
+  },
 );
 
 const route = useRoute();
@@ -117,8 +119,8 @@ const caseId = decode(route.query.id as string);
 // };
 const copyText = (text: string) => {
   try {
-      // console.log('test',navigator.clipboard)
-      // navigator.clipboard.writeText(text)
+    // console.log('test',navigator.clipboard)
+    // navigator.clipboard.writeText(text)
     // 创建一个临时的 textarea 元素
     const textarea = document.createElement("textarea");
     textarea.value = text;
@@ -133,7 +135,7 @@ const copyText = (text: string) => {
 
     // 根据复制结果显示消息
     if (success) {
-      console.log('Text copied to clipboard');
+      console.log("Text copied to clipboard");
       showSnackbar({
         message: "复制成功",
         type: "success",
@@ -143,11 +145,10 @@ const copyText = (text: string) => {
     }
   } catch (e) {
     console.error("analyzeModule.vue: copyText", e);
-      showSnackbar({
-        message: "复制失败，请手动复制",
-        type: "error",
-      });
-
+    showSnackbar({
+      message: "复制失败，请手动复制",
+      type: "error",
+    });
   }
 };
 const startModify = () => {
@@ -226,15 +227,16 @@ const modifySummary = async () => {
   .card-title {
     //display: flex;
     //justify-content: space-between;
+    /* max-height: 4vh; */
     .module-title {
       @include module-title;
     }
   }
   .card-item-text {
     width: 95%;
-    height: 75%;
+    height: 33vh;
     margin: auto;
-    border-radius: 0.5rem;
+    border-radius: 8px;
     white-space: pre-line; /* 处理 \n 为换行 */
     font-size: 1rem;
     overflow: auto;
@@ -245,6 +247,7 @@ const modifySummary = async () => {
     color: #999;
   }
   .card-actions-summary {
+    position: relative;
     display: flex;
     justify-content: flex-end;
     color: #999;

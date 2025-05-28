@@ -128,7 +128,8 @@ import { marked } from "marked";
 import { useEncryption } from "~/utils/encryption";
 const { encode, decode } = useEncryption();
 const { setEvidenceLists } = useEvidenceLists();
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 const router = useRouter();
 const route = useRoute();
 const queryId = decode(route.query.id as string);
@@ -252,10 +253,11 @@ import { fetchEventSource } from "@microsoft/fetch-event-source";
 // }
 const initSSE = () => {
   if (!window.EventSource) {
-    showSnackbar({
-      type: "error",
-      message: "该浏览器不支持SSE",
-    });
+    // showSnackbar({
+    //     type: "error",
+    //     message: "该浏览器不支持SSE",
+    // });
+    $toast.error("该浏览器不支持SSE");
     return;
   }
   //机器人的第一条信息
@@ -269,17 +271,19 @@ const initSSE = () => {
 //发送SSE
 const submitSSE = () => {
   if (!window.EventSource) {
-    showSnackbar({
-      type: "error",
-      message: "该浏览器不支持AI对话，请使用最新版本的浏览器",
-    });
+    // showSnackbar({
+    //     type: "error",
+    //     message: "该浏览器不支持AI对话，请使用最新版本的浏览器",
+    // });
+    $toast.error("该浏览器不支持AI对话，请使用最新版本的浏览器");
     return;
   }
   if (chatContext.prompt === "") {
-    showSnackbar({
-      type: "info",
-      message: "信息不能为空",
-    });
+    // showSnackbar({
+    //     type: "info",
+    //     message: "信息不能为空",
+    // });
+    $toast.error("信息不能为空");
     return;
   }
   // waitChat.value = true;
@@ -345,7 +349,7 @@ const submitSSE = () => {
           let newItem = { start_page: Number(_stepPage) };
 
           let _exists = doc_title.value.some(
-            (item: EvidenceListItem) => item.start_page === Number(_stepPage)
+            (item: EvidenceListItem) => item.start_page === Number(_stepPage),
           );
           if (!_exists) doc_title.value.push(newItem);
         }
@@ -366,11 +370,17 @@ const submitSSE = () => {
       chatContext.prompt = "";
     },
     onerror: (error: any) => {
-      showSnackbar({
-        type: "error",
-        message: "与服务器连接失败，请稍后重试",
-      });
-      throw new Error("与服务器连接失败，请稍后重试", error);
+      // showSnackbar({
+      //     type: "error",
+      //     message: "与服务器连接失败，请稍后重试",
+      // });
+      $toast.error("与服务器连接失败，请稍后重试");
+      _controller.abort();
+      setEvidenceLists(doc_title.value);
+      chatContext.eventSoure = null;
+      isLoadingSSE.value = false;
+      chatContext.prompt = "";
+      throw new Error("与服务器连接失败", error);
     },
   });
   // const { ChatStart } = useEventSource();
@@ -453,10 +463,11 @@ const getHistory = async (type: number) => {
       // scrollToBottom();
     } //
   } catch (e) {
-    showSnackbar({
-      type: "error",
-      message: "获取历史会话记录失败,请刷新页面重试",
-    });
+    // showSnackbar({
+    //     type: "error",
+    //     message: "获取历史会话记录失败,请刷新页面重试",
+    // });
+    $toast.error("获取历史会话记录失败,请刷新页面重试");
   }
 };
 const changeType = async (type: number) => {

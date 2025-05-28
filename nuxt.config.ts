@@ -22,6 +22,8 @@ export default defineNuxtConfig({
     public: {
       backEndUrl: process.env.NUXT_PUBLIC_BACK_END_URL,
       commonAlgorithmEndUrl: process.env.NUXT_PUBLIC_COMMON_ALGORITHM_END_URL,
+      commonAlgorithmEndTestUrl:
+        process.env.NUXT_PUBLIC_COMMON_ALGORITHM_END_TEST_URL,
       uploadByNumUrl: process.env.NUXT_PUBLIC_UPLOAD_BY_NUM_URL,
       similarCaseSearchUrl: process.env.NUXT_PUBLIC_SIMILAR_CASE_SEARCH_URL,
       relevanceLegalSearchUrl:
@@ -57,5 +59,9 @@ export default defineNuxtConfig({
       mode: "default",
     },
     baseURL: process.env.NUXT_PUBLIC_APP_BASE_URL,
+    // head: {
+    //   charset: "utf-8",
+    //   viewport: "width=device-width, initial-scale=1, maximum-scale=1.1",
+    // },
   },
 });
