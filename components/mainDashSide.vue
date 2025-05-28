@@ -111,7 +111,7 @@
             pointerEvents: isUpload ? 'none' : 'auto',
           }"
         >
-          <p style="color: #999999; margin-top: 0.5rem">
+          <p style="color: #999999; margin-top: 8px">
             只能上传doc/docx文件或PDF文件, 可上多个文件
           </p>
           <!-- 预览已上传的文件 -->
@@ -454,15 +454,15 @@ const uploadByNumFunc = async () => {
     width: 80%;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    margin: 1rem auto;
+    gap: 16px;
+    margin: 16px auto;
   }
   .recent-visits-container {
     @include flex-column-center-start;
     gap: 1rem;
     .recent-title {
       width: 80%;
-      margin-top: 1rem;
+      margin-top: 16px;
     }
   }
 }

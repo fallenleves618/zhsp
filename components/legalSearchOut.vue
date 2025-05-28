@@ -121,7 +121,7 @@ const search = async () => {
     height: 92%;
     background-color: rgb(242, 245, 253);
     margin: auto;
-    padding: 1%;
+    padding: 8px;
     .search-text-field {
       background-color: white;
       justify-self: center;
@@ -131,12 +131,12 @@ const search = async () => {
       padding: 1%;
       height: 92%;
       background-color: white;
-      margin-top: 0.5rem;
+      margin-top: 8px;
       overflow-y: auto;
       align-items: flex-start;
 
       .item-card {
-        margin: 1% auto;
+        margin: 8px auto;
         .card-title {
           font-size: 1rem;
         }

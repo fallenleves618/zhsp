@@ -15,8 +15,12 @@
     "axios": "^1.7.9",
     "buffer": "^6.0.3",
     "date-fns": "^4.1.0",
+<<<<<<< HEAD
     "glob": "7.2.3",
     "inflight": "1.0.6",
+=======
+    "dompurify": "^3.2.5",
+>>>>>>> prebuild-new
     "jsencrypt": "^3.3.2",
     "lodash.debounce": "^4.0.8",
     "marked": "^15.0.7",

@@ -101,10 +101,12 @@ const search = async () => {
   } catch (error) {
     console.error("similarCaseSearch.vue: searchSimilarCases", error);
     // showSnackbar({
-    //   type: "error",
-    //   message: "类案查询失败，请重试",
+    //     type: "error",
+    //     message: "类案查询失败，请重试",
     // });
-    $toast.error("类案查询失败，请重试");
+    $toast.error("类案查询失败，请重试", {
+      autoClose: 2000,
+    });
   }
   searchLoading.value = false;
 };
@@ -123,7 +125,7 @@ const search = async () => {
   height: 92%;
   background-color: rgb(242, 245, 253);
   margin: auto;
-  padding: 1%;
+  padding: 8px;
   .search-text-field {
     background-color: white;
     justify-self: center;
@@ -133,12 +135,12 @@ const search = async () => {
     padding: 1%;
     height: 92%;
     background-color: white;
-    margin-top: 0.5rem;
+    margin-top: 8px;
     overflow-y: auto;
     align-items: flex-start;
 
     .item-card {
-      margin: 2% auto;
+      margin: 14px auto;
 
       .card-title {
         font-size: 1rem;
