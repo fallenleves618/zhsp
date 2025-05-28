@@ -60,5 +60,9 @@ export default defineNuxtConfig({
       mode: "default",
     },
     baseURL: process.env.NUXT_PUBLIC_APP_BASE_URL,
+    // head: {
+    //   charset: "utf-8",
+    //   viewport: "width=device-width, initial-scale=1, maximum-scale=1.1",
+    // },
   },
 });

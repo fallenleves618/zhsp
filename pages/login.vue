@@ -73,7 +73,8 @@ const user = ref<{ name: string; password: string }>({
   name: "",
   password: "",
 });
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 const showPassword = ref<boolean>(false);
 const loginLoading = ref<boolean>(false);
 const rsaPublicKey =
@@ -94,25 +95,16 @@ const loginFunc = async () => {
     try {
       const response = await loginByAccount(formData);
       if (response.data.code !== 200) {
-        showSnackbar({
-          message: "账户或密码错误",
-          type: "error",
-        });
+        $toast.error("账户或密码错误");
       } else {
-        showSnackbar({
-          message: "登录成功",
-          type: "success",
-        });
+        $toast.success("登录成功");
         router.push("mainDashboard");
         sessionStorage.setItem("userName", user.value.name);
         sessionStorage.setItem("token", response.data.data);
       }
     } catch (e) {
       console.error("login.vue: loginByAccount", e);
-      showSnackbar({
-        message: "登陆失败，请重试",
-        type: "error",
-      });
+      $toast.error("登陆失败，请重试");
     }
     user.value.name = "";
     user.value.password = "";

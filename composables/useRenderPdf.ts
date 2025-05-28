@@ -32,14 +32,15 @@ export function useRenderPdf(options: RenderPdfOptions) {
     options;
 
   const pageVisibility = ref<boolean[]>(
-    new Array(totalPages.value).fill(false)
+    new Array(totalPages.value).fill(false),
   ); // 页面可见性，用于实现虚拟滚动
   const isPageRendered = ref<boolean[]>(
-    new Array(totalPages.value).fill(false)
+    new Array(totalPages.value).fill(false),
   ); // 判断页面是否渲染
   const pageHeights = ref<Array<number>>([0]);
   const currentPage = ref<number>(1);
-  const { showSnackbar } = useSnackbar();
+  // const { showSnackbar } = useSnackbar();
+  const { $toast } = useNuxtApp();
 
   // 获取单页PDF文档
   const getPdfDocument = async (pageNum: number): Promise<PDFDocumentProxy> => {
@@ -47,7 +48,7 @@ export function useRenderPdf(options: RenderPdfOptions) {
       url: getPdfUrl(
         runtimeConfig.public.commonAlgorithmEndUrl,
         caseId,
-        pageNum
+        pageNum,
       ),
       cMapUrl: `${runtimeConfig.app.baseURL}pdfjs/cmaps/`,
       useSystemFonts: false,
@@ -69,7 +70,7 @@ export function useRenderPdf(options: RenderPdfOptions) {
 
       // 获取该 pdf 页面对应的 canvas
       const canvas = document.getElementById(
-        `canvas-${pageNum.toString()}`
+        `canvas-${pageNum.toString()}`,
       ) as HTMLCanvasElement;
       // console.log("canvas", canvas);
       if (!canvas) return;
@@ -112,10 +113,11 @@ export function useRenderPdf(options: RenderPdfOptions) {
         behavior: "smooth",
       });
     } else if (!canvas) {
-      showSnackbar({
-        message: "pdf正在加载中",
-        type: "info",
-      });
+      // showSnackbar({
+      //   message: "pdf正在加载中",
+      //   type: "info",
+      // });
+      $toast.info("pdf正在加载中");
       return;
     }
   };
@@ -145,7 +147,7 @@ export function useRenderPdf(options: RenderPdfOptions) {
     {
       trailing: true,
       leading: true,
-    }
+    },
   );
 
   // 设置滚动监听
@@ -210,7 +212,7 @@ const useIntersectionObserver = (options: {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const pageNum = parseInt(
-              entry.target.id.replace("placeholder-", "")
+              entry.target.id.replace("placeholder-", ""),
             );
             // console.log('entry')
             onIntersect(pageNum);
@@ -222,7 +224,7 @@ const useIntersectionObserver = (options: {
         root: containerRef.value,
         rootMargin: "0px",
         threshold: 0.4,
-      }
+      },
     );
 
     // 观察所有页面元素
@@ -232,7 +234,7 @@ const useIntersectionObserver = (options: {
         observer.value.observe(element);
       } else {
         throw new Error(
-          `插入监听器初始化失败:placeholder-${i.toString()}找不到`
+          `插入监听器初始化失败:placeholder-${i.toString()}找不到`,
         );
       }
     }

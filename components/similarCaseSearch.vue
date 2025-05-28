@@ -69,7 +69,8 @@ const results = ref<
 >([]);
 const inputData = ref<string>("");
 
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 
 const { searchSimilarCases } = useApis();
 
@@ -77,15 +78,21 @@ const searchLoading = ref<boolean>(false);
 const search = async () => {
   try {
     searchLoading.value = true;
-    showSnackbar({
-      type: "success",
-      message: "类案搜索中......",
+    // showSnackbar({
+    //     type: "success",
+    //     message: "类案搜索中......",
+    // });
+    $toast.success("类案搜索中......", {
+      autoClose: 2000,
     });
     const _response = await searchSimilarCases(inputData.value as string);
     if (_response.status !== 200) {
-      showSnackbar({
-        type: "error",
-        message: "类案查询失败，请重试",
+      // showSnackbar({
+      //     type: "error",
+      //     message: "类案查询失败，请重试",
+      // });
+      $toast.error("类案查询失败，请重试", {
+        autoClose: 2000,
       });
     }
     results.value = [];
@@ -93,9 +100,12 @@ const search = async () => {
     // console.log(results.value);
   } catch (error) {
     console.error("similarCaseSearch.vue: searchSimilarCases", error);
-    showSnackbar({
-      type: "error",
-      message: "类案查询失败，请重试",
+    // showSnackbar({
+    //     type: "error",
+    //     message: "类案查询失败，请重试",
+    // });
+    $toast.error("类案查询失败，请重试", {
+      autoClose: 2000,
     });
   }
   searchLoading.value = false;
@@ -115,7 +125,7 @@ const search = async () => {
   height: 92%;
   background-color: rgb(242, 245, 253);
   margin: auto;
-  padding: 1%;
+  padding: 8px;
   .search-text-field {
     background-color: white;
     justify-self: center;
@@ -125,12 +135,12 @@ const search = async () => {
     padding: 1%;
     height: 92%;
     background-color: white;
-    margin-top: 0.5rem;
+    margin-top: 8px;
     overflow-y: auto;
     align-items: flex-start;
 
     .item-card {
-      margin: 2% auto;
+      margin: 14px auto;
 
       .card-title {
         font-size: 1rem;

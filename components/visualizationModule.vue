@@ -58,13 +58,14 @@ import type {
   ShowGraphItem,
 } from "~/types/visualizationData";
 import { useEncryption } from "~/utils/encryption";
-const {decode, encode} = useEncryption()
+const { decode, encode } = useEncryption();
 
 const graphRef = ref<RelationGraphComponent | null>(null);
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 const { getOcrDataByStep } = useApis();
 const route = useRoute();
-const caseId =  decode(route.query.id as string);
+const caseId = decode(route.query.id as string);
 // const caseId = route.query.caseId as string;
 const showGraphData = ref<ShowGraphItem[]>([]);
 const tabTitle = ref<string>("");
@@ -159,10 +160,11 @@ const getGraphData = async () => {
       }
     }
   } catch (e) {
-    showSnackbar({
-      message: "获取可视化数据失败",
-      type: "error",
-    });
+    // showSnackbar({
+    //     message: "获取可视化数据失败",
+    //     type: "error",
+    // });
+    $toast.error("获取可视化数据失败");
     console.error("visualizationModule.vue: getGraphData", e);
   }
 };
@@ -222,7 +224,7 @@ onMounted(() => {
   }
 
   .tab-style {
-    margin-left: 0.5rem;
+    margin-left: 8px;
   }
 }
 </style>

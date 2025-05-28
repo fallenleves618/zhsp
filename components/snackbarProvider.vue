@@ -2,7 +2,7 @@
 type MessageType = {
   message: string;
   type: "success" | "info" | "error" | "warning";
-  duration: number;
+  duration: number ;
 };
 // 消息队列
 const messages = ref<MessageType[]>([]);
@@ -10,7 +10,7 @@ const visible = ref<boolean>(false);
 const currentMessage = ref<MessageType>({
   message: "",
   type: "info",
-  duration: 3000,
+  duration: 5000,
 });
 
 // 显示消息
@@ -54,7 +54,7 @@ defineExpose({ showMessage });
     :color="typeColors[currentMessage?.type] || 'info'"
     class="snackbar-style"
     v-model="visible"
-    :timeout="currentMessage?.duration || 1000"
+    :timeout="currentMessage?.duration || 5000"
     location="top"
   >
     <v-alert
@@ -64,6 +64,15 @@ defineExpose({ showMessage });
     >
       {{ currentMessage?.message }}
     </v-alert>
+     <template v-slot:actions>
+        <v-btn
+          color="blue"
+          variant="text"
+          @click="visible= false"
+        >
+          Close
+        </v-btn>
+      </template>
   </v-snackbar>
 </template>
 

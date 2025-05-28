@@ -13,6 +13,12 @@ services:
     ports:
       - 8090:3033
     volumes:
+    // configs:
+      # build后的源文件
       - ./lbook-nuxt3-new/.output:/app/.output
+
+      # 环境变量，主要包括后端及算法端的URL
       - ./lbook-nuxt3-new/ecosystem.config.cjs:/app/ecosystem.config.cjs
+
+      # 日志文件
       - ./lbook-nuxt3-new/logs:/app/logs

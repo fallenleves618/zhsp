@@ -1,6 +1,7 @@
 <template>
   <div class="fileModule-container">
     <PdfShow
+      v-show="showModuleIndex !== 7"
       @updateMenuItem="updateMenuItem"
       :totalPages="totalPages"
       :ocrData="ocrDataGet"
@@ -19,8 +20,10 @@
     <InstrumentModule v-show="showModuleIndex === 4"></InstrumentModule>
     <LegalSearchOut v-show="showModuleIndex === 5"></LegalSearchOut>
     <SimilarCaseSearch v-show="showModuleIndex === 6"></SimilarCaseSearch>
+    <AIgraph v-show="showModuleIndex === 7"></AIgraph>
     <ClientOnly>
-      <AIchat></AIchat>
+      <!-- <AIchat></AIchat> -->
+      <AIchatNew></AIchatNew>
     </ClientOnly>
   </div>
 </template>
@@ -98,6 +101,13 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.case-title {
+  font-size: 1.25rem;
+  font-weight: 400;
+  display: flex;
+  gap: 3rem;
+  margin: 0 1rem;
+}
 .fileModule-container {
   width: 100%;
   height: 94%;

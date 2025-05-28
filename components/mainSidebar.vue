@@ -35,7 +35,7 @@ onMounted(() => {
     () => route.path,
     () => {
       checkCurrentPath();
-    }
+    },
   );
 });
 </script>
@@ -54,15 +54,15 @@ onMounted(() => {
     width: 90%;
     @include flex-column-start-start;
     // margin-top: 0.5rem;
-    gap: 0.5rem;
+    gap: 8px;
     .title-container {
       display: flex;
       align-items: center;
-      margin-top: 0.5rem;
+      margin-top: 8px;
       // margin-bottom: 1rem;
       .title-img {
         width: 15%;
-        margin-right: 0.5rem;
+        margin-right: 8px;
       }
       .title-word {
         font-size: 1rem;
@@ -74,7 +74,7 @@ onMounted(() => {
       color: black;
       font-size: 1.5rem;
       font-weight: 600;
-      margin-left: 1rem;
+      margin-left: 14px;
     }
   }
   .side-type {

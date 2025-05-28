@@ -68,33 +68,39 @@ const results = ref<
 >([]);
 const inputData = ref<string>("");
 const searchLoading = ref<boolean>(false);
-const { showSnackbar } = useSnackbar();
+// const { showSnackbar } = useSnackbar();
+const { $toast } = useNuxtApp();
 
 const { searchLaws } = useApis();
 
 const search = async () => {
   searchLoading.value = true;
   try {
-    showSnackbar({
-      type: "success",
-      message: "法律搜索中......",
+    // showSnackbar({
+    //     type: "success",
+    //     message: "法律搜索中......",
+    // });
+    $toast.success("法律搜索中......", {
+      autoClose: 2000,
     });
     const _response = await searchLaws(inputData.value as string, 20);
     if (_response.status !== 200) {
-      showSnackbar({
-        type: "error",
-        message: "法律搜索失败",
-      });
+      // showSnackbar({
+      //     type: "error",
+      //     message: "法律搜索失败",
+      // });
+      $toast.error("法律搜索失败");
       return;
     }
     results.value = [];
     results.value.push(..._response.data.result);
   } catch (error) {
     console.error("legalSearchOut.vue: searchLaws", error);
-    showSnackbar({
-      type: "error",
-      message: "法律搜索失败",
-    });
+    // showSnackbar({
+    //     type: "error",
+    //     message: "法律搜索失败",
+    // });
+    $toast.error("法律搜索失败");
   }
   searchLoading.value = false;
 };
@@ -111,7 +117,7 @@ const search = async () => {
     height: 92%;
     background-color: rgb(242, 245, 253);
     margin: auto;
-    padding: 1%;
+    padding: 8px;
     .search-text-field {
       background-color: white;
       justify-self: center;
@@ -121,12 +127,12 @@ const search = async () => {
       padding: 1%;
       height: 92%;
       background-color: white;
-      margin-top: 0.5rem;
+      margin-top: 8px;
       overflow-y: auto;
       align-items: flex-start;
 
       .item-card {
-        margin: 1% auto;
+        margin: 8px auto;
         .card-title {
           font-size: 1rem;
         }
