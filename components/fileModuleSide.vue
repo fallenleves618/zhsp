@@ -170,6 +170,7 @@
 </template>
 <script setup lang="ts">
 const { showSnackbar } = useSnackbar();
+// const { $toast } = useNuxtApp();
 const { uploadContinue } = useApis();
 type moduleItem = {
   id: number;
@@ -218,6 +219,11 @@ const modulesList = ref<moduleItem[]>([
     id: 7,
     name: "类案检索",
     icon: "mdi-credit-card-search-outline",
+  },
+  {
+    id: 8,
+    name: "AI制表",
+    icon: "mdi-table-edit",
   },
 ]);
 
@@ -345,10 +351,8 @@ const cancelUploadFiles = () => {
   width: 100%;
   height: 100%;
   @include flex-column-center-start;
-  margin-top: 2rem;
   .btn-container {
     @include flex-column-center-start;
-    gap: 1rem;
     width: 80%;
     .btn-style-out {
       width: 100%;
