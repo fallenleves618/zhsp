@@ -1,6 +1,6 @@
 <template>
   <div class="readerModule-container">
-    <v-card width="100%" height="50%" rounded="sm">
+    <v-card width="100%" height="50%" rounded="sm" position="relative">
       <v-card-title class="card-title">
         <v-icon> mdi-text-box-outline </v-icon>
         <span class="module-title"> 文件原件内容识别 </span>
@@ -21,7 +21,7 @@
         >
       </v-card-actions>
     </v-card>
-    <v-card width="100%" height="50%" rounded="sm">
+    <v-card width="100%" height="50%" rounded="sm" position="relative">
       <v-card-title class="card-title">
         <v-icon> mdi-text-box-multiple-outline </v-icon>
         <span class="module-title"> 内容小结 </span>
@@ -31,6 +31,7 @@
       </v-card-title>
       <v-card-item ref="cardItemRef" class="card-item-text">
         <v-textarea
+          style="max-height: 30vh"
           auto-grow
           :readonly="summaryDisable || updataLoading"
           max-rows="10"
@@ -226,15 +227,16 @@ const modifySummary = async () => {
   .card-title {
     //display: flex;
     //justify-content: space-between;
+    /* max-height: 4vh; */
     .module-title {
       @include module-title;
     }
   }
   .card-item-text {
     width: 95%;
-    height: 75%;
+    height: 33vh;
     margin: auto;
-    border-radius: 0.5rem;
+    border-radius: 8px;
     white-space: pre-line; /* 处理 \n 为换行 */
     font-size: 1rem;
     overflow: auto;
@@ -245,6 +247,7 @@ const modifySummary = async () => {
     color: #999;
   }
   .card-actions-summary {
+    position: relative;
     display: flex;
     justify-content: flex-end;
     color: #999;

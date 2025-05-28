@@ -27,8 +27,7 @@
                   {{ caseName }}
                 </strong>
               </span>
-              <span
-              v-show="caseSuspect"
+              <span v-show="caseSuspect"
                 >嫌疑人:
                 <strong>
                   {{ caseSuspect }}
@@ -59,9 +58,9 @@
             </div>
           </div>
           <NuxtPage />
-            <div style="margin-top: 0.5rem;">
-          深度合成服务算法备案号：网信算备440105758312001250015号
-            </div>
+          <div style="margin-top: 8px">
+            深度合成服务算法备案号：网信算备440105758312001250015号
+          </div>
         </div>
       </div>
     </v-app>
@@ -69,6 +68,8 @@
 </template>
 
 <script lang="ts" setup>
+import { useZoomScale } from "~/composables/useZoomScale";
+const { setRootFontSize } = useZoomScale();
 import SnackbarProvider from "~/components/snackbarProvider.vue";
 import mainSidebar from "~/components/mainSidebar.vue";
 import { provideSnackbar } from "~/composables/useSnackbar";
@@ -131,13 +132,21 @@ const checkCurrentPath = () => {
 onMounted(() => {
   checkLogin();
   currentPath.value = checkCurrentPath();
+  // 初始设置
+  setRootFontSize();
+
+  // 监听窗口变化
+  window.addEventListener("resize", setRootFontSize);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", setRootFontSize);
 });
 watch(
   () => route.path,
   () => {
     currentPath.value = checkCurrentPath();
     checkLogin();
-  }
+  },
 );
 </script>
 <style lang="scss" scoped>
@@ -146,6 +155,7 @@ watch(
   height: 100%;
 
   .app-container {
+    position: relative;
     background-image: url("~/assets/images/background.png");
     background-size: cover;
     background-position: center;
@@ -161,8 +171,13 @@ watch(
     }
 
     .main-container {
-      width: 100%;
-      height: 97vh;
+      position: absolute;
+      /* width: 100%; */
+      left: 15%;
+      top: 0;
+      right: 0;
+      bottom: 1.5rem;
+      /* max-height: 97.5vh; */
 
       .top-container {
         @include flex-center-between;
@@ -185,12 +200,12 @@ watch(
           display: flex;
           margin: 0.75rem;
 
-          .user-icon {
+          /* .user-icon {
             width: 2rem;
             height: 2rem;
             background-color: white;
             border-radius: 50%;
-          }
+          } */
         }
       }
     }
