@@ -516,7 +516,7 @@ const copyText = (text: string) => {
 onMounted(() => {
   getAnalyzeResult();
   getSentencingAnalyze();
-  getAICheckResult();
+  // getAICheckResult();
 });
 </script>
 <style scoped lang="scss">
