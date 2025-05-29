@@ -420,7 +420,6 @@
 import { useEncryption } from "~/utils/encryption";
 import type {
   dataGet,
-  fileBody,
   formatedData,
   formatedFileBody,
 } from "./instrumentModuleInterface";
@@ -464,7 +463,7 @@ const getInstrument = async (id: number, step: string) => {
         })),
       }));
       oldData.value = JSON.parse(JSON.stringify(_result));
-      console.log("formatedData", formatedData.value);
+      // console.log("formatedData", formatedData.value);
     }
   } catch (error) {
     console.error("instrumentMoudle.vue: 5.1", error);
@@ -522,7 +521,7 @@ const handleRewrite = async (item: formatedFileBody) => {
       if (response.data) {
         item.newContent = response.data["修改后内容"];
       }
-      console.log(response.data);
+      // console.log(response.data);
     }
   } catch (e) {
     console.error("instrumentModule.vue: aiRewrite", e);
@@ -555,7 +554,7 @@ const submit = async () => {
           content: bodyItem.newContent,
         })),
       }));
-      console.log("dataToSave", dataToSave);
+      // console.log("dataToSave", dataToSave);
       if (dataToSave) {
         dataGet.value.data = dataToSave;
         const _response = await editOcrResult(queryId, "5.1", dataGet.value);
@@ -594,9 +593,9 @@ const getName = async () => {
     if (_response.data) {
       const _result = _response.data;
       fileName.value = _result.data;
-      console.log("fileName", fileName.value);
+      // console.log("fileName", fileName.value);
     }
-    console.log("fileName", fileName.value);
+    // console.log("fileName", fileName.value);
   } catch (error) {
     console.error("instrumentModule.vue: getName", error);
   }
@@ -625,7 +624,7 @@ const download = async (index: number) => {
         fileName.value[_name][0],
         "blob",
       );
-      console.log("_response", _response);
+      // console.log("_response", _response);
       if (_response.data) {
         const _result = _response.data;
         if (_response.status !== 200) {

@@ -16,13 +16,13 @@ export const useZoomScale = () => {
   };
 
   // 新方法：设置根字体大小
-  const setRootFontSize = () => {
+  const setRootFontSize = _Debounce(() => {
     const zoomLevel = getZoomScale();
     const adjustedFontSize = BASE_FONT_SIZE / zoomLevel;
     document.documentElement.style.fontSize = `${adjustedFontSize}px`;
     console.log("fontSize", adjustedFontSize);
-    console.log("docFontSize", document.documentElement.style.fontSize);
-  };
+    // console.log("docFontSize", document.documentElement.style.fontSize);
+  }, 200);
 
   return {
     getZoomScale,

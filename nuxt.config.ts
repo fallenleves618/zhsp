@@ -19,6 +19,25 @@ export default defineNuxtConfig({
   //     fs.copyFileSync(configPath, outputPath);
   //   },
   // },
+  hooks: {
+    "build:manifest": (manifest) => {
+      const polyfillKey = "vite/legacy-polyfills";
+      const polyfillEntry = manifest[polyfillKey];
+      if (!polyfillEntry) return;
+
+      const oldManifest = { ...manifest };
+      delete oldManifest[polyfillKey];
+
+      for (const key in manifest) {
+        delete manifest[key];
+      }
+
+      manifest[polyfillKey] = polyfillEntry;
+      for (const key in oldManifest) {
+        manifest[key] = oldManifest[key];
+      }
+    },
+  },
   runtimeConfig: {
     public: {
       unifiedLoginUrl: process.env.NUXT_PUBLIC_UNIFIED_LOGIN_URL,
@@ -50,9 +69,20 @@ export default defineNuxtConfig({
     },
     plugins: [
       legacy({
-        targets: ["chrome <= 86"], // 指定目标浏览器
+        targets: ["chrome 86", "chrome 79"], // 指定目标浏览器
         renderLegacyChunks: true,
         modernPolyfills: true, // 为现代浏览器也提供必要的polyfill
+        polyfills: [
+          // 手动添加可能需要的 polyfills
+          "es/array",
+          "es/object",
+          "es/string",
+          "es/promise",
+          "es/map",
+          "es/set",
+          "es/weak-map",
+          "es/weak-set",
+        ],
         additionalLegacyPolyfills: ["regenerator-runtime/runtime"], // 额外需要的polyfill
       }),
     ],
@@ -61,9 +91,12 @@ export default defineNuxtConfig({
     transpile: ["core-js"], // 确保core-js被转译
   },
 
-  modules: ["vuetify-nuxt-module"],
+  modules: ["vuetify-nuxt-module", "nuxt-lodash"],
   vuetify: {
     vuetifyOptions: "./vuetify.config.ts", // vuetify theme settings
+  },
+  lodash: {
+    prefix: "_",
   },
 
   app: {

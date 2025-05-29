@@ -6,7 +6,7 @@ import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 const { $toast } = useNuxtApp();
 import type { RuntimeConfig } from "nuxt/schema";
 // @ts-ignore
-import debounce from "lodash.debounce";
+// import debounce from "lodash.debounce";
 
 // 获取pdf文件的url
 const getPdfUrl = (baseUrl: string, caseId: string, pageNum: number) =>
@@ -51,8 +51,10 @@ export function useRenderPdf(options: RenderPdfOptions) {
         caseId,
         pageNum,
       ),
+      disableFontFace: true,
+      fontExtraProperties: true,
       cMapUrl: `${runtimeConfig.app.baseURL}pdfjs/cmaps/`,
-      useSystemFonts: false,
+      useSystemFonts: true,
     }).promise;
 
     return pdf;
@@ -126,7 +128,7 @@ export function useRenderPdf(options: RenderPdfOptions) {
   };
 
   // 处理页面插入
-  const handlePageIntersection = debounce(
+  const handlePageIntersection = _Debounce(
     (pageNum: number) => {
       // console.log("handlePageIntersection:", pageNum);
       // console.log("totalPages", totalPages.value);
