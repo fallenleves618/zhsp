@@ -20,7 +20,7 @@
               v-model="tab"
               style="overflow: visible"
             >
-              <v-tab value="case-report">案件审查报告</v-tab>
+              <v-tab value="caseReport">案件审查报告</v-tab>
               <v-tab value="prosecution">起诉书</v-tab>
               <v-tab value="sentencing">量刑意见书</v-tab>
 
@@ -39,7 +39,7 @@
                     :key="index"
                     :value="index"
                   >
-                    <v-list-item-title @click="download(index)">{{
+                    <v-list-item-title @click="downloadFile(index)">{{
                       item.file_name
                     }}</v-list-item-title>
                   </v-list-item>
@@ -62,17 +62,17 @@
               <v-btn
                 variant="text"
                 v-else
-                @click="cancle"
+                @click="cancleChange"
                 style="height: 100%; position: absolute; right: 128px"
                 >取消</v-btn
               >
             </v-tabs>
           </div>
-          <v-divider></v-divider>
+          <!-- <v-divider></v-divider> -->
           <div class="card-text-container">
             <v-tabs-window v-model="tab" class="text-window">
               <v-tabs-window-item
-                value="case-report"
+                value="caseReport"
                 class="case-report-container"
               >
                 <div
@@ -153,8 +153,8 @@
                     padding: 16px;
                     margin-top: 20px;
                   "
-                  v-for="item in formatedData[0]?.body"
-                  :key="item.subtitle"
+                  v-for="(item, index) in formatedData[0]?.body"
+                  :key="index"
                 >
                   <v-col>
                     <span class="item-subtitle">{{ item.subtitle }}</span>
@@ -226,8 +226,8 @@
                     padding: 16px;
                     margin-bottom: 16px;
                   "
-                  v-for="item in formatedData[1]?.body"
-                  :key="item.subtitle"
+                  v-for="(item, index) in formatedData[1]?.body"
+                  :key="index"
                 >
                   <v-col>
                     <span class="item-subtitle">{{ item.subtitle }}</span>
@@ -318,8 +318,8 @@
                     padding: 16px;
                     margin-bottom: 16px;
                   "
-                  v-for="item in formatedData[2]?.body"
-                  :key="item.subtitle"
+                  v-for="(item, index) in formatedData[2]?.body"
+                  :key="index"
                 >
                   <v-col>
                     <span class="item-subtitle">{{ item.subtitle }}</span>
@@ -419,86 +419,92 @@
 <script lang="ts" setup>
 import { useEncryption } from "~/utils/encryption";
 import type {
-  dataGet,
-  formatedData,
-  formatedFileBody,
+  DataGet,
+  FormatedData,
+  FormatedFileBody,
 } from "./instrumentModuleInterface";
-// const { showSnackbar } = useSnackbar();
 const { $toast } = useNuxtApp();
 const route = useRoute();
 
 const { decode, encode } = useEncryption();
 const isChanging = ref<Boolean>(false);
-const tab = ref();
+const tab = ref<"caseReport" | "prosecution" | "sentencing">();
 
 const { getOcrDataByStep, editOcrResult, getFileName, getFile, aiRewrite } =
   useApis();
-const dataGet = ref<dataGet>();
-const formatedData = ref<formatedData[]>();
-const oldData = ref<dataGet>();
+const dataGet = ref<DataGet>();
+const formatedData = ref<FormatedData[]>();
+const oldData = ref<DataGet>();
 const fileName = ref<Record<string, any>>({});
 
+// 获取文书信息
 const getInstrument = async (id: number, step: string) => {
   try {
-    const _response = await getOcrDataByStep(id, step);
-    if (_response.data) {
-      const _result = _response.data;
-      if (_result.status_code !== 200) {
-        // showSnackbar({
-        //   type: "error",
-        //   message: "文书获取失败",
-        // });
+    const response = await getOcrDataByStep(id, step);
+    if (response.data) {
+      const responseData: DataGet = response.data;
+      if (responseData.status_code !== 200) {
         $toast.error("文书获取失败");
         return;
       }
-      dataGet.value = _result;
-      formatedData.value = dataGet.value?.data.map((item) => ({
-        ...item,
-        body: item.body.map((bodyItem) => ({
-          ...bodyItem,
-          newContent: bodyItem.content,
-          edit_opinion: "",
-          showInput: false,
-          isLoading: false,
-        })),
-      }));
-      oldData.value = JSON.parse(JSON.stringify(_result));
-      // console.log("formatedData", formatedData.value);
+      dataGet.value = responseData;
+      const dataToFormat = dataGet.value.data;
+      const resultFormat = new Array(dataToFormat.length);
+      for (let i = 0; i < dataToFormat.length; i++) {
+        const item = dataToFormat[i];
+        const body = item.body;
+        const newBody = new Array(body.length);
+        for (let j = 0; j < body.length; j++) {
+          const bodyItem = body[j];
+          newBody[j] = {
+            subtitle: bodyItem.subtitle,
+            content: bodyItem.content,
+            newContent: bodyItem.content,
+            edit_opinion: "",
+            showInput: false,
+            isLoading: false,
+          };
+        }
+        resultFormat[i] = {
+          ...item,
+          body: newBody,
+        };
+      }
+      formatedData.value = resultFormat;
+      // 保存最初的副本
+      oldData.value = JSON.parse(JSON.stringify(responseData));
+      // formatedData.value = responseData.data;
+      console.log("formatedData", formatedData.value);
     }
   } catch (error) {
     console.error("instrumentMoudle.vue: 5.1", error);
-    // showSnackbar({
-    //   type: "error",
-    //   message: "获取文书出错",
-    // });
-    $toast.error("获取文书出错");
+    $toast.error("请求文书出错");
   }
 };
 
-const cancle = () => {
+// 取消修改
+const cancleChange = () => {
   isChanging.value = false;
 
-  formatedData.value?.forEach((item: formatedData) => {
-    item.body.forEach((bodyItem: formatedFileBody) => {
-      bodyItem.showInput = false;
+  // 将每个input里的showInput改为false,不出现input输入框
+  if (formatedData.value) {
+    for (const item of formatedData.value) {
+      if (item.body) {
+        for (const bodyItem of item.body) {
+          bodyItem.showInput = false;
+        }
+      }
+    }
+    dataGet.value = JSON.parse(JSON.stringify(oldData.value));
+    $toast.info("已取消修改", {
+      autoClose: 2000,
     });
-  });
-  dataGet.value = JSON.parse(JSON.stringify(oldData.value));
-  // showSnackbar({
-  //   type: "info",
-  //   message: "已取消修改",
-  // });
-  $toast.info("已取消修改", {
-    autoClose: 2000,
-  });
+  }
 };
 
-const handleShowChange = (item?: formatedFileBody) => {
+// 展示修改
+const handleShowChange = (item?: FormatedFileBody) => {
   if (!isChanging.value) {
-    // showSnackbar({
-    //   message: "进入文书修改",
-    //   type: "info",
-    // });
     $toast.info("进入文书修改", {
       autoClose: 2000,
     });
@@ -509,7 +515,7 @@ const handleShowChange = (item?: formatedFileBody) => {
   }
 };
 
-const handleRewrite = async (item: formatedFileBody) => {
+const handleRewrite = async (item: FormatedFileBody) => {
   try {
     if (item.edit_opinion) {
       item.isLoading = true;
@@ -528,7 +534,7 @@ const handleRewrite = async (item: formatedFileBody) => {
   }
   item.isLoading = false;
 };
-const handleCancelRewrite = (item: formatedFileBody) => {
+const handleCancelRewrite = (item: FormatedFileBody) => {
   item.newContent = item.content;
   item.edit_opinion = "";
 };
@@ -536,138 +542,208 @@ const handleCancelRewrite = (item: formatedFileBody) => {
 const queryId = decode(route.query.id as string);
 const submit = async () => {
   try {
-    // showSnackbar({
-    //   type: "warning",
-    //   message: "修改可能需要一定的时间，请耐心等待",
-    // });
     $toast.warning("修改可能需要一定的时间，请耐心等待");
     if (dataGet.value) {
-      formatedData.value?.forEach((item: formatedData) => {
-        item.body.forEach((bodyItem: formatedFileBody) => {
-          bodyItem.showInput = false;
-        });
-      });
-      let dataToSave = formatedData.value?.map((item: formatedData) => ({
-        ...item,
-        body: item.body.map((bodyItem: formatedFileBody) => ({
-          subtitle: bodyItem.subtitle,
-          content: bodyItem.newContent,
-        })),
-      }));
-      // console.log("dataToSave", dataToSave);
-      if (dataToSave) {
-        dataGet.value.data = dataToSave;
-        const _response = await editOcrResult(queryId, "5.1", dataGet.value);
-        if (_response.data) {
-          const _result = _response.data;
-          if (_result.status_code !== 200) {
-            // showSnackbar({
-            //   type: "error",
-            //   message: "修改失败，请重新提交",
-            // });
-            $toast.error("修改失败，请重新提交");
-            return;
+      if (formatedData.value) {
+        for (const item of formatedData.value) {
+          if (item.body) {
+            for (const itemBody of item.body) {
+              itemBody.showInput = false;
+            }
           }
-          // showSnackbar({
-          //   type: "success",
-          //   message: "修改成功!",
-          // });
-          $toast.success("修改成功!");
-          oldData.value = JSON.parse(JSON.stringify(dataGet.value));
-          isChanging.value = false;
+        }
+        const sourceData = formatedData.value || [];
+        const result = new Array(sourceData.length);
+
+        for (let i = 0; i < sourceData.length; i++) {
+          const item = sourceData[i];
+          const bodyItems = item.body;
+          const newBody = new Array(bodyItems.length);
+
+          for (let j = 0; j < bodyItems.length; j++) {
+            const bodyItem = bodyItems[j];
+            newBody[j] = {
+              subtitle: bodyItem.subtitle,
+              content: bodyItem.newContent,
+            };
+          }
+
+          result[i] = {
+            ...item,
+            body: newBody,
+          };
+        }
+
+        const dataToSave = result;
+        // let dataToSave = formatedData.value?.map((item: FormatedData) => ({
+        //   ...item,
+        //   body: item.body.map((bodyItem: FormatedFileBody) => ({
+        //     subtitle: bodyItem.subtitle,
+        //     content: bodyItem.newContent,
+        //   })),
+        // }));
+        if (dataToSave) {
+          dataGet.value.data = dataToSave;
+          const response = await editOcrResult(queryId, "5.1", dataGet.value);
+          if (response.data) {
+            const responseData = response.data;
+            if (responseData.status_code !== 200) {
+              $toast.error("修改失败，请重新提交");
+              return;
+            }
+            $toast.success("修改成功!");
+            oldData.value = JSON.parse(JSON.stringify(dataGet.value));
+            isChanging.value = false;
+          }
         }
       }
     }
   } catch (error) {
-    // showSnackbar({
-    //   type: "error",
-    //   message: "文书修改失败",
-    // });
     $toast.error("文书修改失败");
   }
 };
 
-const getName = async () => {
+// 获取文件名
+// const getName = async () => {
+//   try {
+//     const response = await getFileName(queryId, "final");
+//     if (response.data) {
+//       const responseData = response.data;
+//       fileName.value = responseData.data;
+//     }
+//   } catch (error) {
+//     console.error("instrumentModule.vue: getName", error);
+//   }
+// };
+// const download = async (index: number) => {
+//   if (!fileName.value) {
+//     await getName();
+//     if (!fileName) {
+//       $toast.error("下载失败，请重试");
+//       return;
+//     }
+//   }
+//   try {
+//     const _name = dataGet.value?.data[index].file_name.split(".")[0];
+//     if (_name) {
+//       const _response = await getFile(
+//         queryId,
+//         "final",
+//         _name,
+//         fileName.value[_name][0],
+//         "blob",
+//       );
+//       if (_response.data) {
+//         const _result = _response.data;
+//         if (_response.status !== 200) {
+//           $toast.error("下载失败，请重试");
+//           return;
+//         }
+
+//         const _url = URL.createObjectURL(_result);
+//         const _a = document.createElement("a");
+//         _a.href = _url;
+//         if (dataGet.value?.data[index].file_name) {
+//           _a.download = dataGet.value?.data[index].file_name;
+//         }
+//         if (_a.download) {
+//           _a.click();
+//         }
+
+//         URL.revokeObjectURL(_url);
+
+//         $toast.success("文件开始下载");
+//       }
+//     }
+//   } catch (error) {
+//     $toast.error("文书下载失败");
+//   }
+// };
+
+/**
+ * 获取文件名
+ */
+const fetchFileName = async (): Promise<boolean> => {
   try {
-    const _response = await getFileName(queryId, "final");
-    if (_response.data) {
-      const _result = _response.data;
-      fileName.value = _result.data;
-      // console.log("fileName", fileName.value);
+    const response = await getFileName(queryId, "final");
+    if (response.data?.data) {
+      fileName.value = response.data.data;
+      return true;
     }
-    // console.log("fileName", fileName.value);
+    return false;
   } catch (error) {
-    console.error("instrumentModule.vue: getName", error);
+    console.error("instrumentModule.vue: fetchFileName", error);
+    return false;
   }
 };
-const download = async (index: number) => {
-  if (!fileName.value) {
-    await getName();
-    if (!fileName) {
-      // showSnackbar({
-      //     type: "error",
-      //     message: "下载失败，请重试",
-      // });
+
+/**
+ * 安全地从路径中获取文件名（不含扩展名）
+ */
+const getBaseName = (filePath?: string): string | null => {
+  if (!filePath) return null;
+  return filePath.split(".")[0] || null;
+};
+
+/**
+ * 安全下载文件
+ */
+const downloadFile = async (index: number): Promise<void> => {
+  // 确保有文件名数据
+  if (!fileName.value && !(await fetchFileName())) {
+    $toast.error("下载失败，请重试");
+    return;
+  }
+
+  // 安全检查
+  if (!dataGet.value?.data?.[index]?.file_name) {
+    $toast.error("无效的文件索引");
+    return;
+  }
+
+  const baseName = getBaseName(dataGet.value.data[index].file_name);
+  if (!baseName || !fileName.value?.[baseName]?.[0]) {
+    $toast.error("文件信息不完整");
+    return;
+  }
+
+  try {
+    // 获取文件内容
+    const response = await getFile(
+      queryId,
+      "final",
+      baseName,
+      fileName.value[baseName][0],
+      "blob",
+    );
+
+    // 验证响应
+    if (response.status !== 200 || !response.data) {
       $toast.error("下载失败，请重试");
       return;
     }
-  }
-  try {
-    const _name = dataGet.value?.data[index].file_name.split(".")[0];
-    // console.log("_name", _name);
-    if (_name) {
-      // console.log("fila ", fileName.value[_name][0]);
-      const _response = await getFile(
-        queryId,
-        "final",
-        _name,
-        fileName.value[_name][0],
-        "blob",
-      );
-      // console.log("_response", _response);
-      if (_response.data) {
-        const _result = _response.data;
-        if (_response.status !== 200) {
-          // showSnackbar({
-          //   type: "error",
-          //   message: "下载失败，请重试",
-          // });
-          $toast.error("下载失败，请重试");
-          return;
-        }
 
-        // console.log(_result);
-        const _url = URL.createObjectURL(_result);
-        const _a = document.createElement("a");
-        _a.href = _url;
-        if (dataGet.value?.data[index].file_name) {
-          _a.download = dataGet.value?.data[index].file_name;
-        }
-        // console.log("_a", _a);
-        // console.log("_name", _name);
-        if (_a.download) {
-          _a.click();
-        }
-
-        URL.revokeObjectURL(_url);
-
-        // showSnackbar({
-        //   type: "success",
-        //   message: "文件开始下载",
-        // });
-        $toast.success("文件开始下载");
-      }
+    // 创建下载链接
+    const url = URL.createObjectURL(response.data);
+    try {
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = dataGet.value.data[index].file_name;
+      anchor.style.display = "none";
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      $toast.success("文件开始下载");
+    } finally {
+      URL.revokeObjectURL(url);
     }
   } catch (error) {
-    // showSnackbar({
-    //   type: "error",
-    //   message: "文书下载失败",
-    // });
+    console.error("instrumentModule.vue: downloadFile", error);
     $toast.error("文书下载失败");
   }
 };
 onMounted(() => {
-  getName();
+  fetchFileName();
   getInstrument(Number(queryId), "5.1");
 });
 </script>
