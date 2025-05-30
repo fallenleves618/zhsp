@@ -68,7 +68,6 @@
               >
             </v-tabs>
           </div>
-          <!-- <v-divider></v-divider> -->
           <div class="card-text-container">
             <v-tabs-window v-model="tab" class="text-window">
               <v-tabs-window-item
@@ -146,150 +145,160 @@
                     </v-col>
                   </v-row>
                 </div>
-                <v-row
-                  style="
-                    background-color: white;
-                    border-radius: 8px;
-                    padding: 16px;
-                    margin-top: 20px;
-                  "
-                  v-for="(item, index) in formatedData[0]?.body"
-                  :key="index"
-                >
-                  <v-col>
-                    <span class="item-subtitle">{{ item.subtitle }}</span>
-                    <v-textarea
-                      :loading="item.isLoading"
-                      :disabled="item.isLoading"
-                      :hide-details="true"
-                      class="input-style"
-                      bg-color="rgb(242, 245, 253)"
-                      auto-grow
-                      :readonly="!isChanging"
-                      variant="outlined"
-                      density="compact"
-                      v-model="item.newContent"
-                    ></v-textarea>
-                    <v-row dense justify="end" style="height: 32px">
-                      <v-col cols="1">
-                        <v-img
-                          @click="handleShowChange(item)"
-                          class="btn-icon"
-                          src="assets/images/icons/edit.svg"
-                          alt="edit-icon"
-                        />
-                      </v-col>
-                    </v-row>
-                    <div v-show="item.showInput" style="margin-top: 16px">
-                      <v-row align="end">
-                        <v-col cols="11">
-                          <v-textarea
-                            :disabled="item.isLoading"
-                            label="修改意见"
-                            placeholder="输入修改意见后，可以重新生成证据"
-                            v-model="item.edit_opinion"
-                            rows="4"
-                            :loading="item.isLoading"
-                            :hide-details="true"
-                            class="input-style"
-                            bg-color="rgb(243, 285, 255)"
-                            auto-grow
-                            variant="outlined"
-                            density="compact"
-                          ></v-textarea>
-                        </v-col>
-                        <v-col cols="3">
-                          <v-row>
-                            <v-col>
-                              <v-btn
-                                @click="handleCancelRewrite(item)"
-                                color="secondary"
-                              >
-                                还原
-                              </v-btn>
+                <v-virtual-scroll :items="formatedData[0]?.body">
+                  <template #default="{ item }">
+                    <v-row
+                      style="
+                        background-color: white;
+                        border-radius: 8px;
+                        margin: 0;
+                        padding: 16px;
+                        margin-top: 20px;
+                      "
+                    >
+                      <v-col>
+                        <span class="item-subtitle">{{ item.subtitle }}</span>
+                        <v-textarea
+                          :loading="item.isLoading"
+                          :disabled="item.isLoading"
+                          :hide-details="true"
+                          class="input-style"
+                          bg-color="rgb(242, 245, 253)"
+                          auto-grow
+                          :readonly="!isChanging"
+                          variant="outlined"
+                          density="compact"
+                          v-model="item.newContent"
+                        ></v-textarea>
+                        <v-row dense justify="end" style="height: 32px">
+                          <v-col cols="1">
+                            <v-img
+                              @click="handleShowChange(item)"
+                              class="btn-icon"
+                              src="assets/images/icons/edit.svg"
+                              alt="edit-icon"
+                            />
+                          </v-col>
+                        </v-row>
+                        <div v-show="item.showInput" style="margin-top: 16px">
+                          <v-row align="end">
+                            <v-col cols="11">
+                              <v-textarea
+                                :disabled="item.isLoading"
+                                label="修改意见"
+                                placeholder="输入修改意见后，可以重新生成证据"
+                                v-model="item.edit_opinion"
+                                rows="4"
+                                :loading="item.isLoading"
+                                :hide-details="true"
+                                class="input-style"
+                                bg-color="rgb(243, 285, 255)"
+                                auto-grow
+                                variant="outlined"
+                                density="compact"
+                              ></v-textarea>
                             </v-col>
-                            <v-col>
-                              <v-btn @click="handleRewrite(item)"> 重写 </v-btn>
+                            <v-col cols="3">
+                              <v-row>
+                                <v-col>
+                                  <v-btn
+                                    @click="handleCancelRewrite(item)"
+                                    color="secondary"
+                                  >
+                                    还原
+                                  </v-btn>
+                                </v-col>
+                                <v-col>
+                                  <v-btn @click="handleRewrite(item)">
+                                    重写
+                                  </v-btn>
+                                </v-col>
+                              </v-row>
                             </v-col>
                           </v-row>
-                        </v-col>
-                      </v-row>
-                    </div>
-                  </v-col>
-                </v-row>
+                        </div>
+                      </v-col>
+                    </v-row>
+                  </template>
+                </v-virtual-scroll>
               </v-tabs-window-item>
               <v-tabs-window-item value="prosecution" style="margin-top: 16px">
-                <v-row
-                  style="
-                    background-color: white;
-                    border-radius: 8px;
-                    padding: 16px;
-                    margin-bottom: 16px;
-                  "
-                  v-for="(item, index) in formatedData[1]?.body"
-                  :key="index"
-                >
-                  <v-col>
-                    <span class="item-subtitle">{{ item.subtitle }}</span>
-                    <v-textarea
-                      :loading="item.isLoading"
-                      :disabled="item.isLoading"
-                      :hide-details="true"
-                      class="input-style"
-                      bg-color="rgb(242, 245, 253)"
-                      auto-grow
-                      :readonly="!isChanging"
-                      variant="outlined"
-                      density="compact"
-                      v-model="item.newContent"
-                    ></v-textarea>
-                    <v-row dense justify="end" style="height: 32px">
-                      <v-col cols="1">
-                        <v-img
-                          @click="handleShowChange(item)"
-                          class="btn-icon"
-                          src="assets/images/icons/edit.svg"
-                          alt="edit-icon"
-                        />
-                      </v-col>
-                    </v-row>
-                    <div v-show="item.showInput" style="margin-top: 16px">
-                      <v-row align="end">
-                        <v-col cols="11">
-                          <v-textarea
-                            :disabled="item.isLoading"
-                            label="修改意见"
-                            placeholder="输入修改意见后，可以重新生成证据"
-                            v-model="item.edit_opinion"
-                            rows="4"
-                            :loading="item.isLoading"
-                            :hide-details="true"
-                            class="input-style"
-                            bg-color="rgb(243, 285, 255)"
-                            auto-grow
-                            variant="outlined"
-                            density="compact"
-                          ></v-textarea>
-                        </v-col>
-                        <v-col cols="3">
-                          <v-row>
-                            <v-col>
-                              <v-btn
-                                @click="handleCancelRewrite(item)"
-                                color="secondary"
-                              >
-                                还原
-                              </v-btn>
+                <v-virtual-scroll :items="formatedData[1]?.body">
+                  <template #default="{ item }">
+                    <v-row
+                      style="
+                        background-color: white;
+                        border-radius: 8px;
+                        padding: 16px;
+                        margin: 0;
+                        margin-bottom: 16px;
+                      "
+                    >
+                      <v-col>
+                        <span class="item-subtitle">{{ item.subtitle }}</span>
+                        <v-textarea
+                          :loading="item.isLoading"
+                          :disabled="item.isLoading"
+                          :hide-details="true"
+                          class="input-style"
+                          bg-color="rgb(242, 245, 253)"
+                          auto-grow
+                          :readonly="!isChanging"
+                          variant="outlined"
+                          density="compact"
+                          v-model="item.newContent"
+                        ></v-textarea>
+                        <v-row dense justify="end" style="height: 32px">
+                          <v-col cols="1">
+                            <v-img
+                              @click="handleShowChange(item)"
+                              class="btn-icon"
+                              src="assets/images/icons/edit.svg"
+                              alt="edit-icon"
+                            />
+                          </v-col>
+                        </v-row>
+                        <div v-show="item.showInput" style="margin-top: 16px">
+                          <v-row align="end">
+                            <v-col cols="11">
+                              <v-textarea
+                                :disabled="item.isLoading"
+                                label="修改意见"
+                                placeholder="输入修改意见后，可以重新生成证据"
+                                v-model="item.edit_opinion"
+                                rows="4"
+                                :loading="item.isLoading"
+                                :hide-details="true"
+                                class="input-style"
+                                bg-color="rgb(243, 285, 255)"
+                                auto-grow
+                                variant="outlined"
+                                density="compact"
+                              ></v-textarea>
                             </v-col>
-                            <v-col>
-                              <v-btn @click="handleRewrite(item)"> 重写</v-btn>
+                            <v-col cols="3">
+                              <v-row>
+                                <v-col>
+                                  <v-btn
+                                    @click="handleCancelRewrite(item)"
+                                    color="secondary"
+                                  >
+                                    还原
+                                  </v-btn>
+                                </v-col>
+                                <v-col>
+                                  <v-btn @click="handleRewrite(item)">
+                                    重写</v-btn
+                                  >
+                                </v-col>
+                              </v-row>
                             </v-col>
                           </v-row>
-                        </v-col>
-                      </v-row>
-                    </div>
-                  </v-col>
-                </v-row>
+                        </div>
+                      </v-col>
+                    </v-row>
+                  </template>
+                </v-virtual-scroll>
                 <!-- <v-row
                   v-for="item in formatedData[2]?.body"
                   :key="item.subtitle"
@@ -311,77 +320,82 @@
                 </v-row> -->
               </v-tabs-window-item>
               <v-tabs-window-item value="sentencing" style="margin-top: 16px">
-                <v-row
-                  style="
-                    background-color: white;
-                    border-radius: 8px;
-                    padding: 16px;
-                    margin-bottom: 16px;
-                  "
-                  v-for="(item, index) in formatedData[2]?.body"
-                  :key="index"
-                >
-                  <v-col>
-                    <span class="item-subtitle">{{ item.subtitle }}</span>
-                    <v-textarea
-                      :loading="item.isLoading"
-                      :disabled="item.isLoading"
-                      :hide-details="true"
-                      class="input-style"
-                      bg-color="rgb(242, 245, 253)"
-                      auto-grow
-                      :readonly="!isChanging"
-                      variant="outlined"
-                      density="compact"
-                      v-model="item.newContent"
-                    ></v-textarea>
-                    <v-row dense justify="end" style="height: 32px">
-                      <v-col cols="1">
-                        <v-img
-                          @click="handleShowChange(item)"
-                          class="btn-icon"
-                          src="assets/images/icons/edit.svg"
-                          alt="edit-icon"
-                        />
-                      </v-col>
-                    </v-row>
-                    <div v-show="item.showInput" style="margin-top: 16px">
-                      <v-row align="end">
-                        <v-col cols="11">
-                          <v-textarea
-                            :disabled="item.isLoading"
-                            label="修改意见"
-                            placeholder="输入修改意见后，可以重新生成证据"
-                            v-model="item.edit_opinion"
-                            rows="4"
-                            :loading="item.isLoading"
-                            :hide-details="true"
-                            class="input-style"
-                            bg-color="rgb(243, 285, 255)"
-                            auto-grow
-                            variant="outlined"
-                            density="compact"
-                          ></v-textarea>
-                        </v-col>
-                        <v-col cols="3">
-                          <v-row>
-                            <v-col>
-                              <v-btn
-                                @click="handleCancelRewrite(item)"
-                                color="secondary"
-                              >
-                                还原
-                              </v-btn>
+                <v-virtual-scroll :items="formatedData[2]?.body">
+                  <template #default="{ item }">
+                    <v-row
+                      style="
+                        background-color: white;
+                        border-radius: 8px;
+                        margin: 0;
+                        padding: 16px;
+                        margin-bottom: 16px;
+                      "
+                    >
+                      <v-col>
+                        <span class="item-subtitle">{{ item.subtitle }}</span>
+                        <v-textarea
+                          :loading="item.isLoading"
+                          :disabled="item.isLoading"
+                          :hide-details="true"
+                          class="input-style"
+                          bg-color="rgb(242, 245, 253)"
+                          auto-grow
+                          :readonly="!isChanging"
+                          variant="outlined"
+                          density="compact"
+                          v-model="item.newContent"
+                        ></v-textarea>
+                        <v-row dense justify="end" style="height: 32px">
+                          <v-col cols="1">
+                            <v-img
+                              @click="handleShowChange(item)"
+                              class="btn-icon"
+                              src="assets/images/icons/edit.svg"
+                              alt="edit-icon"
+                            />
+                          </v-col>
+                        </v-row>
+                        <div v-show="item.showInput" style="margin-top: 16px">
+                          <v-row align="end">
+                            <v-col cols="11">
+                              <v-textarea
+                                :disabled="item.isLoading"
+                                label="修改意见"
+                                placeholder="输入修改意见后，可以重新生成证据"
+                                v-model="item.edit_opinion"
+                                rows="4"
+                                :loading="item.isLoading"
+                                :hide-details="true"
+                                class="input-style"
+                                bg-color="rgb(243, 285, 255)"
+                                auto-grow
+                                variant="outlined"
+                                density="compact"
+                              ></v-textarea>
                             </v-col>
-                            <v-col>
-                              <v-btn @click="handleRewrite(item)">重写</v-btn>
+                            <v-col cols="3">
+                              <v-row>
+                                <v-col>
+                                  <v-btn
+                                    @click="handleCancelRewrite(item)"
+                                    color="secondary"
+                                  >
+                                    还原
+                                  </v-btn>
+                                </v-col>
+                                <v-col>
+                                  <v-btn @click="handleRewrite(item)"
+                                    >重写</v-btn
+                                  >
+                                </v-col>
+                              </v-row>
                             </v-col>
                           </v-row>
-                        </v-col>
-                      </v-row>
-                    </div>
-                  </v-col>
-                </v-row>
+                        </div>
+                      </v-col>
+                    </v-row>
+                  </template>
+                </v-virtual-scroll>
                 <!-- <v-row
                   v-for="item in formatedData[2]?.body"
                   :key="item.subtitle"
@@ -575,13 +589,6 @@ const submit = async () => {
         }
 
         const dataToSave = result;
-        // let dataToSave = formatedData.value?.map((item: FormatedData) => ({
-        //   ...item,
-        //   body: item.body.map((bodyItem: FormatedFileBody) => ({
-        //     subtitle: bodyItem.subtitle,
-        //     content: bodyItem.newContent,
-        //   })),
-        // }));
         if (dataToSave) {
           dataGet.value.data = dataToSave;
           const response = await editOcrResult(queryId, "5.1", dataGet.value);
@@ -602,63 +609,6 @@ const submit = async () => {
     $toast.error("文书修改失败");
   }
 };
-
-// 获取文件名
-// const getName = async () => {
-//   try {
-//     const response = await getFileName(queryId, "final");
-//     if (response.data) {
-//       const responseData = response.data;
-//       fileName.value = responseData.data;
-//     }
-//   } catch (error) {
-//     console.error("instrumentModule.vue: getName", error);
-//   }
-// };
-// const download = async (index: number) => {
-//   if (!fileName.value) {
-//     await getName();
-//     if (!fileName) {
-//       $toast.error("下载失败，请重试");
-//       return;
-//     }
-//   }
-//   try {
-//     const _name = dataGet.value?.data[index].file_name.split(".")[0];
-//     if (_name) {
-//       const _response = await getFile(
-//         queryId,
-//         "final",
-//         _name,
-//         fileName.value[_name][0],
-//         "blob",
-//       );
-//       if (_response.data) {
-//         const _result = _response.data;
-//         if (_response.status !== 200) {
-//           $toast.error("下载失败，请重试");
-//           return;
-//         }
-
-//         const _url = URL.createObjectURL(_result);
-//         const _a = document.createElement("a");
-//         _a.href = _url;
-//         if (dataGet.value?.data[index].file_name) {
-//           _a.download = dataGet.value?.data[index].file_name;
-//         }
-//         if (_a.download) {
-//           _a.click();
-//         }
-
-//         URL.revokeObjectURL(_url);
-
-//         $toast.success("文件开始下载");
-//       }
-//     }
-//   } catch (error) {
-//     $toast.error("文书下载失败");
-//   }
-// };
 
 /**
  * 获取文件名
@@ -793,7 +743,7 @@ onMounted(() => {
   .item-subtitle {
     font-weight: bold;
     font-size: 1.1rem;
-    margin: 32px 4px;
+    margin: 30px 4px;
   }
   .input-style {
     white-space: pre-line; /* 处理 \n 为换行 */
