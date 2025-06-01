@@ -74,78 +74,87 @@
                 value="caseReport"
                 class="case-report-container"
               >
-                <div
-                  style="
-                    background-color: white;
-                    border-radius: 8px;
-                    padding: 16px;
-                  "
+                <v-expansion-panels>
+                  <v-expansion-panel title="文书基本信息">
+                    <v-expansion-panel-text>
+                      <div
+                        style="
+                          background-color: white;
+                          border-radius: 8px;
+                          padding: 16px;
+                        "
+                      >
+                        <v-row dense>
+                          <v-col cols="1" md="6">
+                            <v-text-field
+                              style="margin-bottom: 16px"
+                              label="案件名称"
+                              :readonly="!isChanging"
+                              variant="outlined"
+                              density="compact"
+                              :hide-details="true"
+                              v-model="formatedData[0].case_name"
+                            ></v-text-field>
+                          </v-col>
+                          <v-col>
+                            <v-img
+                              @click="handleShowChange"
+                              class="btn-icon"
+                              src="assets/images/icons/edit.svg"
+                              alt="edit-icon"
+                            />
+                          </v-col>
+                        </v-row>
+                        <v-row dense>
+                          <v-col cols="1" md="6">
+                            <v-text-field
+                              style="margin-bottom: 16px"
+                              label="案件编号"
+                              :readonly="!isChanging"
+                              variant="outlined"
+                              density="compact"
+                              :hide-details="true"
+                              v-model="formatedData[0].case_number"
+                            ></v-text-field>
+                          </v-col>
+                          <v-col>
+                            <v-img
+                              @click="handleShowChange"
+                              class="btn-icon"
+                              src="assets/images/icons/edit.svg"
+                              alt="edit-icon"
+                            />
+                          </v-col>
+                        </v-row>
+                        <v-row dense>
+                          <v-col cols="1" md="6">
+                            <v-text-field
+                              style="margin-bottom: 16px"
+                              label="报告日期"
+                              :readonly="!isChanging"
+                              variant="outlined"
+                              density="compact"
+                              :hide-details="true"
+                              v-model="formatedData[0].report_date"
+                            ></v-text-field>
+                          </v-col>
+                          <v-col>
+                            <v-img
+                              @click="handleShowChange"
+                              class="btn-icon"
+                              src="assets/images/icons/edit.svg"
+                              alt="edit-icon"
+                            />
+                          </v-col>
+                        </v-row>
+                      </div>
+                    </v-expansion-panel-text>
+                  </v-expansion-panel>
+                </v-expansion-panels>
+                <v-virtual-scroll
+                  :items="formatedData[0]?.body"
+                  height="67.5vh"
                 >
-                  <v-row dense>
-                    <v-col cols="1" md="6">
-                      <v-text-field
-                        style="margin-bottom: 16px"
-                        label="案件名称"
-                        :readonly="!isChanging"
-                        variant="outlined"
-                        density="compact"
-                        :hide-details="true"
-                        v-model="formatedData[0].case_name"
-                      ></v-text-field>
-                    </v-col>
-                    <v-col>
-                      <v-img
-                        @click="handleShowChange"
-                        class="btn-icon"
-                        src="assets/images/icons/edit.svg"
-                        alt="edit-icon"
-                      />
-                    </v-col>
-                  </v-row>
-                  <v-row dense>
-                    <v-col cols="1" md="6">
-                      <v-text-field
-                        style="margin-bottom: 16px"
-                        label="案件编号"
-                        :readonly="!isChanging"
-                        variant="outlined"
-                        density="compact"
-                        :hide-details="true"
-                        v-model="formatedData[0].case_number"
-                      ></v-text-field>
-                    </v-col>
-                    <v-col>
-                      <v-img
-                        @click="handleShowChange"
-                        class="btn-icon"
-                        src="assets/images/icons/edit.svg"
-                        alt="edit-icon"
-                      />
-                    </v-col>
-                  </v-row>
-                  <v-row dense>
-                    <v-col cols="1" md="6">
-                      <v-text-field
-                        style="margin-bottom: 16px"
-                        label="报告日期"
-                        :readonly="!isChanging"
-                        variant="outlined"
-                        density="compact"
-                        :hide-details="true"
-                        v-model="formatedData[0].report_date"
-                      ></v-text-field>
-                    </v-col>
-                    <v-col>
-                      <v-img
-                        @click="handleShowChange"
-                        class="btn-icon"
-                        src="assets/images/icons/edit.svg"
-                        alt="edit-icon"
-                      />
-                    </v-col>
-                  </v-row>
-                </div>
-                <v-virtual-scroll :items="formatedData[0]?.body">
                   <template #default="{ item }">
                     <v-row
                       style="
