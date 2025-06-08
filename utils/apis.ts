@@ -127,7 +127,7 @@ export const useApis = () => {
 
   // 根据部门受案号上传案卷
   const uploadFileByNum = (bmsah: string): Promise<AxiosResponse> => {
-    return uploadByNumUrl.post("/importByDepartmentCaseNumber", {
+    return uploadByNumUrl.post(`${commomBase}/importByDepartmentCaseNumber`, {
       departmentCaseNumber: bmsah,
     });
   };
