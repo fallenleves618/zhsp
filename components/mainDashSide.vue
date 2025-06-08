@@ -14,7 +14,7 @@
       >
         新案卷
       </v-btn>
-      <!-- <v-btn
+      <v-btn
         size="large"
         block
         active-color="secondary"
@@ -60,7 +60,7 @@
           </template>
         </v-dialog>
         系统导入</v-btn
-      > -->
+      >
     </div>
     <div class="recent-visits-container">
       <span class="recent-title">近期处理</span>
