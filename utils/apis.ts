@@ -127,9 +127,15 @@ export const useApis = () => {
 
   // 根据部门受案号上传案卷
   const uploadFileByNum = (bmsah: string): Promise<AxiosResponse> => {
-    return uploadByNumUrl.post(`${commomBase}/importByDepartmentCaseNumber`, {
-      departmentCaseNumber: bmsah,
-    });
+    return uploadByNumUrl.post(
+      `${commomBase}/importByDepartmentCaseNumber`,
+      null,
+      {
+        params: {
+          departmentCaseNumber: bmsah,
+        },
+      },
+    );
   };
 
   // 获取chat的历史对话记录
