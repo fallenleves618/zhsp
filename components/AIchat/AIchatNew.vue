@@ -98,12 +98,12 @@
         <v-chip
           :color="Context.isQuery ? 'secondary' : undefined"
           @click="Context.isQuery = !Context.isQuery"
-          >知识库检索</v-chip
+          >阅卷模式</v-chip
         >
         <v-chip
           :color="Context.isLaw ? 'secondary' : undefined"
           @click="Context.isLaw = !Context.isLaw"
-          >法律条文检索</v-chip
+          >法律咨询</v-chip
         >
         <v-btn color="secondary" :disabled="isLoadingSSE" @click="submitSSE">
           <v-icon v-if="!isLoadingSSE">mdi-send</v-icon>
@@ -137,7 +137,7 @@ import { marked } from "marked";
 const Context = ref<Context>({
   prompt: "",
   isLaw: false,
-  isQuery: false,
+  isQuery: true,
   caseId: 0,
 });
 
