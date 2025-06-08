@@ -1,5 +1,5 @@
 import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
-import type { dataGet } from "~/components/instrumentModuleInterface";
+import type { DataGet } from "~/components/instrumentModule/instrumentModuleInterface";
 import type { LoginAYParams } from "~/utils/apisTypes";
 export const useApis = () => {
   const { $createAxiosInstance } = useNuxtApp();
@@ -95,7 +95,7 @@ export const useApis = () => {
   const editOcrResult = (
     caseId: string,
     step: string,
-    data: dataGet,
+    data: DataGet,
   ): Promise<AxiosResponse> => {
     return backEndUrl.post(
       `${commomBase}/ocr-result/${caseId}?step=${step}`,
@@ -127,8 +127,8 @@ export const useApis = () => {
 
   // 根据部门受案号上传案卷
   const uploadFileByNum = (bmsah: string): Promise<AxiosResponse> => {
-    return uploadByNumUrl.post("/upload", {
-      bmsah,
+    return uploadByNumUrl.post("/importByDepartmentCaseNumber", {
+      departmentCaseNumber: bmsah,
     });
   };
 
