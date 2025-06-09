@@ -127,15 +127,9 @@ export const useApis = () => {
 
   // 根据部门受案号上传案卷
   const uploadFileByNum = (bmsah: string): Promise<AxiosResponse> => {
-    return uploadByNumUrl.post(
-      `${commomBase}/importByDepartmentCaseNumber`,
-      null,
-      {
-        params: {
-          departmentCaseNumber: bmsah,
-        },
-      },
-    );
+    return uploadByNumUrl.post(`${commomBase}/importByDepartmentCaseNumber`, {
+      departmentCaseNumber: bmsah,
+    });
   };
 
   // 获取chat的历史对话记录
@@ -247,6 +241,13 @@ export const useApis = () => {
     });
   };
 
+  // 删除聊天记录
+  const deleteChatHistory = (caseId: string) => {
+    return backEndUrl.delete(`${commomBase}/deleteHistory`, {
+      params: { caseId },
+    });
+  };
+
   return {
     getDashboardList,
     uploadFile,
@@ -270,5 +271,6 @@ export const useApis = () => {
     aigraphResult,
     aiRewrite,
     aiCheckResult,
+    deleteChatHistory,
   };
 };

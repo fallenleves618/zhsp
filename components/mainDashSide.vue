@@ -424,8 +424,7 @@ const uploadByNumFunc = async () => {
       return;
     }
     uploadNumLoading.value = true;
-    const encodedUploadNum = encodeURIComponent(uploadNum.value);
-    const response = await uploadFileByNum(encodedUploadNum);
+    const response = await uploadFileByNum(uploadNum.value);
     if (response.data) {
       // showSnackbar({
       //   message: "按受案号上传成功",
