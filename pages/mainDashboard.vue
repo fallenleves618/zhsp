@@ -142,7 +142,7 @@
                       <v-text-field
                         :loading="editLoading"
                         :disabled="editLoading"
-                        v-model="copyInfo.caseReason"
+                        v-model="copyInfo.name"
                         width="80%"
                         density="compact"
                         variant="outlined"
@@ -462,7 +462,7 @@ const tableHeaders: TableHeader[] = [
   },
   {
     title: "案卷名称",
-    key: "caseReason",
+    key: "name",
     align: "center",
   },
   {
@@ -485,7 +485,7 @@ const tableHeaders: TableHeader[] = [
 type TableDataItem = {
   id: number;
   caseNumber: string | null;
-  caseReason: string | null;
+  name: string | null;
   caseSuspect: string | null;
   caseUser: number;
   createdAt: string;
@@ -521,7 +521,7 @@ const formattedEndDate = () =>
   dateRange.value[dateRange.value.length - 1]
     ? format(
         new Date(dateRange.value[dateRange.value.length - 1]),
-        "yyyy-MM-dd",
+        "yyyy-MM-dd"
       )
     : "";
 const handleDateSelect = () => {
@@ -617,7 +617,7 @@ watch(
   },
   (newVal) => {
     showClearBtn.value = newVal;
-  },
+  }
 );
 watch(
   () => updateStatus.value.progressUpdate,
@@ -626,7 +626,7 @@ watch(
       queryForCasesFunc();
       setProgersssUpdateStatus(false);
     }
-  },
+  }
 );
 // 轮询实际内容
 const polling = async () => {
@@ -743,7 +743,7 @@ const caseDetailFunc = async (item: TableDataItem) => {
         const encodeId = encode(item.id.toString());
         const encodeIsUpload = encode(isUpload.toString());
         // const url = `${window.location.origin}${runtime.public.appBaseURL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`;
-        const url = `${window.location.origin}${runtime.public.appBaseURL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}&caseName=${item.caseReason}&caseSuspect=${item.caseSuspect}`;
+        const url = `${window.location.origin}${runtime.public.appBaseURL}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}&caseName=${item.name}&caseSuspect=${item.caseSuspect}`;
         // const url = `${window.location.origin}/fileModules?id=${encodeId}&isUpload=${encodeIsUpload}&caseName=${item.caseReason}&caseSuspect=${item.caseSuspect}`;
         // const url = `${window.location.origin}fileModules?id=${encodeId}&isUpload=${encodeIsUpload}`;
         console.log("mainDashboard", url);
@@ -770,7 +770,7 @@ const caseDetailFunc = async (item: TableDataItem) => {
     id: item.id,
     case_number: item.caseNumber,
     case_suspect: item.caseSuspect,
-    case_reason: item.caseReason,
+    name: item.name,
   };
   addRecentList(recentItem);
   caseDetailLoading.value = false;
@@ -792,7 +792,7 @@ const caseDeleteFunc = async (item: TableDataItem) => {
       id: item.id,
       case_number: item.caseNumber,
       case_suspect: item.caseSuspect,
-      case_reason: item.caseReason,
+      name: item.name,
     };
     deleteRecentList(recentItem);
     await queryForCasesFunc();
@@ -811,19 +811,19 @@ const editLoading = ref<boolean>(false);
 const copyInfo = ref<{
   caseId: number;
   caseNumber: string | null;
-  caseReason: string | null;
+  name: string | null;
   caseSuspect: string | null;
 }>({
   caseId: 0,
   caseNumber: null,
-  caseReason: null,
+  name: null,
   caseSuspect: null,
 });
 // 保留item的副本
 const editCaseEnter = (item: TableDataItem) => {
   copyInfo.value.caseId = item.id;
   copyInfo.value.caseNumber = item.caseNumber;
-  copyInfo.value.caseReason = item.caseReason;
+  copyInfo.value.name = item.name;
   copyInfo.value.caseSuspect = item.caseSuspect;
 };
 
@@ -831,14 +831,14 @@ const editCaseEnter = (item: TableDataItem) => {
 const caseEditFunc = async (item: TableDataItem) => {
   if (
     copyInfo.value.caseNumber === item.caseNumber &&
-    copyInfo.value.caseReason === item.caseReason &&
+    copyInfo.value.name === item.name &&
     copyInfo.value.caseSuspect === item.caseSuspect
   ) {
     return;
   }
   const editData = {
     case_number: copyInfo.value.caseNumber,
-    case_reason: copyInfo.value.caseReason,
+    name: copyInfo.value.name,
     case_suspect: copyInfo.value.caseSuspect,
   };
   try {
